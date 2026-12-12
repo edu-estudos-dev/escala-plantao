@@ -1024,11 +1024,14 @@ function campos(){
   return saldoHTML+fld('Data',inp('data','date',h))+fld('Movimento',sel('operacao',[['adicionar','Adicionar ao banco'],['usar','Usar do banco']]))+'<div class="duo">'+fld('Horas',inp('horas','number','','min="0" max="99" step="1" inputmode="numeric" placeholder="0"'))+fld('Minutos',sel('minutos',minutos))+'</div><p class="dica">Usar do banco retira esse tempo do saldo. O app não permite usar mais horas do que você tem.</p>'+obs;
 }
 function feriadosHTML(){
-  const sem=new Set(S.feriadosSem||[]);
-  return '<div class="lista-fer">'+(S.feriados||[]).slice().sort().map(function(d){
+  // na tela só o ano atual (o seguinte sob demanda); os dados guardam os dois para a agenda e a DRSO
+  const sem=new Set(S.feriadosSem||[]),ano=+hojeISO().slice(0,4),prox=String(ano+1);
+  const vis=(S.feriados||[]).filter(d=>d.slice(0,4)===String(ano)||(ui.ferProx&&d.slice(0,4)===prox));
+  const botao=(S.feriados||[]).some(d=>d.slice(0,4)===prox)?'<button class="btn sec" style="width:100%;margin-top:12px" data-act="fer-prox">'+(ui.ferProx?'Ocultar feriados de '+prox:'Ver feriados de '+prox)+'</button>':'';
+  return '<div class="lista-fer">'+vis.slice().sort().map(function(d){
     const m=!sem.has(d);
     return '<div class="duo" style="align-items:center;margin-top:8px;grid-template-columns:minmax(0,1fr) auto"><span style="white-space:nowrap"><b>'+d.split('-').reverse().join('/')+'</b> · '+DABR[dow(d)]+'</span><span style="display:flex;gap:8px"><select data-ferm="'+d+'" style="width:auto;font-size:14px;padding-left:8px;padding-right:4px"><option value="1"'+(m?' selected':'')+'>Majorada</option><option value="0"'+(m?'':' selected')+'>Normal</option></select><button class="btn mini sec" data-act="fer-del" data-arg="'+d+'" aria-label="Remover feriado">✕</button></span></div>';
-  }).join('')+'</div>';
+  }).join('')+'</div>'+botao;
 }
 function descEv(e){
   if(e.tipo==='extra'){const t=mkTurno(e.data,e.turno,'extra',e);
@@ -1610,8 +1613,10 @@ document.addEventListener('click',e=>{
       const el=$('#fer-novo'),d=el&&el.value;
       if(!d){toast('Escolha a data do feriado.');break;}
       if((S.feriados||[]).indexOf(d)<0)S.feriados=(S.feriados||[]).concat([d]).sort();
+      if(d.slice(0,4)>hojeISO().slice(0,4))ui.ferProx=true;
       salvar(false);render();toast('Feriado adicionado.');break;
     }
+    case'fer-prox':ui.ferProx=!ui.ferProx;render();break;
     case'fer-del':
       S.feriados=(S.feriados||[]).filter(x=>x!==arg);S.feriadosSem=(S.feriadosSem||[]).filter(x=>x!==arg);
       salvar(false);render();toast('Feriado removido.');break;
