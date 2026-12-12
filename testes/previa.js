@@ -16,7 +16,9 @@ const estado={v:1,horarios:{dia:['06:00','18:00'],noite:['18:00','06:00']},alert
   {id:'a5',tipo:'banco',data:'2026-10-20',horas:5.5,obs:'saldo inicial'}]};
 const vazio=new URLSearchParams(location.search).has('vazio');
 const API={
- api_carregar:()=>({estado:vazio?null:JSON.parse(JSON.stringify(estado)),sync:vazio?null:{ate:'2026-12-19',quando:'20/10 20:06',criados:0,removidos:0,atualizados:0,pendente:0}}),
+ api_carregar:()=>({estado:vazio?null:JSON.parse(JSON.stringify(estado)),sync:vazio?null:{ate:'2026-12-19',quando:'20/10 20:06',criados:0,removidos:0,atualizados:0,pendente:0},admin:true}),
+ apiAdminResumo:()=>({usuarios:[{email:'policial@exemplo.com',plano:'Mensal',status:'ativo',vence:'2026-12-10',uso:'último 10/11 09:53 · 12 aberturas · 8 lançamentos · escala ok'},{email:'teste@exemplo.com',plano:'Teste',status:'bloqueado',vence:'',uso:'último 09/11 18:02 · 2 aberturas · 0 lançamentos · escala ok'}]}),
+ apiAdminSalvar:()=>API.apiAdminResumo(),
  api_salvar:(e,rev)=>({ok:true,rev:(rev||0)+1}),
  api_sincronizar:()=>({ate:'2026-12-19',quando:'20/10 21:00',criados:0,removidos:0,atualizados:0,pendente:0}),
  api_apagarTudo:()=>({ok:true})};

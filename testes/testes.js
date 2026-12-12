@@ -41,7 +41,7 @@ function agendaFalsa(apagadas) {
 
 // carrega Código.js com PropertiesService e Utilities falsos, numa data fixa
 function carregar(ano) {
-  const agendaApagada = [], agenda = agendaFalsa(agendaApagada), props = {}, sprops = {}, quem = { email: 'eu@x.com' }, gatilhos = [{ getHandlerFunction: () => 'sincronizarDiario' }];
+  const agendaApagada = [], agenda = agendaFalsa(agendaApagada), props = {}, sprops = {}, quem = { email: 'eu@x.com' }, gatilhos = [{ getHandlerFunction: () => 'sincronizarDiario' }], travas = { usuario: 0, script: 0 };
   const RealDate = Date;
   class D extends RealDate { constructor(...a) { a.length ? super(...a) : super(ano, 5, 1); } }
   D.UTC = RealDate.UTC; D.now = () => new D().getTime();
@@ -55,20 +55,22 @@ function carregar(ano) {
       deleteProperty: k => { delete props[k]; },
       deleteAllProperties: () => { Object.keys(props).forEach(k => delete props[k]); },
     }), getScriptProperties: () => ({
+      getProperties: () => Object.assign({}, sprops),
       getProperty: k => (k in sprops ? sprops[k] : null),
       setProperty: (k, v) => { sprops[k] = v; },
     }) },
+    Logger: { log() {} },
     Session: { getActiveUser: () => ({ getEmail: () => quem.email }), getScriptTimeZone: () => 'America/Fortaleza' },
     Utilities: { newBlob: s => ({ getBytes: () => Buffer.from(s, 'utf8') }), formatDate: (d, tz, f) => (f === 'yyyy-MM-dd' ? iso(d.getFullYear(), d.getMonth() + 1, d.getDate()) : '01/06 10:00'),
       parseDate: s => new D(s.replace(' ', 'T') + ':00'), sleep() {} },
-    LockService: { getUserLock: () => ({ waitLock() {}, releaseLock() {} }), getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    LockService: { getUserLock: () => ({ waitLock() { travas.usuario++; }, releaseLock() {} }), getScriptLock: () => ({ waitLock() { travas.script++; }, releaseLock() {} }) },
     Calendar: agenda,
     ScriptApp: { getProjectTriggers: () => gatilhos.slice(), deleteTrigger: g => gatilhos.splice(gatilhos.indexOf(g), 1),
       newTrigger: () => ({ timeBased: () => ({ everyDays: () => ({ atHour: () => ({ create: () => gatilhos.push({ getHandlerFunction: () => 'sincronizarDiario' }) }) }) }) }) },
   };
   vm.createContext(ctx);
-  vm.runInContext(srv + ';this.E={pascoa,feriadosDoAno,PADRAO,normalizar,srvLerEstado_,srvGravarEstado_,api_salvar,api_apagarTudo,sincronizarDiario,srvAcesso_,api_carregar,srvSincronizar_,calcDRSO,mkTurno,setS:x=>{S=x}};', ctx);
-  return { E: ctx.E, props, sprops, quem, gatilhos, agendaApagada, agenda };
+  vm.runInContext(srv + ';this.E={pascoa,feriadosDoAno,PADRAO,normalizar,configInicial,mudarModalidade,limparEscala,configurarEscala,previsaoPagamento,drsoPaga,atualizarHorariosDoCicloAtivo,horasMinutosBanco,podeUsarBanco,srvLerEstado_,srvGravarEstado_,api_salvar,api_apagarTudo,api_sincronizar,sincronizarDiario,srvAcesso_,srvAdmin_,apiAdminResumo,apiAdminSalvar,api_carregar,srvSincronizar_,calcDRSO,mkTurno,resumo,turnosDoDia,banco,setS:x=>{S=x}};', ctx);
+  return { E: ctx.E, props, sprops, quem, gatilhos, agendaApagada, agenda, travas };
 }
 
 // 2. feriados: Páscoa e regra igual à lista fixa antiga de 2026–2027
@@ -77,6 +79,19 @@ assert.strictEqual(E.pascoa(2026), '2026-04-05'); assert.strictEqual(E.pascoa(20
 assert.strictEqual(E.pascoa(2028), '2028-04-16'); assert.strictEqual(E.pascoa(2038), '2038-04-25');
 const ANTIGA = ['2026-01-01','2026-03-25','2026-04-03','2026-04-13','2026-04-21','2026-05-01','2026-08-15','2026-09-07','2026-10-12','2026-11-02','2026-11-15','2026-11-20','2026-12-25','2027-01-01','2027-03-25','2027-03-26','2027-04-13','2027-04-21','2027-05-01','2027-08-15','2027-09-07','2027-10-12','2027-11-02','2027-11-15','2027-11-20','2027-12-25'];
 assert.deepStrictEqual(E.PADRAO().feriados, ANTIGA);
+
+// 2a. Férias/licença prevalecem na faixa de próximos dias, inclusive quando o ciclo teria folga
+{
+  const ctx = { Date, JSON, Math, Number, String, Object, Array, Set, Map, Error };
+  vm.createContext(ctx);
+  const ini = cli.indexOf('function celulaTipo'), fim = cli.indexOf('function toast');
+  assert.ok(ini >= 0 && fim > ini, 'classificação visual de dias não encontrada');
+  vm.runInContext(bloco(cli) + cli.slice(ini, fim) + ';this.C={PADRAO,configInicial,celulaTipo,setS:x=>{S=x}};', ctx);
+  const estado = ctx.C.configInicial('12x24-12x48', '2026-11-24', '06:00', null, 'dia');
+  estado.eventos = [{ id: 'ferias', tipo: 'licenca', data: '2026-11-25', fim: '2026-12-03', motivo: 'Férias' }];
+  ctx.C.setS(estado);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(ctx.C.celulaTipo('2026-11-27'))), { k: 'k-canc', txt: 'FÉR' });
+}
 
 // usuário antigo (sem ferAnos) que removeu 20/11/2026 abre em 2028: ganha 2028–2029, não recupera o removido
 {
@@ -117,6 +132,354 @@ assert.deepStrictEqual(E.PADRAO().feriados, ANTIGA);
   assert.strictEqual(E.srvLerEstado_().rev, 1, 'nada deveria ter sido gravado');
 }
 
+// 4a. DRSO destinada ao banco soma horas, mas não entra no valor financeiro do resumo mensal
+{
+  const { E } = carregar(2026);
+  E.setS(Object.assign(E.PADRAO(), { eventos: [
+    { id: 'paga', tipo: 'extra', data: '2026-06-03', turno: 'custom', ini: '08:00', fim: '14:00', valor: 60, destino: 'pagamento' },
+    { id: 'banco', tipo: 'extra', data: '2026-06-04', turno: 'custom', ini: '08:00', fim: '14:00', valor: 60, destino: 'banco' },
+  ] }));
+  const r = E.resumo(2026, 6);
+  assert.strictEqual(r.extras, 2);
+  assert.strictEqual(r.valorExtras, 60);
+}
+
+// 4a1. Banco aceita horas e minutos, e impede uso acima do saldo disponível
+{
+  const { E } = carregar(2026);
+  assert.strictEqual(E.horasMinutosBanco(2, 30), 2.5);
+  assert.strictEqual(E.horasMinutosBanco(0, 5), 5 / 60);
+  assert.strictEqual(E.horasMinutosBanco(-1, 0), null);
+  E.setS(Object.assign(E.PADRAO(), { eventos: [{ id: 'credito', tipo: 'banco', data: '2026-06-01', horas: 2.5 }] }));
+  assert.ok(E.podeUsarBanco(2.5));
+  assert.ok(!E.podeUsarBanco(2.51));
+  assert.strictEqual(E.banco(), 2.5);
+}
+
+// 4a2. O banco usa um único formulário ativo; o caminho antigo não pode voltar a competir com ele
+{
+  const tela = fs.readFileSync(path.join(__dirname, '..', 'Index.html'), 'utf8');
+  assert.ok(tela.includes('data-act="ir-banco"'), 'deve direcionar para o formulário Banco ativo');
+  assert.ok(!tela.includes('data-act="banco-adicionar"'), 'formulário antigo de banco não deve permanecer no código');
+}
+
+// 4a3. Aba Banco separa horas de minutos e permite escolher crédito ou uso
+{
+  const tela = fs.readFileSync(path.join(__dirname, '..', 'Index.html'), 'utf8');
+  assert.ok(tela.includes("fld('Horas',inp('horas','number'"), 'aba Banco deve ter campo de horas inteiras');
+  assert.ok(tela.includes("sel('minutos'"), 'aba Banco deve ter campo separado de minutos');
+  assert.ok(tela.includes("sel('operacao'"), 'aba Banco deve permitir escolher adicionar ou usar');
+}
+
+// 4a4. Aba Banco destaca o saldo disponível antes do formulário de lançamento
+{
+  const tela = fs.readFileSync(path.join(__dirname, '..', 'Index.html'), 'utf8');
+  assert.ok(tela.includes('class="banco-saldo"'), 'deve exibir o cartão de saldo na aba Banco');
+  assert.ok(tela.includes('Saldo disponível'), 'o cartão deve informar claramente o saldo disponível');
+}
+
+// 4a5. Painel de saldos resume finanças e direciona o banco para um único formulário
+{
+  const tela = fs.readFileSync(path.join(__dirname, '..', 'Index.html'), 'utf8');
+  assert.ok(tela.includes('class="resumo financeiro"'), 'Saldos deve começar com resumo financeiro');
+  assert.ok(tela.includes('data-act="ir-banco"'), 'Saldos deve direcionar movimento ao formulário Banco');
+  assert.ok(tela.includes("case'ir-banco'"), 'atalho do banco deve navegar para Lançar');
+}
+
+// 4a6. Ajustes, status e Admin têm controles para reduzir densidade e filtrar informação
+{
+  const tela = fs.readFileSync(path.join(__dirname, '..', 'Index.html'), 'utf8');
+  assert.ok(tela.includes('class="aj-grupo"'), 'Ajustes deve usar seções recolhíveis');
+  assert.ok(tela.includes('statusResumo'), 'cabeçalho deve consolidar o estado de salvamento e agenda');
+  assert.ok(tela.includes('data-act="admin-filtrar"'), 'Admin deve oferecer filtro de usuários');
+}
+
+// 4a7. Dispensa oferece atestado médico como motivo comum
+{
+  const tela = fs.readFileSync(path.join(__dirname, '..', 'Index.html'), 'utf8');
+  assert.ok(tela.includes("['Atestado médico','Atestado médico']"), 'Dispensa deve oferecer atestado médico');
+}
+
+// 4a8. Atestado médico tem classe visual própria no calendário
+{
+  const tela = fs.readFileSync(path.join(__dirname, '..', 'Index.html'), 'utf8');
+  assert.ok(tela.includes('.k-atestado'), 'atestado deve ter cor própria');
+  assert.ok(tela.includes("ehAtestado(ev)?'k-atestado'"), 'calendário deve reconhecer atestado médico');
+}
+
+// 4a9. Atestados antigos com grafia diferente também recebem destaque
+{
+  const tela = fs.readFileSync(path.join(__dirname, '..', 'Index.html'), 'utf8');
+  assert.ok(tela.includes('function ehAtestado'), 'deve centralizar o reconhecimento de atestado');
+  assert.ok(tela.includes('/atestado/i'), 'deve aceitar grafias antigas de atestado');
+}
+
+// 4a10. Férias e licença recebem siglas diferentes no calendário
+{
+  const tela = fs.readFileSync(path.join(__dirname, '..', 'Index.html'), 'utf8');
+  assert.ok(tela.includes("motivo==='Férias'?'FÉR':'LIC'"), 'férias devem aparecer como FÉR');
+}
+
+// 4b. Expediente gera jornada fixa só em dias úteis que não sejam feriados
+{
+  const { E } = carregar(2026);
+  E.setS(Object.assign(E.PADRAO(), { modalidade: 'expediente', horarios: { dia: ['08:00', '16:30'], noite: ['18:00', '06:00'] } }));
+  const segunda = E.turnosDoDia('2026-06-01');
+  assert.strictEqual(segunda.length, 1);
+  assert.strictEqual(segunda[0].tipo, 'dia');
+  assert.strictEqual(segunda[0].ini, '08:00');
+  assert.strictEqual(segunda[0].fim, '16:30');
+  assert.strictEqual(E.turnosDoDia('2026-06-06').length, 0, 'sábado é folga no expediente');
+  assert.strictEqual(E.turnosDoDia('2026-04-03').length, 0, 'feriado é folga no expediente');
+  const alterado = E.normalizar(Object.assign(E.PADRAO(), { modalidade: 'expediente', horarios: { dia: ['07:00', '15:00'], noite: ['18:00', '06:00'] } }));
+  assert.deepStrictEqual(Array.from(alterado.horarios.dia), ['08:00', '16:30'], 'expediente mantém o horário fixo');
+}
+
+// 4c. Cada modalidade cria o ciclo e o horário de turno corretos
+{
+  const { E } = carregar(2026);
+  const oito = E.configInicial('2x2-8', '2026-06-01', '07:30', null);
+  assert.deepStrictEqual(Array.from(oito.ciclos[0].seq), ['dia', 'dia', 'folga', 'folga']);
+  assert.deepStrictEqual(Array.from(oito.horarios.dia), ['07:30', '15:30']);
+  assert.deepStrictEqual(Array.from(oito.horarios.noite), ['07:30', '15:30'], 'os dois dias do 2×2 devem usar o mesmo horário');
+  const dez = E.configInicial('2x2-10', '2026-06-01', '07:30', null);
+  assert.deepStrictEqual(Array.from(dez.horarios.dia), ['07:30', '17:30']);
+  assert.deepStrictEqual(Array.from(dez.horarios.noite), ['07:30', '17:30'], '2×2 de 10h não deve inverter o turno no segundo dia');
+  const vinteQuatro = E.configInicial('24x72', '2026-06-01', '08:00', null);
+  assert.deepStrictEqual(Array.from(vinteQuatro.ciclos[0].seq), ['dia', 'folga', 'folga', 'folga']);
+  assert.deepStrictEqual(Array.from(vinteQuatro.horarios.dia), ['08:00', '08:00']);
+  const noite = E.configInicial('12x24-12x48', '2026-06-02', '18:00', null, 'noite');
+  assert.strictEqual(noite.ciclos[0].desde, '2026-06-02');
+  assert.deepStrictEqual(Array.from(noite.ciclos[0].seq), ['noite', 'folga', 'folga', 'dia']);
+  assert.deepStrictEqual(Array.from(noite.horarios.dia), ['06:00', '18:00']);
+  assert.deepStrictEqual(Array.from(noite.horarios.noite), ['18:00', '06:00']);
+  const expediente = E.configInicial('expediente', '2026-06-01', '', 42);
+  assert.strictEqual(expediente.modalidade, 'expediente');
+  assert.deepStrictEqual(Array.from(expediente.horarios.dia), ['08:00', '16:30']);
+  assert.strictEqual(expediente.valorHora, 42);
+}
+
+// 4d. Trocar a modalidade mantém os lançamentos e os ajustes financeiros existentes
+{
+  const { E } = carregar(2026);
+  const atual = E.configInicial('12x24-12x48', '2026-06-01', '06:00', 42, 'dia');
+  atual.eventos = [{ id: 'mantem', tipo: 'banco', data: '2026-06-03', horas: 3 }];
+  atual.feriadosSem = ['2026-06-20'];
+  const novo = E.mudarModalidade(atual, '2x2-10', '2026-06-10', '07:00', 'dia');
+  assert.strictEqual(novo.modalidade, '2x2-10');
+  assert.strictEqual(novo.ciclos.at(-1).desde, '2026-06-10');
+  assert.deepStrictEqual(Array.from(novo.ciclos.at(-1).seq), ['dia', 'dia', 'folga', 'folga']);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(novo.eventos)), atual.eventos);
+  assert.deepStrictEqual(Array.from(novo.feriadosSem), ['2026-06-20']);
+  assert.strictEqual(novo.valorHora, 42);
+}
+
+// 4d0. Reiniciar a escala descarta apenas o que depende da escala antiga e permite configurá-la de novo
+{
+  const { E } = carregar(2026);
+  const atual = E.configInicial('12x24-12x48', '2026-06-01', '06:00', 42, 'dia');
+  atual.feriadosSem = ['2026-06-20'];
+  atual.eventos = [
+    { id: 'drso', tipo: 'extra', data: '2026-06-02', turno: 'custom', ini: '08:00', fim: '14:00', destino: 'banco' },
+    { id: 'assumi', tipo: 'permuta_assumi', data: '2026-06-03', turno: 'dia', pessoa: 'Colega' },
+    { id: 'banco', tipo: 'banco', data: '2026-06-04', horas: 2 },
+    { id: 'cedi', tipo: 'permuta_cedi', data: '2026-06-05', pessoa: 'Colega' },
+    { id: 'dispensa', tipo: 'dispensa', data: '2026-06-06', motivo: 'Dispensa' },
+    { id: 'ferias', tipo: 'licenca', data: '2026-06-07', fim: '2026-06-10', motivo: 'Férias' },
+  ];
+  const limpo = E.limparEscala(atual);
+  assert.deepStrictEqual(Array.from(limpo.ciclos), []);
+  assert.deepStrictEqual(limpo.eventos.map(e => e.id), ['drso', 'assumi', 'banco']);
+  assert.strictEqual(limpo.valorHora, 42);
+  assert.deepStrictEqual(Array.from(limpo.feriadosSem), ['2026-06-20']);
+  const novo = E.configurarEscala(limpo, '2x2-8', '2026-06-11', '07:00', 'dia');
+  assert.deepStrictEqual(Array.from(novo.ciclos[0].seq), ['dia', 'dia', 'folga', 'folga']);
+  assert.deepStrictEqual(novo.eventos.map(e => e.id), ['drso', 'assumi', 'banco']);
+}
+
+// 4d1. Horários editados valem para o ciclo atualmente em vigor, inclusive em escalas antigas
+{
+  const { E } = carregar(2026);
+  const estado = E.configInicial('12x24-12x48', '2026-06-01', '06:00', null, 'dia');
+  estado.horarios = { dia: ['05:00', '17:00'], noite: ['17:00', '05:00'] };
+  assert.ok(E.atualizarHorariosDoCicloAtivo(estado, '2026-06-09'));
+  E.setS(estado);
+  const turno = E.turnosDoDia('2026-06-09')[0];
+  assert.strictEqual(turno.ini, '05:00');
+  assert.strictEqual(turno.fim, '17:00');
+}
+
+// 4e. Nova modalidade só vale da data da transferência em diante; o histórico mantém horários e ciclo antigos
+{
+  const { E } = carregar(2026);
+  const antiga = E.configInicial('2x2-8', '2026-06-01', '07:00', null, 'dia');
+  const nova = E.mudarModalidade(antiga, 'expediente', '2026-06-10', '', 'dia');
+  E.setS(nova);
+  const antes = E.turnosDoDia('2026-06-01')[0], depois = E.turnosDoDia('2026-06-10')[0];
+  assert.strictEqual(antes.ini, '07:00');
+  assert.strictEqual(antes.fim, '15:00');
+  assert.strictEqual(E.turnosDoDia('2026-06-03').length, 0, 'folga antiga continua folga');
+  assert.strictEqual(depois.ini, '08:00');
+  assert.strictEqual(depois.fim, '16:30');
+}
+
+// 4e1. Antes do primeiro ciclo registrado, não existe escala calculada retroativamente
+{
+  const { E } = carregar(2026);
+  const estado = E.configInicial('2x2-8', '2026-06-10', '07:00', null, 'dia');
+  E.setS(estado);
+  assert.strictEqual(E.turnosDoDia('2026-06-08').length, 0, 'não deve inventar serviço antes da data inicial');
+  assert.strictEqual(E.turnosDoDia('2026-06-10').length, 1, 'o ciclo deve começar na data informada');
+}
+
+// 4e2. Folga do banco usa as horas registradas no lançamento, não a escala que vier depois
+{
+  const { E } = carregar(2026);
+  const estado = E.configInicial('12x24-12x48', '2026-06-01', '06:00', null, 'dia');
+  estado.eventos = [
+    { id: 'credito', tipo: 'banco', data: '2026-06-01', horas: 10 },
+    { id: 'folga-antiga', tipo: 'dispensa', data: '2026-06-01', motivo: 'Folga do banco', bancoHoras: 8 },
+  ];
+  E.setS(estado);
+  assert.strictEqual(E.banco(), 2, 'o débito histórico precisa permanecer em 8h');
+}
+
+// 4e3. Ao abrir dados antigos, folgas do banco ganham um débito fixo para não variar no futuro
+{
+  const { E } = carregar(2026);
+  const estado = E.configInicial('12x24-12x48', '2026-06-01', '06:00', null, 'dia');
+  // crédito antes da folga: a API recusa folga do banco sem saldo
+  estado.eventos = [{ id: 'credito', tipo: 'banco', data: '2026-05-01', horas: 12 }, { id: 'folga-legada', tipo: 'dispensa', data: '2026-06-01', motivo: 'Folga do banco' }];
+  assert.ok(E.api_salvar(estado, 0).ok);
+  const r = E.api_carregar();
+  assert.strictEqual(r.estado.eventos.find(e => e.id === 'folga-legada').bancoHoras, 12, 'lançamento antigo precisa registrar o débito calculado uma única vez');
+}
+
+// 4e3a. A API não pode aceitar débito de banco que deixa o saldo negativo, mesmo sem passar pela tela
+{
+  const { E } = carregar(2026);
+  const estado = Object.assign(E.PADRAO(), {
+    ciclos: [{ desde: '2026-06-01', seq: ['folga'] }],
+    eventos: [{ id: 'debito-forjado', tipo: 'banco', data: '2026-06-02', horas: -1 }],
+  });
+  const r = E.api_salvar(estado, 0);
+  assert.ok(r.invalido, 'a API deve recusar saldo negativo no banco de horas');
+  assert.ok(/saldo/i.test(r.msg));
+}
+
+// 4e4. Migrações feitas ao carregar também usam a trava do usuário, evitando sobrescrever outro aparelho
+{
+  const { E, travas } = carregar(2026);
+  const antes = travas.usuario;
+  E.api_carregar();
+  assert.ok(travas.usuario > antes, 'carregamento que pode gravar migrações precisa usar trava do usuário');
+}
+
+// 4f. Descanso inferior a 8h é salvo como aviso; sobreposição continua bloqueada
+{
+  const { E } = carregar(2026);
+  const base = Object.assign(E.PADRAO(), { ciclos: [{ desde: '2026-06-01', seq: ['dia', 'folga'] }] });
+  assert.ok(E.api_salvar(base, 0).ok);
+  const curto = E.srvLerEstado_();
+  curto.eventos.push({ id: 'aviso', tipo: 'extra', data: '2026-06-02', turno: 'custom', ini: '00:00', fim: '06:00', destino: 'pagamento', valor: 60 });
+  assert.ok(E.api_salvar(curto, curto.rev).ok, 'descanso curto deve apenas avisar');
+  const sobreposto = E.srvLerEstado_();
+  sobreposto.eventos.push({ id: 'bloqueio', tipo: 'extra', data: '2026-06-01', turno: 'custom', ini: '12:00', fim: '18:00', destino: 'pagamento', valor: 60 });
+  assert.ok(E.api_salvar(sobreposto, sobreposto.rev).choque, 'sobreposição deve continuar bloqueada');
+}
+
+// 4f0. A API não pode registrar que um colega assumiu um serviço inexistente
+{
+  const { E } = carregar(2026);
+  const estado = Object.assign(E.PADRAO(), {
+    ciclos: [{ desde: '2026-06-01', seq: ['folga'] }],
+    eventos: [{ id: 'cedi-sem-servico', tipo: 'permuta_cedi', data: '2026-06-02', pessoa: 'Colega', pg: 'servico' }],
+  });
+  const r = E.api_salvar(estado, 0);
+  assert.ok(r.invalido, 'a API deve recusar permuta cedida sem serviço da escala');
+  assert.ok(/serviço/i.test(r.msg));
+}
+
+// 4f0a. Um único serviço não pode ser cedido ou dispensado mais de uma vez
+{
+  const { E } = carregar(2026);
+  const estado = Object.assign(E.PADRAO(), {
+    ciclos: [{ desde: '2026-06-01', seq: ['dia'] }],
+    eventos: [
+      { id: 'cedi-1', tipo: 'permuta_cedi', data: '2026-06-02', pessoa: 'Colega A', pg: 'servico' },
+      { id: 'cedi-2', tipo: 'permuta_cedi', data: '2026-06-02', pessoa: 'Colega B', pg: 'servico' },
+    ],
+  });
+  const r = E.api_salvar(estado, 0);
+  assert.ok(r.invalido, 'a API deve recusar dois cancelamentos para o mesmo serviço');
+  assert.ok(/mais de um/i.test(r.msg));
+}
+
+// 4f0b. Não há serviço a ceder durante férias ou licença
+{
+  const { E } = carregar(2026);
+  const estado = Object.assign(E.PADRAO(), {
+    ciclos: [{ desde: '2026-06-01', seq: ['dia'] }],
+    eventos: [
+      { id: 'licenca', tipo: 'licenca', data: '2026-06-02', fim: '2026-06-03', motivo: 'Férias' },
+      { id: 'cedi-na-licenca', tipo: 'permuta_cedi', data: '2026-06-02', pessoa: 'Colega', pg: 'servico' },
+    ],
+  });
+  const r = E.api_salvar(estado, 0);
+  assert.ok(r.invalido, 'a API deve recusar permuta cedida durante licença');
+  assert.ok(/licença|férias/i.test(r.msg));
+}
+
+// 4f0c. Dispensa também precisa apontar para um serviço da escala ativo
+{
+  const { E } = carregar(2026);
+  const estado = Object.assign(E.PADRAO(), {
+    ciclos: [{ desde: '2026-06-01', seq: ['folga'] }],
+    eventos: [{ id: 'dispensa-sem-servico', tipo: 'dispensa', data: '2026-06-02', motivo: 'Dispensa' }],
+  });
+  const r = E.api_salvar(estado, 0);
+  assert.ok(r.invalido, 'a API deve recusar dispensa sem serviço da escala');
+  assert.ok(/serviço/i.test(r.msg));
+}
+
+// 4f1. O servidor recusa estados com datas inválidas antes de gravar
+{
+  const { E, props } = carregar(2026);
+  const estado = Object.assign(E.PADRAO(), {
+    ciclos: [{ desde: '2026-06-01', seq: ['dia'] }],
+    eventos: [{ id: 'data-invalida', tipo: 'banco', data: '2026-02-31', horas: 2 }],
+  });
+  const r = E.api_salvar(estado, 0);
+  assert.ok(r.invalido, 'data impossível deve ser recusada');
+  assert.ok(/data/i.test(r.msg));
+  assert.ok(!props.cfg, 'estado inválido não pode ser persistido');
+}
+
+// 4f2. Chamadas diretas não podem criar DRSO de 24h nem turnos desconhecidos
+{
+  const { E } = carregar(2026);
+  const base = Object.assign(E.PADRAO(), { ciclos: [{ desde: '2026-06-01', seq: ['folga'] }] });
+  const drso24h = Object.assign({}, base, { eventos: [{ id: 'extra-24h', tipo: 'extra', data: '2026-06-02', turno: 'custom', ini: '08:00', fim: '08:00' }] });
+  assert.ok(E.api_salvar(drso24h, 0).invalido, 'DRSO acima de 12h precisa ser recusada pelo servidor');
+  const turnoInvalido = Object.assign({}, base, { eventos: [{ id: 'perm-invalida', tipo: 'permuta_assumi', data: '2026-06-02', turno: 'inexistente', pessoa: 'Colega' }] });
+  assert.ok(E.api_salvar(turnoInvalido, 0).invalido, 'turno inexistente precisa ser recusado pelo servidor');
+}
+
+// 4f3. DRSO paga precisa ter destino e valor válidos também na API
+{
+  const { E } = carregar(2026);
+  const base = Object.assign(E.PADRAO(), { ciclos: [{ desde: '2026-06-01', seq: ['folga'] }] });
+  const drsoInvalida = Object.assign({}, base, { eventos: [{ id: 'extra-sem-valor', tipo: 'extra', data: '2026-06-02', turno: 'custom', ini: '08:00', fim: '14:00', destino: 'pagamento' }] });
+  const r = E.api_salvar(drsoInvalida, 0);
+  assert.ok(r.invalido, 'a API deve recusar DRSO paga sem valor');
+  assert.ok(/valor/i.test(r.msg));
+}
+
+// 4g. DRSO é prevista para o contracheque de dois meses depois, inclusive na virada do ano
+assert.strictEqual(E.previsaoPagamento('2026-11-08'), 'janeiro/2027');
+assert.ok(!E.drsoPaga({ data: '2026-11-03', pago: true }, '2026-11-08'), 'não pode marcar como paga antes do contracheque previsto');
+assert.ok(E.drsoPaga({ data: '2026-11-03', pago: true }, '2027-01-01'));
+
 // 5. sincronização da agenda: cria a agenda e os eventos marcados, ajusta o que mudou e não mexe em evento posto à mão
 {
   const { E, props, agenda } = carregar(2026);
@@ -153,6 +516,23 @@ assert.deepStrictEqual(E.PADRAO().feriados, ANTIGA);
   assert.ok(props.cal !== calId && agenda.cals[props.cal]);
 }
 
+// 5a. Expediente só sincroniza dias úteis não feriados e recebe título próprio na Agenda
+{
+  const { E, agenda } = carregar(2026);
+  const estado = E.configInicial('expediente', '2026-06-01', '', null);
+  estado.feriados.push('2026-06-03');
+  assert.ok(E.api_salvar(estado, 0).ok);
+  let r;
+  do { r = E.srvSincronizar_(); } while (r.pendente);
+  const evs = Object.values(agenda.evs);
+  assert.ok(evs.length > 0);
+  assert.ok(evs.every(e => e.summary === 'Expediente'));
+  assert.ok(evs.every(e => {
+    const d = e.start.dateTime.slice(0, 10);
+    return !['2026-06-06', '2026-06-07'].includes(d) && d !== '2026-06-03';
+  }));
+}
+
 // 6. gatilho diário se remove quando não há escala configurada
 {
   const { E, gatilhos } = carregar(2026);
@@ -172,6 +552,19 @@ assert.deepStrictEqual(E.PADRAO().feriados, ANTIGA);
   assert.strictEqual(E.srvLerEstado_(), null);
 }
 
+// 7a. Usuário bloqueado não pode salvar, sincronizar nem apagar por chamadas diretas ao servidor
+{
+  const { E, props, sprops, quem } = carregar(2026);
+  const estado = Object.assign(E.PADRAO(), { ciclos: [{ desde: '2026-01-01', seq: ['dia'] }] });
+  assert.ok(E.api_salvar(estado, 0).ok);
+  sprops.assinaturas = JSON.stringify({ 'bloqueado@x.com': { plano: 'Mensal', status: 'bloqueado', vence: '2026-12-31' } });
+  quem.email = 'bloqueado@x.com';
+  assert.throws(() => E.api_salvar(estado, 1), /Acesso restrito/);
+  assert.throws(() => E.api_sincronizar(), /Acesso restrito/);
+  assert.throws(() => E.api_apagarTudo(), /Acesso restrito/);
+  assert.ok(props.cfg, 'dados não podem ser apagados por usuário bloqueado');
+}
+
 // 8. importação: lerCopia (cliente) aceita a cópia exportada e recusa arquivo inválido
 {
   const ini = cli.indexOf('const TIPOS_EV'), fim = cli.indexOf('function exportar(');
@@ -186,6 +579,28 @@ assert.deepStrictEqual(E.PADRAO().feriados, ANTIGA);
   assert.strictEqual(lerCopia(JSON.stringify(Object.assign({}, dados, { eventos: [{ id: 'b', tipo: 'banco', data: '01/06/2026' }] }))), null);
 }
 
+// 8a. CSV protege células que planilhas interpretariam como fórmula
+{
+  const ini = cli.indexOf('function csvSeguro('), fim = cli.indexOf('function csvMes(');
+  assert.ok(ini >= 0 && fim > ini, 'proteção de CSV não encontrada');
+  const csvSeguro = new Function(cli.slice(ini, fim) + ';return csvSeguro;')();
+  assert.strictEqual(csvSeguro('=1+1'), "'=1+1");
+  assert.strictEqual(csvSeguro(' @SOMA(A1)'), "' @SOMA(A1)");
+  assert.strictEqual(csvSeguro('Plantão normal'), 'Plantão normal');
+}
+
+// 8b. O lembrete de backup local aparece sem cópia registrada ou após 30 dias
+{
+  const ini = cli.indexOf('const CHAVE_ULTIMO_BACKUP'), fim = cli.indexOf('function exportar(');
+  assert.ok(ini >= 0 && fim > ini, 'controle de lembrete de backup não encontrado');
+  const backupVencido = new Function(cli.slice(ini, fim) + ';return backupVencido;')();
+  const agora = '2026-11-23T12:00:00.000Z';
+  assert.ok(backupVencido('', agora));
+  assert.ok(!backupVencido('2026-10-25T12:00:00.000Z', agora));
+  assert.ok(backupVencido('2026-10-24T12:00:00.000Z', agora));
+  assert.ok(backupVencido('data inválida', agora));
+}
+
 // 9. DRSO paga sem valor da hora é bloqueada no formulário (o valor depende da graduação)
 assert.ok(cli.includes("if(valor===null&&(v.destino||'pagamento')!=='banco')return erroForm("), 'bloqueio de DRSO sem valor da hora sumiu do Index.html');
 assert.ok(!cli.includes('ex.: 45,00'), 'Ajustes não deve sugerir um valor da hora');
@@ -194,20 +609,49 @@ assert.ok(!cli.includes('ex.: 45,00'), 'Ajustes não deve sugerir um valor da ho
 assert.ok(cli.includes("tRetry=setTimeout(gravar,"), "nova tentativa automática de gravar sumiu");
 assert.ok(cli.includes("addEventListener('beforeunload'"), "aviso ao fechar com alteração pendente sumiu");
 
+// 10a. "Ir para hoje" precisa abrir a aba Hoje, mesmo quando o mês exibido já é o atual
+assert.ok(cli.includes("case'mes-hoje':{const n=new Date();ui.aba='hoje';"), 'Ir para hoje precisa abrir a aba Hoje');
+assert.ok(cli.includes("addEventListener('popstate'"), 'navegação precisa responder ao botão voltar do navegador');
+assert.ok(cli.includes('data-act="voltar-app"'), 'navegação precisa oferecer um botão Voltar visível');
+assert.ok(cli.includes('if(s<desde)'), 'prévia do ciclo deve respeitar a data inicial da escala');
+
+// 10b. Permuta aceita turno de colega em outra modalidade, sem forçar a duração da própria escala
+assert.ok(cli.includes("['custom','Outra escala (informe o horário)']"), 'Permuta precisa oferecer turno de outra escala');
+assert.ok(cli.includes("sel('turno',turnosOp,true)"), 'Escolher turno de outra escala precisa mostrar seus campos');
+
+// 10b1. O usuário encontra um reset confirmado e um atalho para ajustar o ciclo no detalhe do dia
+assert.ok(cli.includes('data-act="resetar-escala"'), 'Ajustes deve oferecer reinício da escala');
+assert.ok(cli.includes('data-act="ajustar-escala"'), 'Detalhe do dia deve levar ao ajuste da escala');
+assert.ok(cli.includes("ui.confirmReset?' open':''"), 'A confirmação de reset deve manter seu card aberto após renderizar');
+
+// 10c. Administração é uma área própria na navegação e não fica dentro de Ajustes
+assert.ok(cli.includes("['admin','Admin'"), 'Admin precisa ter uma aba própria');
+assert.ok(cli.includes('ui.admin?ABAS.concat([ABA_ADMIN]):ABAS'), 'A aba Admin deve aparecer somente para administradores');
+assert.ok(!cli.includes('data-act="abrir-admin"'), 'Ajustes não deve conter atalho para o painel administrativo');
+assert.ok(cli.includes("gs('apiAdminResumo')"), 'Painel precisa chamar a rota pública de resumo');
+assert.ok(cli.includes("gs('apiAdminSalvar',dados)"), 'Painel precisa chamar a rota pública de alteração');
+assert.ok(srv.includes('function apiAdminResumo()'), 'Resumo administrativo precisa ser público para o navegador');
+assert.ok(srv.includes('function apiAdminSalvar(usuario)'), 'Alteração administrativa precisa ser pública para o navegador');
+assert.ok(cli.includes('class="admin-usuarios"'), 'Usuários precisam aparecer em cartões de gestão');
+assert.ok(cli.includes('class="admin-user"'), 'Cada usuário precisa ter um cartão próprio');
+assert.ok(cli.includes('admin-status'), 'Cartões precisam destacar a situação de acesso');
+assert.ok(cli.includes('@media(max-width:760px){.admin-usuarios{grid-template-columns:1fr}'), 'Cartões precisam usar uma coluna antes de ficarem apertados');
+assert.ok(cli.includes('white-space:nowrap'), 'E-mail não deve quebrar linha no cartão');
+assert.ok(srv.includes('sincronizarHorarios: corrigiu'), 'Migração de horários precisa pedir sincronização automática');
+
 // 11. normalizar aceita lixo
 assert.ok(E.normalizar(null).feriados.length > 0);
 assert.ok(E.normalizar('x').ciclos.length === 0);
 
 
-// 11. teste fechado: só os primeiros VAGAS e-mails entram; quem já entrou continua; "livres" não ocupa vaga
+// 11. sem limite de vagas (v89): todo e-mail entra e fica registrado em "acessos"; "livres" não entra na lista; sem e-mail, não entra
 {
   const { E, sprops, quem } = carregar(2026);
-  for (let i = 1; i <= 10; i++) { quem.email = 'p' + i + '@x.com'; assert.ok(E.srvAcesso_()); }
-  quem.email = 'p11@x.com'; assert.ok(!E.srvAcesso_());
+  for (let i = 1; i <= 11; i++) { quem.email = 'p' + i + '@x.com'; assert.ok(E.srvAcesso_()); }
   quem.email = 'P3@x.com'; assert.ok(E.srvAcesso_());
+  assert.strictEqual(sprops.acessos.split(', ').length, 11);
   sprops.livres = 'dono@x.com'; quem.email = 'dono@x.com'; assert.ok(E.srvAcesso_());
-  assert.strictEqual(sprops.acessos.split(', ').length, 10);
-  sprops.acessos = sprops.acessos.replace('p5@x.com, ', ''); quem.email = 'p11@x.com'; assert.ok(E.srvAcesso_());
+  assert.ok(!sprops.acessos.includes('dono@x.com'));
   quem.email = ''; assert.ok(!E.srvAcesso_());
 }
 
@@ -219,6 +663,42 @@ assert.ok(E.normalizar('x').ciclos.length === 0);
   assert.strictEqual(sprops['uso:p1@x.com'], 'último 01/06 10:00 · 2 aberturas · 0 lançamentos · sem escala');
   E.api_salvar(Object.assign(E.PADRAO(), { ciclos: [{ desde: '2026-01-01', seq: ['dia'] }], eventos: [{ id: 'a', tipo: 'banco', data: '2026-06-01', horas: 2 }] }), 0);
   assert.strictEqual(sprops['uso:p1@x.com'], 'último 01/06 10:00 · 2 aberturas · 1 lançamento · escala ok');
+}
+
+// 13. painel administrativo libera assinante, bloqueia acesso e não expõe a administração para usuário comum
+{
+  const { E, sprops, quem } = carregar(2026);
+  sprops.admins = 'admin@x.com'; quem.email = 'admin@x.com';
+  assert.ok(E.srvAdmin_(), 'e-mail configurado como admin deve ser reconhecido');
+  sprops.assinaturas = JSON.stringify({ 'admin@x.com': { plano: 'Mensal', status: 'bloqueado', vence: '2026-12-31' } });
+  assert.ok(E.srvAcesso_(), 'admin não pode perder acesso por bloqueio de assinatura');
+  E.apiAdminSalvar({ email: 'pagante@x.com', plano: 'Mensal', status: 'ativo', vence: '2026-12-31' });
+  const painel = E.apiAdminResumo();
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(painel.usuarios)), [{ email: 'pagante@x.com', plano: 'Mensal', status: 'ativo', vence: '2026-12-31', uso: '' }]);
+  quem.email = 'pagante@x.com'; assert.ok(E.srvAcesso_(), 'assinante ativo deve entrar mesmo sem vaga de teste');
+  quem.email = 'admin@x.com'; E.apiAdminSalvar({ email: 'pagante@x.com', plano: 'Mensal', status: 'bloqueado', vence: '2026-12-31' });
+  quem.email = 'pagante@x.com'; assert.ok(!E.srvAcesso_(), 'bloqueio administrativo deve prevalecer sobre qualquer acesso anterior');
+  assert.throws(() => E.apiAdminResumo(), /Administração restrita/);
+}
+
+// 13a. Vencimento precisa ser uma data real, e assinatura expirada não é exibida como teste
+{
+  const { E, sprops, quem } = carregar(2026);
+  sprops.admins = 'admin@x.com'; quem.email = 'admin@x.com';
+  assert.throws(() => E.apiAdminSalvar({ email: 'x@x.com', plano: 'Mensal', status: 'ativo', vence: '2026-02-31' }), /vencimento/);
+  E.apiAdminSalvar({ email: 'vencido@x.com', plano: 'Mensal', status: 'ativo', vence: '2026-05-31' });
+  assert.strictEqual(E.apiAdminResumo().usuarios[0].status, 'vencido');
+}
+
+// 13b. O cliente só repete automaticamente falhas transitórias de gravação
+assert.ok(cli.includes('function erroTemporario'), 'cliente precisa distinguir falha temporária de erro definitivo');
+
+// 13c. Novas assinaturas são guardadas individualmente, sem crescer uma única propriedade global
+{
+  const { E, sprops, quem } = carregar(2026);
+  sprops.admins = 'admin@x.com'; quem.email = 'admin@x.com';
+  E.apiAdminSalvar({ email: 'individual@x.com', plano: 'Mensal', status: 'ativo', vence: '2026-12-31' });
+  assert.ok(sprops['assinatura:individual@x.com'], 'assinatura precisa ter propriedade própria');
 }
 
 console.log('ok');

@@ -10,7 +10,7 @@ const TAM_BLOCO = 6000;          // limite de caracteres por propriedade (o Goog
 const MAX_EVENTOS = 2500;
 const LIMITE_BYTES = 450000;     // margem abaixo do limite de ~500 KB das propriedades do usuário
 const LOTE_OPS = 20;             // máximo de criações/alterações/exclusões por rodada (o Google limita o ritmo)
-const VAGAS = 10;               // teste fechado: só os primeiros e-mails que abrirem o app entram
+
 const PAUSA_OP_MS = 500;         // pausa entre operações na agenda, para não estourar o limite de ritmo
 
 //#UTIL-START
@@ -28,11 +28,13 @@ const hojeISO=()=>{const n=new Date();return iso(n.getFullYear(),n.getMonth()+1,
 const dtLocal=(s,hhmm)=>{const p=parse(s);const h=hhmm.split(':').map(Number);return new Date(p.y,p.m-1,p.d,h[0],h[1]);};
 const fmtBR=s=>{const p=parse(s);return pad(p.d)+'/'+pad(p.m);};
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function previsaoPagamento(s){const p=parse(s),n=p.m+2;return MESES[(n-1)%12]+'/'+(p.y+Math.floor((n-1)/12));}
+function drsoPaga(e,referencia){const p=parse(e.data),r=parse(referencia||hojeISO()),n=p.m+2;return!!e.pago&&(r.y*12+r.m>=((p.y+Math.floor((n-1)/12))*12+((n-1)%12+1)));}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const clone=o=>JSON.parse(JSON.stringify(o));
-function fmtH(h){const a=Math.abs(h);const hh=Math.floor(a+1e-9);const mm=Math.round((a-hh)*60);return(h<0?'-':'')+hh+'h'+(mm?pad(mm):'');}
+function fmtH(h){const a=Math.abs(h);let hh=Math.floor(a+1e-9);let mm=Math.round((a-hh)*60);if(mm===60){hh++;mm=0;}return(h<0?'-':'')+hh+'h'+(mm?pad(mm):'');}
 function diffTxt(ms){const min=Math.max(0,Math.round(ms/60000));const d=Math.floor(min/1440),h=Math.floor((min%1440)/60),m=min%60;if(d>0)return d+'d '+h+'h';if(h>0)return h+'h '+pad(m)+'min';return m+'min';}
 
 /** Páscoa (algoritmo de Meeus/Jones/Butcher, calendário gregoriano). */
@@ -52,7 +54,8 @@ function normFeriados(o,d){
   else if(!Array.isArray((d||{}).ferAnos))o.ferAnos=[2026,2027]; // dados anteriores ao ferAnos já vinham com os feriados de 2026 e 2027
   return semearFeriados(o);
 }
-const PADRAO=()=>semearFeriados({v:1,horarios:{dia:['06:00','18:00'],noite:['18:00','06:00']},ciclos:[],alertas:{dia:[600],noite:[1440,180]},valorHora:null,feriados:[],ferAnos:[],feriadosSem:[],eventos:[],rev:0});
+const PADRAO=()=>semearFeriados({v:1,modalidade:'',horarios:{dia:['06:00','18:00'],noite:['18:00','06:00']},ciclos:[],alertas:{dia:[600],noite:[1440,180]},valorHora:null,feriados:[],ferAnos:[],feriadosSem:[],eventos:[],rev:0});
+const copiaHorarios=h=>({dia:(h.dia||[]).slice(),noite:(h.noite||[]).slice()});
 let S=PADRAO();
 /** Completa e corrige o estado salvo (d), igual no servidor e no cliente. */
 function normalizar(d){
@@ -64,26 +67,82 @@ function normalizar(d){
   if(!o.alertas||!o.alertas.dia||!o.alertas.noite)o.alertas=PADRAO().alertas;
   normFeriados(o,d);
   if(!Array.isArray(o.feriadosSem))o.feriadosSem=[];
+  if(['12x24-12x48','2x2-8','2x2-10','24x72','expediente'].indexOf(o.modalidade)<0)o.modalidade='';
+  if(o.modalidade==='expediente')o.horarios.dia=['08:00','16:30'];
+  if(o.modalidade==='2x2-8'||o.modalidade==='2x2-10')o.horarios.noite=o.horarios.dia.slice();
+  o.ciclos=o.ciclos.map(c=>{const nc=Object.assign({},c,{modalidade:['12x24-12x48','2x2-8','2x2-10','24x72','expediente','legado'].indexOf(c.modalidade)>=0?c.modalidade:(o.modalidade||'legado'),horarios:c.horarios?copiaHorarios(c.horarios):copiaHorarios(o.horarios)});if(nc.modalidade==='2x2-8'||nc.modalidade==='2x2-10')nc.horarios.noite=nc.horarios.dia.slice();return nc;});
   if(o.valorHora===undefined)o.valorHora=null;
   return o;
 }
 
+function fimPorDuracao(ini,horas){const p=ini.split(':').map(Number),m=(p[0]*60+p[1]+horas*60)%1440;return pad(Math.floor(m/60))+':'+pad(m%60);}
+/** Estado inicial das modalidades oferecidas no assistente de configuração. */
+function configInicial(modalidade,data,ini,valorHora,tipo){
+  const o=PADRAO(),m=['12x24-12x48','2x2-8','2x2-10','24x72','expediente'].indexOf(modalidade)>=0?modalidade:'12x24-12x48';
+  o.modalidade=m;o.valorHora=valorHora===undefined?null:valorHora;
+  if(m==='expediente'){o.horarios.dia=['08:00','16:30'];o.ciclos=[{desde:data,seq:['dia'],modalidade:m,horarios:copiaHorarios(o.horarios)}];return o;}
+  const horas=m==='2x2-8'?8:m==='2x2-10'?10:m==='24x72'?24:12;
+  const inicioDia=m==='12x24-12x48'&&tipo==='noite'?fimPorDuracao(ini,12):ini;
+  const fim=fimPorDuracao(inicioDia,horas);
+  o.horarios.dia=[inicioDia,fim];o.horarios.noite=(m==='2x2-8'||m==='2x2-10')?[inicioDia,fim]:[fim,inicioDia];
+  if(m==='12x24-12x48')o.ciclos=[{desde:data,seq:tipo==='noite'?['noite','folga','folga','dia']:['dia','noite','folga','folga'],modalidade:m,horarios:copiaHorarios(o.horarios)}];
+  else if(m==='24x72')o.ciclos=[{desde:data,seq:['dia','folga','folga','folga'],modalidade:m,horarios:copiaHorarios(o.horarios)}];
+  else o.ciclos=[{desde:data,seq:['dia','dia','folga','folga'],modalidade:m,horarios:copiaHorarios(o.horarios)}];
+  return o;
+}
+/** Troca somente a escala, preservando lançamentos, feriados, avisos e valor da hora. */
+function mudarModalidade(atual,modalidade,data,ini,tipo){
+  const o=configInicial(modalidade,data,ini,atual.valorHora,tipo);
+  o.ciclos=(atual.ciclos||[]).filter(c=>c.desde<data).concat(o.ciclos).sort((a,b)=>a.desde<b.desde?-1:a.desde>b.desde?1:0);
+  o.eventos=atual.eventos||[];o.feriados=atual.feriados||[];o.ferAnos=atual.ferAnos||[];
+  o.feriadosSem=atual.feriadosSem||[];o.alertas=atual.alertas||o.alertas;o.rev=atual.rev||0;
+  return o;
+}
+/** Conserva dados pessoais que não dependem do ciclo ao configurar ou reiniciar a escala. */
+function preservarDados(atual,o){
+  o.eventos=atual.eventos||[];o.feriados=atual.feriados||[];o.ferAnos=atual.ferAnos||[];
+  o.feriadosSem=atual.feriadosSem||[];o.alertas=atual.alertas||o.alertas;o.valorHora=atual.valorHora;o.rev=atual.rev||0;
+  return o;
+}
+/** Recomeça a escala sem apagar os lançamentos financeiros que independem dela. */
+function limparEscala(atual){
+  const o=PADRAO();
+  o.eventos=(atual.eventos||[]).filter(e=>e.tipo==='extra'||e.tipo==='permuta_assumi'||e.tipo==='banco');
+  return preservarDados(Object.assign({},atual,{eventos:o.eventos}),o);
+}
+/** Cria o primeiro ciclo após um reset, preservando os dados que restaram. */
+function configurarEscala(atual,modalidade,data,ini,tipo){
+  return preservarDados(atual,configInicial(modalidade,data,ini,atual.valorHora,tipo));
+}
+/** Mantém o ciclo atual no mesmo horário exibido nos Ajustes. */
+function atualizarHorariosDoCicloAtivo(estado,referencia){
+  const cs=(estado.ciclos||[]).slice().sort((a,b)=>a.desde<b.desde?-1:a.desde>b.desde?1:0),ref=referencia||hojeISO();
+  let ciclo=null;for(const c of cs){if(c.desde<=ref)ciclo=c;}
+  if(!ciclo||ciclo.modalidade==='expediente')return false;
+  const novo=copiaHorarios(estado.horarios),anterior=ciclo.horarios||{};
+  if((anterior.dia||[]).join('|')===novo.dia.join('|')&&(anterior.noite||[]).join('|')===novo.noite.join('|'))return false;
+  ciclo.horarios=novo;return true;
+}
+
 function baseDoDia(s){
-  const cs=S.ciclos.slice().sort((a,b)=>a.desde<b.desde?-1:1);
-  if(!cs.length)return null;
-  let c=cs[0];
+  const cs=S.ciclos.slice().sort((a,b)=>a.desde<b.desde?-1:a.desde>b.desde?1:0);
+  if(!cs.length){if(S.modalidade==='expediente')return{tipo:(dow(s)===0||dow(s)===6||(S.feriados||[]).indexOf(s)>=0)?'folga':'dia',pos:0,n:1,modalidade:'expediente',horarios:S.horarios};return null;}
+  let c=null;
   for(const x of cs){if(x.desde<=s)c=x;}
-  const n=c.seq.length;
+  if(!c)return null;
+  const modalidade=c.modalidade||'legado',horarios=c.horarios||S.horarios;
+  if(modalidade==='expediente')return{tipo:(dow(s)===0||dow(s)===6||(S.feriados||[]).indexOf(s)>=0)?'folga':'dia',pos:0,n:1,modalidade,horarios};
+  const n=(c.seq||[]).length;if(!n)return null;
   const p=(((dnum(s)-dnum(c.desde))%n)+n)%n;
-  return{tipo:c.seq[p],pos:p,n};
+  return{tipo:c.seq[p],pos:p,n,modalidade,horarios};
 }
 function mkTurno(data,tipo,origem,ev){
-  let ini,fim;
-  if(tipo==='custom'){ini=ev.ini;fim=ev.fim;}else{ini=S.horarios[tipo][0];fim=S.horarios[tipo][1];}
+  let ini,fim;const base=baseDoDia(data),horarios=(base&&base.horarios)||S.horarios;
+  if(tipo==='custom'){ini=ev.ini;fim=ev.fim;}else if(horarios&&horarios[tipo]&&horarios[tipo].length>=2){ini=horarios[tipo][0];fim=horarios[tipo][1];}else{throw new Error('Turno inválido ou horários incompletos: '+tipo);}
   const cruza=fim<=ini;
   const dataFim=cruza?addDias(data,1):data;
   const a=dtLocal(data,ini),b=dtLocal(dataFim,fim);
-  return{data,tipo,origem,ini,fim,dataFim,a,b,horas:(b-a)/36e5,ev:ev||null,cancelado:null};
+  return{data,tipo,origem,ini,fim,dataFim,a,b,horas:(b-a)/36e5,ev:ev||null,cancelado:null,modalidade:base&&base.modalidade};
 }
 /** Horário de término de uma DRSO que começa em ini e dura dur horas (6 a 12). */
 function fimDe(ini,dur){
@@ -168,6 +227,7 @@ function choques(){
 }
 const chavesChoque=()=>new Set(choques().keys());
 function novosChoques(antes){const o=[];for(const p of choques()){if(!antes.has(p[0]))o.push(p[1]);}return o;}
+const novosBloqueios=antes=>novosChoques(antes).filter(c=>!c.desc);
 function msgChoque(c){
   const f=s=>{const p=parse(s);return pad(p.d)+'/'+pad(p.m);};
   const nm=t=>t.origem==='escala'?'serviço da escala':t.origem==='extra'?'DRSO':'permuta';
@@ -179,11 +239,13 @@ function msgChoque(c){
 function tentarMudar(mut,desfaz){
   const antes=chavesChoque();
   mut();
-  const nc=novosChoques(antes);
+  const nc=novosBloqueios(antes);
   if(nc.length){desfaz();return msgChoque(nc[0]);}
   return null;
 }
 function klass(t){if(t.origem==='escala')return t.tipo;if(t.origem==='extra')return 'extra';return 'perm';}
+/** Também reconhece lançamentos antigos, que podiam ter outra grafia ou anotação. */
+function ehAtestado(ev){return /atestado/i.test(String((ev&&ev.motivo)||'')+' '+String((ev&&ev.obs)||''));}
 function fimDeSemanaLivre(sab){return ativosDoDia(sab).length===0&&ativosDoDia(addDias(sab,1)).length===0;}
 function proximoFds(h){
   let s=h;
@@ -201,7 +263,7 @@ function resumo(ano,mes){
   for(let d=1;d<=nd;d++){const s=iso(ano,mes,d);if(dow(s)===6&&fimDeSemanaLivre(s))fds++;}
   const ex=rows.filter(t=>t.origem==='extra');
   const pref=ano+'-'+pad(mes);
-  const valorExtras=S.eventos.filter(e=>e.tipo==='extra'&&e.data.slice(0,7)===pref&&e.valor).reduce((a,e)=>a+e.valor,0);
+  const valorExtras=S.eventos.filter(e=>e.tipo==='extra'&&e.destino!=='banco'&&e.data.slice(0,7)===pref&&e.valor).reduce((a,e)=>a+e.valor,0);
   return{rows,canc,total:rows.length,horas:rows.reduce((a,t)=>a+t.horas,0),
     dia:rows.filter(t=>t.tipo==='dia').length,noite:rows.filter(t=>t.tipo==='noite').length,
     extras:ex.length,extrasHoras:ex.reduce((a,t)=>a+t.horas,0),
@@ -218,7 +280,7 @@ function relatorioMes(ano,mes){
   const soma=l=>l.reduce((a,x)=>a+x,0);
   const drso=S.eventos.filter(e=>e.tipo==='extra'&&no(e)).sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0).map(e=>{
     const t=mkTurno(e.data,e.turno,'extra',e);
-    return{e:e,ini:t.ini,fim:t.fim,horas:t.horas,maj:e.maj||0,valor:e.valor||0,pago:!!e.pago,banco:e.destino==='banco'};
+    return{e:e,ini:t.ini,fim:t.fim,horas:t.horas,maj:e.maj||0,valor:e.valor||0,pago:drsoPaga(e),banco:e.destino==='banco'};
   });
   const dp=drso.filter(x=>!x.banco);
   const drsoTotal=soma(dp.map(x=>x.valor)),drsoRecebido=soma(dp.filter(x=>x.pago).map(x=>x.valor));
@@ -242,12 +304,22 @@ function banco(){
     if(e.tipo==='extra'&&e.destino==='banco'){h+=mkTurno(e.data,e.turno,'extra',e).horas;}
     else if(e.tipo==='banco'){h+=e.horas;}
     else if(e.tipo==='dispensa'&&e.motivo==='Folga do banco'){
-      const t=turnosDoDia(e.data).find(x=>x.cancelado===e||(x.cancelado&&x.cancelado.id===e.id));
-      h-=t?t.horas:12;
+      const horasRegistradas=Number(e.bancoHoras);
+      if(Number.isFinite(horasRegistradas)&&horasRegistradas>0)h-=horasRegistradas;
+      else{
+        const t=turnosDoDia(e.data).find(x=>x.cancelado===e||(x.cancelado&&x.cancelado.id===e.id));
+        h-=t?t.horas:0;
+      }
     }
   }
   return h;
 }
+function horasMinutosBanco(horas,minutos){
+  const h=Number(horas),m=Number(minutos);
+  if(!Number.isInteger(h)||!Number.isInteger(m)||h<0||m<0||m>59)return null;
+  const total=h*60+m;return total?total/60:null;
+}
+function podeUsarBanco(horas){return Number.isFinite(horas)&&horas>0&&banco()+1e-9>=horas;}
 /** Permutas pagas em dinheiro ainda não acertadas: o que eu recebo (assumi) e o que eu pago (cedi). */
 function permutasDinheiro(){
   const receber=[],pagar=[];
@@ -262,8 +334,8 @@ function ledger(){
   const m={};
   for(const e of S.eventos){
     if(e.tipo!=='permuta_assumi'&&e.tipo!=='permuta_cedi')continue;
-    const k=e.pessoa.trim().toLowerCase();
-    if(!m[k])m[k]={nome:e.pessoa.trim(),assumi:[],cedi:[]};
+    const k=(e.pessoa||'').trim().toLowerCase();
+    if(!m[k])m[k]={nome:(e.pessoa||'').trim(),assumi:[],cedi:[]};
     if(e.pg==='dinheiro')continue; // permuta paga em dinheiro não entra na conta de serviços devidos
     if(!e.quitada)(e.tipo==='permuta_assumi'?m[k].assumi:m[k].cedi).push(e);
   }
@@ -285,34 +357,102 @@ function doGet() {
 /* ---------------- acesso (teste fechado) ---------------- */
 
 const PAG_SEM_VAGA = '<body style="margin:0;background:#0C0E11;color:#ECE8DF;font:16px/1.5 system-ui,sans-serif;padding:32px 20px">' +
-  '<h1 style="font-size:24px;margin:0 0 10px">Vagas do teste preenchidas</h1>' +
-  '<p style="color:#9AA0A8;margin:0">O teste da Escala de Plantão está limitado aos primeiros ' + VAGAS + ' colegas, e as vagas já foram ocupadas. ' +
-  'Fale com quem te mandou o link para entrar na lista de espera.</p></body>';
+  '<h1 style="font-size:24px;margin:0 0 10px">Acesso não liberado</h1>' +
+  '<p style="color:#9AA0A8;margin:0">Não foi possível liberar o acesso para este e-mail. ' +
+  'Fale com quem te mandou o link.</p></body>';
 
 /**
- * Libera os primeiros VAGAS e-mails que abrirem o app. Eles ficam em "acessos" nas propriedades do script
- * (editor > Configurações do projeto); apagar um e-mail de lá libera a vaga. E-mails em "livres" entram sem ocupar vaga.
+ * Qualquer e-mail que abrir o app entra e fica em "acessos" nas propriedades do script
+ * (editor > Configurações do projeto). E-mails em "livres" entram sem entrar em "acessos".
  */
 function srvEmail_() { return String(Session.getActiveUser().getEmail() || '').toLowerCase(); }
+
+function srvListaScript_(k) { return String(PropertiesService.getScriptProperties().getProperty(k) || '').toLowerCase().split(/[\s,;]+/).filter(String); }
+function srvAdmin_() { const email = srvEmail_(); return !!email && srvListaScript_('admins').indexOf(email) >= 0; }
+const PREFIXO_ASSINATURA = 'assinatura:';
+function srvAssinaturas_() {
+  const props = PropertiesService.getScriptProperties().getProperties();
+  let legadas = {};
+  try { const d = JSON.parse(props.assinaturas || '{}'); if (d && typeof d === 'object') legadas = d; } catch (e) {}
+  Object.keys(props).filter(function (k) { return k.indexOf(PREFIXO_ASSINATURA) === 0; }).forEach(function (k) {
+    try { const d = JSON.parse(props[k]); if (d && typeof d === 'object') legadas[k.slice(PREFIXO_ASSINATURA.length)] = d; } catch (e) {}
+  });
+  return legadas;
+}
+function srvAssinatura_(email) {
+  const sp = PropertiesService.getScriptProperties(), direta = sp.getProperty(PREFIXO_ASSINATURA + email);
+  if (direta) { try { const d = JSON.parse(direta); if (d && typeof d === 'object') return d; } catch (e) {} }
+  return srvAssinaturas_()[email] || null;
+}
+function srvHoje_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'); }
+function srvDataISOValida_(s) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(String(s || ''))) return false;
+  const p = String(s).split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+  return d.getUTCFullYear() === p[0] && d.getUTCMonth() === p[1] - 1 && d.getUTCDate() === p[2];
+}
+function srvAssinaturaAtiva_(a) { return !!a && a.status === 'ativo' && (!a.vence || (srvDataISOValida_(a.vence) && a.vence >= srvHoje_())); }
 
 function srvAcesso_() {
   const email = srvEmail_();
   if (!email) return false;
+  if (srvAdmin_()) return true;
   const sp = PropertiesService.getScriptProperties();
   const lista = function (k) { return String(sp.getProperty(k) || '').toLowerCase().split(/[\s,;]+/).filter(String); };
-  if (lista('livres').indexOf(email) >= 0 || lista('acessos').indexOf(email) >= 0) return true;
+  const assinatura = srvAssinatura_(email);
+  if (assinatura && (assinatura.status === 'bloqueado' || (!srvAssinaturaAtiva_(assinatura) && lista('livres').indexOf(email) < 0))) return false;
+  if (srvAssinaturaAtiva_(assinatura) || lista('livres').indexOf(email) >= 0 || lista('acessos').indexOf(email) >= 0) return true;
   const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+  try { lock.waitLock(10000); } catch (e) { throw new Error('Não foi possível obter a trava de acesso. Tente novamente.'); }
   try {
     const acessos = lista('acessos'); // relida dentro da trava: dois colegas abrindo juntos não pegam a mesma vaga
     if (acessos.indexOf(email) >= 0) return true;
-    if (acessos.length >= VAGAS) return false;
+    
     acessos.push(email);
     sp.setProperty('acessos', acessos.join(', '));
     return true;
   } finally {
     lock.releaseLock();
   }
+}
+
+function srvAdminExigir_() { if (!srvAdmin_()) throw new Error('Administração restrita.'); }
+function apiAdminRemover(email) { try { return apiAdminRemoverImpl_(email); } catch (e) { Logger.log('ERRO apiAdminRemover: ' + ((e && e.message) || e)); throw e; } } function apiAdminRemoverImpl_(email) {
+  srvAdminExigir_();
+  email = String(email || '').trim().toLowerCase();
+  if (email.indexOf('@') < 1) throw new Error('Informe um e-mail válido.');
+  const sp = PropertiesService.getScriptProperties();
+  const tirar = function (k) { sp.setProperty(k, srvListaScript_(k).filter(function (e) { return e !== email; }).join(', ')); };
+  tirar('acessos');
+  tirar('livres');
+  sp.deleteProperty(PREFIXO_ASSINATURA + email);
+  sp.deleteProperty('uso:' + email);
+  return apiAdminResumo();
+}
+function apiAdminResumo() { try { return apiAdminResumoImpl_(); } catch (e) { Logger.log('ERRO apiAdminResumo: ' + ((e && e.message) || e)); throw e; } } function apiAdminResumoImpl_() {
+  srvAdminExigir_();
+  const sp = PropertiesService.getScriptProperties(), props = sp.getProperties(), ass = srvAssinaturas_(), emails = {};
+  srvListaScript_('acessos').forEach(function (e) { emails[e] = true; });
+  srvListaScript_('livres').forEach(function (e) { emails[e] = true; });
+  Object.keys(ass).forEach(function (e) { emails[e] = true; });
+  Object.keys(props).filter(function (k) { return k.indexOf('uso:') === 0; }).forEach(function (k) { emails[k.slice(4)] = true; });
+  const admins = srvListaScript_('admins');
+  const usuarios = Object.keys(emails).filter(function (email) { return admins.indexOf(email) < 0; }).sort().map(function (email) {
+    const a = ass[email] || {};
+    const vencido = a.status === 'ativo' && !!a.vence && (!srvDataISOValida_(a.vence) || a.vence < srvHoje_());
+    return { email: email, plano: String(a.plano || 'Teste'), status: a.status === 'bloqueado' ? 'bloqueado' : (vencido ? 'vencido' : (srvAssinaturaAtiva_(a) ? 'ativo' : 'teste')), vence: String(a.vence || ''), uso: String(props['uso:' + email] || '') };
+  });
+  return { usuarios: usuarios };
+}
+function apiAdminSalvar(usuario) { try { return apiAdminSalvarImpl_(usuario); } catch (e) { Logger.log('ERRO apiAdminSalvar: ' + ((e && e.message) || e)); throw e; } } function apiAdminSalvarImpl_(usuario) {
+  srvAdminExigir_();
+  usuario = usuario || {};
+  const email = String(usuario.email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Informe um e-mail válido.');
+  const status = usuario.status === 'bloqueado' ? 'bloqueado' : 'ativo';
+  const vence = String(usuario.vence || '');
+  if (vence && !srvDataISOValida_(vence)) throw new Error('Informe um vencimento válido.');
+  PropertiesService.getScriptProperties().setProperty(PREFIXO_ASSINATURA + email, JSON.stringify({ plano: String(usuario.plano || 'Mensal').slice(0, 40), status: status, vence: vence }));
+  return apiAdminResumo();
 }
 
 /**
@@ -339,17 +479,128 @@ function srvProps_() { return PropertiesService.getUserProperties(); }
 function srvLerEstado_() {
   const p = srvProps_().getProperties();
   if (!p.cfg) return null;
-  const cfg = JSON.parse(p.cfg);
+  let cfg; try { cfg = JSON.parse(p.cfg); } catch (e) { return null; }
   const eventos = [];
   Object.keys(p)
     .filter(function (k) { return /^ev\d+$/.test(k); })
     // cfg.nev diz quantos blocos valem: um bloco velho que não chegou a ser apagado é ignorado
     .filter(function (k) { return cfg.nev === undefined || Number(k.slice(2)) < cfg.nev; })
     .sort(function (a, b) { return Number(a.slice(2)) - Number(b.slice(2)); })
-    .forEach(function (k) { JSON.parse(p[k]).forEach(function (e) { eventos.push(e); }); });
+    .forEach(function (k) { try { JSON.parse(p[k]).forEach(function (e) { eventos.push(e); }); } catch (e) {} });
   delete cfg.nev;
   cfg.eventos = eventos;
   return cfg;
+}
+
+function srvHoraValida_(s) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s || '')); }
+function srvDuracao_(ini, fim) {
+  const a = String(ini).split(':').map(Number), b = String(fim).split(':').map(Number);
+  let minutos = (b[0] * 60 + b[1]) - (a[0] * 60 + a[1]);
+  if (minutos <= 0) minutos += 1440;
+  return minutos / 60;
+}
+function srvValidarEstado_(estado) {
+  if (!estado || typeof estado !== 'object' || !Array.isArray(estado.eventos) || !Array.isArray(estado.ciclos)) return 'Os dados enviados não são válidos.';
+  const horarios = estado.horarios;
+  if (horarios && (!Array.isArray(horarios.dia) || !Array.isArray(horarios.noite) || !srvHoraValida_(horarios.dia[0]) || !srvHoraValida_(horarios.dia[1]) || !srvHoraValida_(horarios.noite[0]) || !srvHoraValida_(horarios.noite[1]))) return 'Os horários da escala não são válidos.';
+  for (const c of estado.ciclos) {
+    if (!c || !srvDataISOValida_(c.desde) || !Array.isArray(c.seq) || !c.seq.length || !c.seq.every(function (x) { return x === 'dia' || x === 'noite' || x === 'folga'; })) return 'Há um ciclo de escala inválido.';
+  }
+  const tipos = ['extra', 'permuta_assumi', 'permuta_cedi', 'dispensa', 'licenca', 'banco'], ids = {};
+  for (const e of estado.eventos) {
+    if (!e || typeof e.id !== 'string' || !e.id || ids[e.id] || tipos.indexOf(e.tipo) < 0 || !srvDataISOValida_(e.data)) return 'Há um lançamento com identificador, tipo ou data inválidos.';
+    ids[e.id] = true;
+    if (e.tipo === 'licenca' && (!srvDataISOValida_(e.fim) || e.fim < e.data)) return 'Há uma férias ou licença com período inválido.';
+    if (e.tipo === 'banco' && (!Number.isFinite(Number(e.horas)) || !Number(e.horas))) return 'Há um movimento de banco de horas inválido.';
+    if (e.tipo === 'extra') {
+      if (e.turno !== 'custom' || !srvHoraValida_(e.ini) || !srvHoraValida_(e.fim)) return 'Há uma DRSO com turno ou horário inválido.';
+      if (srvDuracao_(e.ini, e.fim) < 6 || srvDuracao_(e.ini, e.fim) > 12) return 'A DRSO precisa ter duração entre 6 e 12 horas.';
+    }
+    if (e.tipo === 'permuta_assumi') {
+      if (!e.pessoa || ['dia', 'noite', 'custom'].indexOf(e.turno) < 0) return 'Há uma permuta com dados inválidos.';
+      if (e.turno === 'custom' && (!srvHoraValida_(e.ini) || !srvHoraValida_(e.fim) || srvDuracao_(e.ini, e.fim) > 24)) return 'Há uma permuta com horário inválido.';
+    }
+    if (e.tipo === 'permuta_cedi' && !e.pessoa) return 'Há uma permuta sem colega informado.';
+  }
+  return null;
+}
+
+/** O cliente já impede débitos sem saldo; repete a regra no servidor para chamadas diretas/importações. */
+function srvValidarSaldoBanco_(estado) {
+  const bak = S;
+  try {
+    S = normalizar(estado);
+    let saldo = 0;
+    S.eventos.forEach(function (e) {
+      if (e.tipo === 'extra' && e.destino === 'banco') saldo += mkTurno(e.data, e.turno, 'extra', e).horas;
+      else if (e.tipo === 'banco') saldo += Number(e.horas);
+      // Sem bancoHoras, usa as horas do turno do dia (0 se não houver turno), como no relatório do banco.
+      else if (e.tipo === 'dispensa' && e.motivo === 'Folga do banco') { if (Number.isFinite(Number(e.bancoHoras)) && Number(e.bancoHoras) > 0) saldo -= Number(e.bancoHoras); else { const t = turnosDoDia(e.data).find(function (x) { return x.cancelado === e || (x.cancelado && x.cancelado.id === e.id); }); saldo -= t ? t.horas : 0; } }
+    });
+    return saldo < -1e-9 ? 'Saldo insuficiente no banco de horas.' : null;
+  } finally {
+    S = bak;
+  }
+}
+
+/** Uma permuta cedida só existe quando há serviço próprio da escala naquela data. */
+function srvValidarPermutasCedidas_(estado) {
+  const bak = S;
+  try {
+    S = normalizar(estado);
+    const cancelados = {};
+    for (const e of S.eventos) {
+      if (e.tipo === 'permuta_cedi' || e.tipo === 'dispensa') {
+        const base = baseDoDia(e.data);
+        if (!base || (base.tipo !== 'dia' && base.tipo !== 'noite')) return 'Não há serviço da escala para cancelar nessa data.';
+        if (S.eventos.some(function (l) { return l.tipo === 'licenca' && l.data <= e.data && e.data <= l.fim; })) return 'Não há serviço para cancelar durante férias ou licença.';
+      }
+      if (e.tipo !== 'permuta_cedi' && e.tipo !== 'dispensa') continue;
+      if (cancelados[e.data]) return 'Não pode haver mais de um cancelamento para o mesmo serviço.';
+      cancelados[e.data] = true;
+    }
+    return null;
+  } finally {
+    S = bak;
+  }
+}
+
+/** O servidor confirma o destino, o valor e o adicional da DRSO; o navegador não é fonte de cálculo. */
+function srvValidarDRSOs_(estado) {
+  const bak = S;
+  try {
+    S = normalizar(estado);
+    for (const e of S.eventos) {
+      if (e.tipo !== 'extra') continue;
+      if (e.destino !== 'banco' && e.destino !== 'pagamento') return 'O destino da DRSO não é válido.';
+      if (e.destino === 'pagamento' && (!Number.isFinite(Number(e.valor)) || Number(e.valor) < 0)) return 'Informe um valor válido para a DRSO paga.';
+      const t = mkTurno(e.data, e.turno, 'extra', e), calc = calcDRSO(t);
+      e.dur = calc.horas;
+      e.maj = calc.maj; e.valor = calc.valor;
+    }
+    return null;
+  } finally {
+    S = bak;
+  }
+}
+
+/** Registra uma única vez o débito de folgas antigas do banco, antes de qualquer mudança de escala. */
+function srvCongelarDebitosBanco_(estado) {
+  if (!estado) return false;
+  const bak = S;
+  try {
+    S = normalizar(estado);
+    let mudou = false;
+    S.eventos.forEach(function (e) {
+      if (e.tipo !== 'dispensa' || e.motivo !== 'Folga do banco' || (Number.isFinite(Number(e.bancoHoras)) && Number(e.bancoHoras) > 0)) return;
+      const t = turnosDoDia(e.data).find(function (x) { return x.cancelado === e || (x.cancelado && x.cancelado.id === e.id); });
+      e.bancoHoras = t ? t.horas : 0;
+      mudou = true;
+    });
+    return mudou;
+  } finally {
+    S = bak;
+  }
 }
 
 /** Grava o estado. Devolve a mensagem para o usuário se passar de algum limite (nada é gravado), ou null. */
@@ -363,7 +614,7 @@ function srvGravarEstado_(novo, rev) {
     atual.push(e); tam += s.length + 1;
   });
   if (atual.length) blocos.push(atual);
-  const cfg = { v: 1, horarios: novo.horarios, ciclos: novo.ciclos, alertas: novo.alertas, valorHora: novo.valorHora, feriados: novo.feriados, ferAnos: novo.ferAnos, feriadosSem: novo.feriadosSem || [], rev: rev, nev: blocos.length };
+  const cfg = { v: 1, modalidade: novo.modalidade || '', horarios: novo.horarios, ciclos: novo.ciclos, alertas: novo.alertas, valorHora: novo.valorHora, feriados: novo.feriados, ferAnos: novo.ferAnos, feriadosSem: novo.feriadosSem || [], rev: rev, nev: blocos.length };
   const cfgTxt = JSON.stringify(cfg);
   if (cfgTxt.length > TAM_BLOCO) return 'Configuração grande demais.';
   const props = srvProps_();
@@ -381,12 +632,23 @@ function srvGravarEstado_(novo, rev) {
   return null;
 }
 
-function api_carregar() {
-  if (!srvAcesso_()) throw new Error('Acesso restrito: as vagas do teste estão preenchidas.');
-  const estado = srvLerEstado_();
-  srvRegistrarUso_(estado, true);
-  const s = srvProps_().getProperty('sync');
-  return { estado: estado, sync: s ? JSON.parse(s) : null };
+function srvExigirAcesso_() { if (!srvAcesso_()) throw new Error('Acesso restrito: não há permissão para usar o app.'); }
+
+function api_carregar() { try { return api_carregarImpl_(); } catch (e) { Logger.log('ERRO api_carregar: ' + ((e && e.message) || e)); throw e; } } function api_carregarImpl_() {
+  srvExigirAcesso_();
+  const lock = LockService.getUserLock();
+  try { lock.waitLock(60000); } catch (e) { throw new Error('Não foi possível obter a trava. Tente novamente.'); }
+  try {
+    const estado = srvLerEstado_();
+    const congelou = !!estado && srvCongelarDebitosBanco_(estado);
+    const corrigiu = !!estado && atualizarHorariosDoCicloAtivo(estado, srvHoje_());
+    if (corrigiu || congelou) srvGravarEstado_(estado, estado.rev || 0);
+    srvRegistrarUso_(estado, true);
+    const s = srvProps_().getProperty('sync');
+    return { email: srvEmail_(), url: (function () { try { return ScriptApp.getService().getUrl(); } catch (e) { return ''; } })(), estado: estado, sync: (function () { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } })(), admin: srvAdmin_(), sincronizarHorarios: corrigiu };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /** Garante no servidor que o novo estado não cria choque de horário que o anterior não tinha. */
@@ -396,21 +658,32 @@ function srvChoqueNovo_(anterior, novo) {
     S = anterior ? normalizar(anterior) : PADRAO();
     const antes = chavesChoque();
     S = novo;
-    const nc = novosChoques(antes);
+    const nc = novosBloqueios(antes);
     return nc.length ? msgChoque(nc[0]) : null;
   } finally {
     S = bak;
   }
 }
 
-function api_salvar(estado, revBase) {
+function api_salvar(estado, revBase) { try { return api_salvarImpl_(estado, revBase); } catch (e) { Logger.log('ERRO api_salvar: ' + ((e && e.message) || e)); throw e; } } function api_salvarImpl_(estado, revBase) {
+  srvExigirAcesso_();
   const lock = LockService.getUserLock();
-  lock.waitLock(60000); // a sincronização da agenda pode segurar a trava por ~40s (lote de LOTE_OPS operações)
+  try { lock.waitLock(60000); } catch (e) { throw new Error('Não foi possível obter a trava. Tente novamente.'); } // a sincronização da agenda pode segurar a trava por ~40s (lote de LOTE_OPS operações)
   try {
     const atual = srvLerEstado_();
     const revAtual = atual ? (atual.rev || 0) : 0;
     if ((revBase || 0) !== revAtual) return { conflito: true, estado: atual };
+    const invalido = srvValidarEstado_(estado);
+    if (invalido) return { invalido: true, msg: invalido, estado: atual };
     const novo = normalizar(estado);
+    const drsoInvalida = srvValidarDRSOs_(novo);
+    if (drsoInvalida) return { invalido: true, msg: drsoInvalida, estado: atual };
+    const saldoInvalido = srvValidarSaldoBanco_(novo);
+    if (saldoInvalido) return { invalido: true, msg: saldoInvalido, estado: atual };
+    const permutaInvalida = srvValidarPermutasCedidas_(novo);
+    if (permutaInvalida) return { invalido: true, msg: permutaInvalida, estado: atual };
+    srvCongelarDebitosBanco_(novo);
+    atualizarHorariosDoCicloAtivo(novo, srvHoje_());
     const bloqueio = srvChoqueNovo_(atual, novo);
     if (bloqueio) return { choque: true, msg: bloqueio, estado: atual };
     const rev = revAtual + 1;
@@ -424,7 +697,8 @@ function api_salvar(estado, revBase) {
 }
 
 /** Apaga tudo do usuário: configuração, lançamentos, a agenda "Plantão" e o gatilho diário. O app volta à configuração inicial. */
-function api_apagarTudo() {
+function api_apagarTudo() { try { return api_apagarTudoImpl_(); } catch (e) { Logger.log('ERRO api_apagarTudo: ' + ((e && e.message) || e)); throw e; } } function api_apagarTudoImpl_() {
+  srvExigirAcesso_();
   const lock = LockService.getUserLock();
   lock.waitLock(60000); // pode estar esperando uma sincronização longa da agenda
   try {
@@ -451,7 +725,7 @@ function api_apagarTudo() {
 /** Cor de evento (colorId da API do Google Agenda) por tipo de serviço. */
 const COR_EVENTO = { dia: '5', noite: '2', extra: '4', permuta: '9' };
 
-function srvNaoAchou_(e) { return /not ?found|404|forbidden|403/i.test(String((e && e.message) || e)); }
+function srvNaoAchou_(e) { return /not ?found|404/i.test(String((e && e.message) || e)); }
 
 /** Devolve o id da agenda "Plantão", criando de novo se ela não existir mais (apagada pela pessoa). */
 function srvAgenda_() {
@@ -473,9 +747,9 @@ function srvEspec_(t, tz) {
   const nomeT = t.tipo === 'dia' ? 'DIA' : (t.tipo === 'noite' ? 'NOITE' : '');
   let titulo, cor, desc;
   if (t.origem === 'escala') {
-    titulo = 'Plantão — ' + nomeT;
+    titulo = t.modalidade === 'expediente' ? 'Expediente' : 'Plantão — ' + nomeT;
     cor = t.tipo === 'dia' ? COR_EVENTO.dia : COR_EVENTO.noite;
-    desc = 'Serviço da escala, das ' + t.ini + ' às ' + t.fim + '.';
+    desc = (t.modalidade === 'expediente' ? 'Expediente' : 'Serviço da escala') + ', das ' + t.ini + ' às ' + t.fim + '.';
   } else if (t.origem === 'extra') {
     titulo = 'DRSO — ' + String(t.horas).replace('.', ',') + 'h';
     cor = COR_EVENTO.extra;
@@ -521,10 +795,12 @@ function srvGarantirGatilho_() {
 function srvSincronizar_() {
   const estado = srvLerEstado_();
   if (!srvConfigurado_(estado)) throw new Error('Escala ainda não configurada.');
+  if (srvCongelarDebitosBanco_(estado)) srvGravarEstado_(estado, estado.rev || 0);
   S = normalizar(estado);
   const calId = srvAgenda_();
   const tz = Session.getScriptTimeZone();
   const hojeStr = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  atualizarHorariosDoCicloAtivo(S, hojeStr);
   const ateStr = addDias(hojeStr, HORIZONTE_DIAS);
   const desej = {};
   for (let n = dnum(hojeStr); n <= dnum(ateStr); n++) {
@@ -584,9 +860,10 @@ function srvSincronizar_() {
   return info;
 }
 
-function api_sincronizar() {
+function api_sincronizar() { try { return api_sincronizarImpl_(); } catch (e) { Logger.log('ERRO api_sincronizar: ' + ((e && e.message) || e)); throw e; } } function api_sincronizarImpl_() {
+  srvExigirAcesso_();
   const lock = LockService.getUserLock();
-  lock.waitLock(30000);
+  try { lock.waitLock(30000); } catch (e) { throw new Error('Não foi possível obter a trava. Tente novamente.'); }
   try {
     return srvSincronizar_();
   } finally {
@@ -603,7 +880,7 @@ function sincronizarDiario() {
     let r;
     do {
       const lock = LockService.getUserLock();
-      lock.waitLock(30000);
+      try { lock.waitLock(30000); } catch (e) { throw new Error('Não foi possível obter a trava. Tente novamente.'); }
       try { r = srvSincronizar_(); } finally { try { lock.releaseLock(); } catch (x) {} }
       if (r.pendente > 0) Utilities.sleep(r.limite ? 60000 : 2000);
     } while (r.pendente > 0 && Date.now() - t0 < 240000);

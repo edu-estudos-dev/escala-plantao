@@ -20,6 +20,7 @@
   --noite:#4E61DB; --noite-bg:#E1E5FF; --noite-fg:#1E2A78; --on-noite:#FFFFFF;
   --drso:#E4521E; --drso-bg:#FFE0D3; --drso-fg:#772007; --on-drso:#FFFFFF;
   --perm:#11968A; --perm-bg:#D2F1EC; --perm-fg:#08463F; --on-perm:#FFFFFF;
+  --atestado:#C84B7A; --atestado-bg:#FCE1EB; --atestado-fg:#741B42; --on-atestado:#FFFFFF;
   --off:#8C8A84; --off-bg:#E4E0D6;
   --extra:var(--ok); --on-extra:#FFFFFF;
   --f-disp:'Schibsted Grotesk',system-ui,sans-serif;
@@ -37,6 +38,7 @@
     --noite:#8C9DFF; --noite-bg:#181D3A; --noite-fg:#CBD3FF; --on-noite:#0D1233;
     --drso:#FF6E3F; --drso-bg:#36190F; --drso-fg:#FFC3AC; --on-drso:#2A0D03;
     --perm:#3CCAB6; --perm-bg:#0E2C29; --perm-fg:#A5ECE1; --on-perm:#06231F;
+    --atestado:#FF91B8; --atestado-bg:#3B1828; --atestado-fg:#FFD0E0; --on-atestado:#2A0918;
     --off:#7C8088; --off-bg:#1A1D22;
     --on-extra:#0A2416;
     color-scheme:dark;
@@ -50,6 +52,7 @@
   --noite:#8C9DFF; --noite-bg:#181D3A; --noite-fg:#CBD3FF; --on-noite:#0D1233;
   --drso:#FF6E3F; --drso-bg:#36190F; --drso-fg:#FFC3AC; --on-drso:#2A0D03;
   --perm:#3CCAB6; --perm-bg:#0E2C29; --perm-fg:#A5ECE1; --on-perm:#06231F;
+  --atestado:#FF91B8; --atestado-bg:#3B1828; --atestado-fg:#FFD0E0; --on-atestado:#2A0918;
   --off:#7C8088; --off-bg:#1A1D22;
   --on-extra:#0A2416;
   color-scheme:dark;
@@ -70,18 +73,27 @@ p{margin:0}
 .k-noite{--c-bg:var(--noite-bg);--c-fg:var(--noite-fg);--c-ac:var(--noite);--on-ac:var(--on-noite)}
 .k-extra{--c-bg:var(--drso-bg);--c-fg:var(--drso-fg);--c-ac:var(--drso);--on-ac:var(--on-drso)}
 .k-perm{--c-bg:var(--perm-bg);--c-fg:var(--perm-fg);--c-ac:var(--perm);--on-ac:var(--on-perm)}
+.k-atestado{--c-bg:var(--atestado-bg);--c-fg:var(--atestado-fg);--c-ac:var(--atestado);--on-ac:var(--on-atestado)}
 .k-canc{--c-bg:var(--off-bg);--c-fg:var(--muted);--c-ac:var(--off);--on-ac:#fff}
 .k-folga{--c-bg:var(--surface);--c-fg:var(--muted);--c-ac:var(--off);--on-ac:#fff}
 .k-banco{--c-bg:var(--surface2);--c-fg:var(--fg);--c-ac:var(--ouro);--on-ac:var(--on-ink)}
 
 /* topo: marca com filete dourado, status discreto */
-.topo{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:10px 0 10px;border-bottom:1px solid var(--rule)}
-.marca{font:800 16px/1 var(--f-disp);letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 10px;border-bottom:1px solid var(--rule)}
+.topo-esq{display:flex;align-items:center;gap:8px;min-width:0}
+.voltar-app{position:static;transform:none;flex:0 0 auto;font:600 12px var(--f-body);padding:6px 8px;white-space:nowrap}
+.marca{font:800 14px/1 var(--f-disp);letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:8px;white-space:nowrap}
 .marca::before{content:"";width:6px;height:18px;background:var(--ouro);border-radius:1px}
 .stat-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
 .status{font:500 11px var(--f-body);color:var(--muted);display:flex;align-items:center;gap:6px}
 .status i{width:6px;height:6px;border-radius:50%;background:var(--ok);display:inline-block}
 .status.erro i{background:var(--danger)} .status.salvando i{background:var(--dia)}
+@media(max-width:420px){
+  .topo{flex-wrap:nowrap;gap:8px}
+  .topo-esq{flex:0 0 auto;gap:7px}
+  .stat-wrap{flex:1;min-width:0;align-items:flex-end}
+  .stat-wrap .status{max-width:100%;gap:4px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 
 /* títulos: seção como linha de livro de registro (texto + régua) */
 h1.tit{font:800 30px/1.1 var(--f-disp);margin:18px 0 6px;letter-spacing:-.02em}
@@ -103,6 +115,10 @@ h2.sec::after{content:"";flex:1;height:1px;background:var(--rule)}
 
 .card{background:var(--surface);border-radius:var(--r);padding:14px;box-shadow:inset 0 0 0 1px var(--line)}
 .card+.card{margin-top:10px}
+.banco-saldo{margin-bottom:16px;padding:13px 14px;border-radius:8px;background:var(--surface2);border-left:4px solid var(--ouro)}
+.banco-saldo span{display:block;font:700 10px var(--f-disp);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.banco-saldo b{display:block;margin-top:3px;font:700 27px/1 var(--f-mono);color:var(--fg)}
+.banco-saldo small{display:block;margin-top:6px;color:var(--muted);font-size:12px}
 .aviso{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;padding:10px 12px;border-radius:var(--r);background:var(--dia-bg);color:var(--dia-fg);font-weight:500}
 .aviso .btn{flex:none}
 
@@ -114,6 +130,7 @@ h2.sec::after{content:"";flex:1;height:1px;background:var(--rule)}
 .dc .n{font:800 20px/1.15 var(--f-disp);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .dc .t{font:600 9px/1.2 var(--f-mono);white-space:pre;letter-spacing:.02em;text-align:center}
 .k-canc.dc,.k-canc.mc{background:repeating-linear-gradient(135deg,var(--off-bg) 0 5px,var(--surface) 5px 10px);box-shadow:inset 0 0 0 1px var(--line)}
+.k-atestado.dc,.k-atestado.mc{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--atestado) 45%,var(--line))}
 .hoje{outline:2px solid var(--ouro);outline-offset:1px}
 
 /* listas: linhas de registro separadas por régua */
@@ -147,6 +164,11 @@ button.lin:hover{background:var(--surface)}
 
 /* números do resumo: placar */
 .resumo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-radius:var(--r);overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.resumo.financeiro{margin:12px 0 4px}.resumo.financeiro .num{min-height:84px}.resumo.financeiro .num b{font-size:19px}.resumo.financeiro .num span{line-height:1.25}
+.atalho-banco{width:100%;margin-top:12px}
+.banco-historico{margin-top:12px}.banco-historico .lin{font-size:13px}
+.aj-grupo{margin-top:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}.aj-grupo summary{cursor:pointer;list-style:none;padding:15px 14px;font:800 15px var(--f-disp);display:flex;align-items:center;justify-content:space-between;gap:10px}.aj-grupo summary::-webkit-details-marker{display:none}.aj-grupo summary::after{content:'+';font:400 22px var(--f-body);color:var(--muted)}.aj-grupo[open] summary{border-bottom:1px solid var(--line)}.aj-grupo[open] summary::after{content:'−'}.aj-grupo .aj-corpo{padding:0 14px 14px}.aj-grupo .sec:first-child{margin-top:12px}
+.admin-filtros{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.admin-filtros select{min-width:0}.admin-filtros .btn{white-space:nowrap}
 .priv p{margin:0 0 10px;line-height:1.5}.priv p:last-child{margin:0}.priv a{color:var(--ouro);word-break:break-all}
 .num{background:var(--surface);padding:12px;display:flex;flex-direction:column}
 .num b{font:800 28px/1.05 var(--f-disp);letter-spacing:-.02em}
@@ -211,12 +233,20 @@ textarea{font-family:var(--f-mono);font-size:14px;resize:vertical}
 
 /* abas na base */
 .abas{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-.abas div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.abas div{max-width:560px;margin:0 auto;display:flex}
+.abas div button{flex:1;min-width:0}
 .abas button{position:relative;background:none;border:0;padding:9px 2px 8px;min-height:58px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font:700 10px var(--f-disp);letter-spacing:.06em;text-transform:uppercase}
 .abas button::before{content:"";position:absolute;top:-1px;left:28%;right:28%;height:3px;border-radius:0 0 2px 2px;background:transparent;transition:background .15s}
 .abas button[aria-current="page"]{color:var(--fg)}
 .abas button[aria-current="page"]::before{background:var(--ouro)}
 .abas svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.admin-usuarios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-user{padding:13px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.admin-user-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.admin-user-email{min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.admin-user-uso{display:block;margin-top:4px;font-size:11px;line-height:1.35;white-space:normal}
+.admin-status{flex:0 0 auto;padding:4px 7px;border-radius:99px;font:700 10px var(--f-disp);letter-spacing:.05em;text-transform:uppercase}.admin-status.ativo{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}.admin-status.bloqueado{background:color-mix(in srgb,var(--danger) 15%,transparent);color:var(--danger)}.admin-status.vencido{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.admin-status.teste{background:var(--surface2);color:var(--muted)}
+.admin-user-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.admin-user-meta div{padding:8px;background:var(--surface2);border-radius:5px}.admin-user-meta span{display:block;font:700 9px var(--f-disp);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}.admin-user-meta b{display:block;margin-top:3px;font:700 12px var(--f-body)}
+.admin-user-action{width:100%;margin-top:10px}.admin-user-action.bloquear{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
+@media(max-width:760px){.admin-usuarios{grid-template-columns:1fr}.admin-user{padding:12px}.admin-user-email{font-size:13px}}
 
 /* folha de baixo (detalhe do dia) */
 .sheet{position:fixed;inset:0;z-index:30}
@@ -248,16 +278,23 @@ button[disabled]{opacity:.5;cursor:default}
 .entra>*:nth-child(2){animation-delay:.03s}.entra>*:nth-child(3){animation-delay:.06s}.entra>*:nth-child(4){animation-delay:.09s}
 @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.bv{margin-top:18px}
+.bv-logo{width:64px;height:64px;border-radius:16px;background:var(--ink);color:var(--on-ink);display:grid;place-items:center}
+.bv-logo svg{width:38px;height:38px}
+.bv .tit{margin-top:16px}
+.bv-lista{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.bv-lista li{display:flex;gap:10px;align-items:flex-start;line-height:1.4}
+.bv-lista li::before{content:"";flex:none;width:8px;height:8px;margin-top:7px;border-radius:50%;background:var(--ink)}
+.bv-priv{margin-top:16px}
+.bv-conta{margin-top:16px;padding-top:12px;box-shadow:inset 0 1px 0 var(--line)}
+a.btn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="topo">
-    <span class="marca">Escala de Plantão</span>
-    <span class="stat-wrap">
-      <span class="status" id="status" role="status"><i></i><span id="status-t">carregando</span></span>
-      <span class="status" id="status-ag"></span>
-    </span>
+    <span class="topo-esq"><button class="btn sec mini voltar-app" id="voltar-app" data-act="voltar-app" hidden>← Voltar</button><span class="marca">Escala de Plantão</span></span>
+    <span class="stat-wrap"><span class="status" id="status" role="status"><i></i><span id="status-t">carregando</span></span></span>
   </header>
   <main id="view"></main>
 </div>
@@ -287,11 +324,13 @@ const hojeISO=()=>{const n=new Date();return iso(n.getFullYear(),n.getMonth()+1,
 const dtLocal=(s,hhmm)=>{const p=parse(s);const h=hhmm.split(':').map(Number);return new Date(p.y,p.m-1,p.d,h[0],h[1]);};
 const fmtBR=s=>{const p=parse(s);return pad(p.d)+'/'+pad(p.m);};
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function previsaoPagamento(s){const p=parse(s),n=p.m+2;return MESES[(n-1)%12]+'/'+(p.y+Math.floor((n-1)/12));}
+function drsoPaga(e,referencia){const p=parse(e.data),r=parse(referencia||hojeISO()),n=p.m+2;return!!e.pago&&(r.y*12+r.m>=((p.y+Math.floor((n-1)/12))*12+((n-1)%12+1)));}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const clone=o=>JSON.parse(JSON.stringify(o));
-function fmtH(h){const a=Math.abs(h);const hh=Math.floor(a+1e-9);const mm=Math.round((a-hh)*60);return(h<0?'-':'')+hh+'h'+(mm?pad(mm):'');}
+function fmtH(h){const a=Math.abs(h);let hh=Math.floor(a+1e-9);let mm=Math.round((a-hh)*60);if(mm===60){hh++;mm=0;}return(h<0?'-':'')+hh+'h'+(mm?pad(mm):'');}
 function diffTxt(ms){const min=Math.max(0,Math.round(ms/60000));const d=Math.floor(min/1440),h=Math.floor((min%1440)/60),m=min%60;if(d>0)return d+'d '+h+'h';if(h>0)return h+'h '+pad(m)+'min';return m+'min';}
 
 /** Páscoa (algoritmo de Meeus/Jones/Butcher, calendário gregoriano). */
@@ -311,7 +350,8 @@ function normFeriados(o,d){
   else if(!Array.isArray((d||{}).ferAnos))o.ferAnos=[2026,2027]; // dados anteriores ao ferAnos já vinham com os feriados de 2026 e 2027
   return semearFeriados(o);
 }
-const PADRAO=()=>semearFeriados({v:1,horarios:{dia:['06:00','18:00'],noite:['18:00','06:00']},ciclos:[],alertas:{dia:[600],noite:[1440,180]},valorHora:null,feriados:[],ferAnos:[],feriadosSem:[],eventos:[],rev:0});
+const PADRAO=()=>semearFeriados({v:1,modalidade:'',horarios:{dia:['06:00','18:00'],noite:['18:00','06:00']},ciclos:[],alertas:{dia:[600],noite:[1440,180]},valorHora:null,feriados:[],ferAnos:[],feriadosSem:[],eventos:[],rev:0});
+const copiaHorarios=h=>({dia:(h.dia||[]).slice(),noite:(h.noite||[]).slice()});
 let S=PADRAO();
 /** Completa e corrige o estado salvo (d), igual no servidor e no cliente. */
 function normalizar(d){
@@ -323,26 +363,82 @@ function normalizar(d){
   if(!o.alertas||!o.alertas.dia||!o.alertas.noite)o.alertas=PADRAO().alertas;
   normFeriados(o,d);
   if(!Array.isArray(o.feriadosSem))o.feriadosSem=[];
+  if(['12x24-12x48','2x2-8','2x2-10','24x72','expediente'].indexOf(o.modalidade)<0)o.modalidade='';
+  if(o.modalidade==='expediente')o.horarios.dia=['08:00','16:30'];
+  if(o.modalidade==='2x2-8'||o.modalidade==='2x2-10')o.horarios.noite=o.horarios.dia.slice();
+  o.ciclos=o.ciclos.map(c=>{const nc=Object.assign({},c,{modalidade:['12x24-12x48','2x2-8','2x2-10','24x72','expediente','legado'].indexOf(c.modalidade)>=0?c.modalidade:(o.modalidade||'legado'),horarios:c.horarios?copiaHorarios(c.horarios):copiaHorarios(o.horarios)});if(nc.modalidade==='2x2-8'||nc.modalidade==='2x2-10')nc.horarios.noite=nc.horarios.dia.slice();return nc;});
   if(o.valorHora===undefined)o.valorHora=null;
   return o;
 }
 
+function fimPorDuracao(ini,horas){const p=ini.split(':').map(Number),m=(p[0]*60+p[1]+horas*60)%1440;return pad(Math.floor(m/60))+':'+pad(m%60);}
+/** Estado inicial das modalidades oferecidas no assistente de configuração. */
+function configInicial(modalidade,data,ini,valorHora,tipo){
+  const o=PADRAO(),m=['12x24-12x48','2x2-8','2x2-10','24x72','expediente'].indexOf(modalidade)>=0?modalidade:'12x24-12x48';
+  o.modalidade=m;o.valorHora=valorHora===undefined?null:valorHora;
+  if(m==='expediente'){o.horarios.dia=['08:00','16:30'];o.ciclos=[{desde:data,seq:['dia'],modalidade:m,horarios:copiaHorarios(o.horarios)}];return o;}
+  const horas=m==='2x2-8'?8:m==='2x2-10'?10:m==='24x72'?24:12;
+  const inicioDia=m==='12x24-12x48'&&tipo==='noite'?fimPorDuracao(ini,12):ini;
+  const fim=fimPorDuracao(inicioDia,horas);
+  o.horarios.dia=[inicioDia,fim];o.horarios.noite=(m==='2x2-8'||m==='2x2-10')?[inicioDia,fim]:[fim,inicioDia];
+  if(m==='12x24-12x48')o.ciclos=[{desde:data,seq:tipo==='noite'?['noite','folga','folga','dia']:['dia','noite','folga','folga'],modalidade:m,horarios:copiaHorarios(o.horarios)}];
+  else if(m==='24x72')o.ciclos=[{desde:data,seq:['dia','folga','folga','folga'],modalidade:m,horarios:copiaHorarios(o.horarios)}];
+  else o.ciclos=[{desde:data,seq:['dia','dia','folga','folga'],modalidade:m,horarios:copiaHorarios(o.horarios)}];
+  return o;
+}
+/** Troca somente a escala, preservando lançamentos, feriados, avisos e valor da hora. */
+function mudarModalidade(atual,modalidade,data,ini,tipo){
+  const o=configInicial(modalidade,data,ini,atual.valorHora,tipo);
+  o.ciclos=(atual.ciclos||[]).filter(c=>c.desde<data).concat(o.ciclos).sort((a,b)=>a.desde<b.desde?-1:a.desde>b.desde?1:0);
+  o.eventos=atual.eventos||[];o.feriados=atual.feriados||[];o.ferAnos=atual.ferAnos||[];
+  o.feriadosSem=atual.feriadosSem||[];o.alertas=atual.alertas||o.alertas;o.rev=atual.rev||0;
+  return o;
+}
+/** Conserva dados pessoais que não dependem do ciclo ao configurar ou reiniciar a escala. */
+function preservarDados(atual,o){
+  o.eventos=atual.eventos||[];o.feriados=atual.feriados||[];o.ferAnos=atual.ferAnos||[];
+  o.feriadosSem=atual.feriadosSem||[];o.alertas=atual.alertas||o.alertas;o.valorHora=atual.valorHora;o.rev=atual.rev||0;
+  return o;
+}
+/** Recomeça a escala sem apagar os lançamentos financeiros que independem dela. */
+function limparEscala(atual){
+  const o=PADRAO();
+  o.eventos=(atual.eventos||[]).filter(e=>e.tipo==='extra'||e.tipo==='permuta_assumi'||e.tipo==='banco');
+  return preservarDados(Object.assign({},atual,{eventos:o.eventos}),o);
+}
+/** Cria o primeiro ciclo após um reset, preservando os dados que restaram. */
+function configurarEscala(atual,modalidade,data,ini,tipo){
+  return preservarDados(atual,configInicial(modalidade,data,ini,atual.valorHora,tipo));
+}
+/** Mantém o ciclo atual no mesmo horário exibido nos Ajustes. */
+function atualizarHorariosDoCicloAtivo(estado,referencia){
+  const cs=(estado.ciclos||[]).slice().sort((a,b)=>a.desde<b.desde?-1:a.desde>b.desde?1:0),ref=referencia||hojeISO();
+  let ciclo=null;for(const c of cs){if(c.desde<=ref)ciclo=c;}
+  if(!ciclo||ciclo.modalidade==='expediente')return false;
+  const novo=copiaHorarios(estado.horarios),anterior=ciclo.horarios||{};
+  if((anterior.dia||[]).join('|')===novo.dia.join('|')&&(anterior.noite||[]).join('|')===novo.noite.join('|'))return false;
+  ciclo.horarios=novo;return true;
+}
+
 function baseDoDia(s){
-  const cs=S.ciclos.slice().sort((a,b)=>a.desde<b.desde?-1:1);
-  if(!cs.length)return null;
-  let c=cs[0];
+  const cs=S.ciclos.slice().sort((a,b)=>a.desde<b.desde?-1:a.desde>b.desde?1:0);
+  if(!cs.length){if(S.modalidade==='expediente')return{tipo:(dow(s)===0||dow(s)===6||(S.feriados||[]).indexOf(s)>=0)?'folga':'dia',pos:0,n:1,modalidade:'expediente',horarios:S.horarios};return null;}
+  let c=null;
   for(const x of cs){if(x.desde<=s)c=x;}
-  const n=c.seq.length;
+  if(!c)return null;
+  const modalidade=c.modalidade||'legado',horarios=c.horarios||S.horarios;
+  if(modalidade==='expediente')return{tipo:(dow(s)===0||dow(s)===6||(S.feriados||[]).indexOf(s)>=0)?'folga':'dia',pos:0,n:1,modalidade,horarios};
+  const n=(c.seq||[]).length;if(!n)return null;
   const p=(((dnum(s)-dnum(c.desde))%n)+n)%n;
-  return{tipo:c.seq[p],pos:p,n};
+  return{tipo:c.seq[p],pos:p,n,modalidade,horarios};
 }
 function mkTurno(data,tipo,origem,ev){
-  let ini,fim;
-  if(tipo==='custom'){ini=ev.ini;fim=ev.fim;}else{ini=S.horarios[tipo][0];fim=S.horarios[tipo][1];}
+  let ini,fim;const base=baseDoDia(data),horarios=(base&&base.horarios)||S.horarios;
+  if(tipo==='custom'){ini=ev.ini;fim=ev.fim;}else if(horarios&&horarios[tipo]&&horarios[tipo].length>=2){ini=horarios[tipo][0];fim=horarios[tipo][1];}else{throw new Error('Turno inválido ou horários incompletos: '+tipo);}
   const cruza=fim<=ini;
   const dataFim=cruza?addDias(data,1):data;
   const a=dtLocal(data,ini),b=dtLocal(dataFim,fim);
-  return{data,tipo,origem,ini,fim,dataFim,a,b,horas:(b-a)/36e5,ev:ev||null,cancelado:null};
+  return{data,tipo,origem,ini,fim,dataFim,a,b,horas:(b-a)/36e5,ev:ev||null,cancelado:null,modalidade:base&&base.modalidade};
 }
 /** Horário de término de uma DRSO que começa em ini e dura dur horas (6 a 12). */
 function fimDe(ini,dur){
@@ -427,6 +523,7 @@ function choques(){
 }
 const chavesChoque=()=>new Set(choques().keys());
 function novosChoques(antes){const o=[];for(const p of choques()){if(!antes.has(p[0]))o.push(p[1]);}return o;}
+const novosBloqueios=antes=>novosChoques(antes).filter(c=>!c.desc);
 function msgChoque(c){
   const f=s=>{const p=parse(s);return pad(p.d)+'/'+pad(p.m);};
   const nm=t=>t.origem==='escala'?'serviço da escala':t.origem==='extra'?'DRSO':'permuta';
@@ -438,11 +535,13 @@ function msgChoque(c){
 function tentarMudar(mut,desfaz){
   const antes=chavesChoque();
   mut();
-  const nc=novosChoques(antes);
+  const nc=novosBloqueios(antes);
   if(nc.length){desfaz();return msgChoque(nc[0]);}
   return null;
 }
 function klass(t){if(t.origem==='escala')return t.tipo;if(t.origem==='extra')return 'extra';return 'perm';}
+/** Também reconhece lançamentos antigos, que podiam ter outra grafia ou anotação. */
+function ehAtestado(ev){return /atestado/i.test(String((ev&&ev.motivo)||'')+' '+String((ev&&ev.obs)||''));}
 function fimDeSemanaLivre(sab){return ativosDoDia(sab).length===0&&ativosDoDia(addDias(sab,1)).length===0;}
 function proximoFds(h){
   let s=h;
@@ -460,7 +559,7 @@ function resumo(ano,mes){
   for(let d=1;d<=nd;d++){const s=iso(ano,mes,d);if(dow(s)===6&&fimDeSemanaLivre(s))fds++;}
   const ex=rows.filter(t=>t.origem==='extra');
   const pref=ano+'-'+pad(mes);
-  const valorExtras=S.eventos.filter(e=>e.tipo==='extra'&&e.data.slice(0,7)===pref&&e.valor).reduce((a,e)=>a+e.valor,0);
+  const valorExtras=S.eventos.filter(e=>e.tipo==='extra'&&e.destino!=='banco'&&e.data.slice(0,7)===pref&&e.valor).reduce((a,e)=>a+e.valor,0);
   return{rows,canc,total:rows.length,horas:rows.reduce((a,t)=>a+t.horas,0),
     dia:rows.filter(t=>t.tipo==='dia').length,noite:rows.filter(t=>t.tipo==='noite').length,
     extras:ex.length,extrasHoras:ex.reduce((a,t)=>a+t.horas,0),
@@ -477,7 +576,7 @@ function relatorioMes(ano,mes){
   const soma=l=>l.reduce((a,x)=>a+x,0);
   const drso=S.eventos.filter(e=>e.tipo==='extra'&&no(e)).sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0).map(e=>{
     const t=mkTurno(e.data,e.turno,'extra',e);
-    return{e:e,ini:t.ini,fim:t.fim,horas:t.horas,maj:e.maj||0,valor:e.valor||0,pago:!!e.pago,banco:e.destino==='banco'};
+    return{e:e,ini:t.ini,fim:t.fim,horas:t.horas,maj:e.maj||0,valor:e.valor||0,pago:drsoPaga(e),banco:e.destino==='banco'};
   });
   const dp=drso.filter(x=>!x.banco);
   const drsoTotal=soma(dp.map(x=>x.valor)),drsoRecebido=soma(dp.filter(x=>x.pago).map(x=>x.valor));
@@ -501,12 +600,22 @@ function banco(){
     if(e.tipo==='extra'&&e.destino==='banco'){h+=mkTurno(e.data,e.turno,'extra',e).horas;}
     else if(e.tipo==='banco'){h+=e.horas;}
     else if(e.tipo==='dispensa'&&e.motivo==='Folga do banco'){
-      const t=turnosDoDia(e.data).find(x=>x.cancelado===e||(x.cancelado&&x.cancelado.id===e.id));
-      h-=t?t.horas:12;
+      const horasRegistradas=Number(e.bancoHoras);
+      if(Number.isFinite(horasRegistradas)&&horasRegistradas>0)h-=horasRegistradas;
+      else{
+        const t=turnosDoDia(e.data).find(x=>x.cancelado===e||(x.cancelado&&x.cancelado.id===e.id));
+        h-=t?t.horas:0;
+      }
     }
   }
   return h;
 }
+function horasMinutosBanco(horas,minutos){
+  const h=Number(horas),m=Number(minutos);
+  if(!Number.isInteger(h)||!Number.isInteger(m)||h<0||m<0||m>59)return null;
+  const total=h*60+m;return total?total/60:null;
+}
+function podeUsarBanco(horas){return Number.isFinite(horas)&&horas>0&&banco()+1e-9>=horas;}
 /** Permutas pagas em dinheiro ainda não acertadas: o que eu recebo (assumi) e o que eu pago (cedi). */
 function permutasDinheiro(){
   const receber=[],pagar=[];
@@ -521,8 +630,8 @@ function ledger(){
   const m={};
   for(const e of S.eventos){
     if(e.tipo!=='permuta_assumi'&&e.tipo!=='permuta_cedi')continue;
-    const k=e.pessoa.trim().toLowerCase();
-    if(!m[k])m[k]={nome:e.pessoa.trim(),assumi:[],cedi:[]};
+    const k=(e.pessoa||'').trim().toLowerCase();
+    if(!m[k])m[k]={nome:(e.pessoa||'').trim(),assumi:[],cedi:[]};
     if(e.pg==='dinheiro')continue; // permuta paga em dinheiro não entra na conta de serviços devidos
     if(!e.quitada)(e.tipo==='permuta_assumi'?m[k].assumi:m[k].cedi).push(e);
   }
@@ -531,7 +640,19 @@ function ledger(){
 //#ENGINE-END
 const $=(s,r=document)=>r.querySelector(s);
 const hoje0=new Date();
-let ui={aba:'hoje',ano:hoje0.getFullYear(),mes:hoje0.getMonth()+1,form:{tipo:'extra',sub:'assumi',v:{}},draft:null,dia:null,confirmDel:null,carregando:true,wizard:false,erroCarga:null,sync:{estado:'idle'}};
+let ui={aba:'hoje',ano:hoje0.getFullYear(),mes:hoje0.getMonth()+1,form:{tipo:'extra',sub:'assumi',v:{}},draft:null,dia:null,confirmDel:null,confirmReset:false,escalaAntesReset:null,carregando:true,wizard:false,erroCarga:null,sync:{estado:'idle'},nav:0,admin:false,adminDados:null,adminCarregando:false,email:'',urlApp:'',bvOk:true};
+
+/* ---------- histórico de navegação ---------- */
+function estadoNav(){return{escalaPlantao:true,aba:ui.aba,ano:ui.ano,mes:ui.mes,dia:ui.dia||null,nav:ui.nav};}
+function gravarNav(substituir){try{if(!substituir)ui.nav++;history[substituir?'replaceState':'pushState'](estadoNav(),'');const b=$('#voltar-app');if(b&&!substituir)b.hidden=false;}catch(e){}}
+function voltarFolha(){if(history.state&&history.state.escalaPlantao&&history.state.dia)history.back();else fecharSheet();}
+function voltarApp(){if(ui.nav>0)history.back();else{ui.aba='hoje';fecharSheet();render();window.scrollTo(0,0);}}
+window.addEventListener('popstate',e=>{
+  const n=e.state;if(!n||!n.escalaPlantao)return;
+  ui.aba=n.aba||'hoje';ui.ano=n.ano||hoje0.getFullYear();ui.mes=n.mes||hoje0.getMonth()+1;ui.nav=n.nav||0;fecharSheet();render();
+  if(n.dia)abrirSheet(n.dia,true);
+  window.scrollTo(0,0);
+});
 
 /* ---------- ponte com o servidor (Google Apps Script) ---------- */
 function gs(fn){
@@ -547,7 +668,7 @@ const msgErro=e=>String((e&&e.message)||e||'erro desconhecido').replace(/^Except
 /* ---------- textos e peças visuais ---------- */
 const nomeTurno=t=>t.tipo==='custom'?'Outro horário':(t.tipo==='dia'?'Dia':'Noite');
 function tagTxt(t){
-  if(t.origem==='escala')return t.tipo==='dia'?'Dia':'Noite';
+  if(t.origem==='escala')return t.modalidade==='expediente'?'Expediente':(t.tipo==='dia'?'Dia':'Noite');
   const base=t.origem==='extra'?'DRSO':'Permuta';
   return base+(t.tipo==='custom'?'':' · '+(t.tipo==='dia'?'Dia':'Noite'));
 }
@@ -563,17 +684,19 @@ function eixoHTML(t){
   return '<div class="eixo" aria-hidden="true">'+segs.map(x=>'<i style="left:'+(x[0]/14.4)+'%;width:'+(x[1]/14.4)+'%"></i>').join('')+'</div><div class="eixo-l" aria-hidden="true"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>24h</span></div>';
 }
 function celulaTipo(s){
+  const lic=S.eventos.find(e=>e.tipo==='licenca'&&e.data<=s&&s<=e.fim);
+  if(lic)return{k:'k-canc',txt:lic.motivo==='Férias'?'FÉR':'LIC'};
   const ts=turnosDoDia(s);
   const at=ts.filter(t=>!t.cancelado);
   const cn=ts.filter(t=>t.cancelado);
   if(at.length){
     const t=at.find(x=>x.origem==='escala')||at[0];
-    const txt=t.origem==='escala'?(t.tipo==='dia'?'DIA':'NOITE'):((t.origem==='extra'?'DRSO':'PERMUTA')+(t.tipo==='dia'?'\nDIA':t.tipo==='noite'?'\nNOITE':''));
+    const txt=t.origem==='escala'?(t.modalidade==='expediente'?'EXP':(t.tipo==='dia'?'DIA':'NOITE')):((t.origem==='extra'?'DRSO':'PERMUTA')+(t.tipo==='dia'?'\nDIA':t.tipo==='noite'?'\nNOITE':''));
     return{k:'k-'+klass(t),txt};
   }
   if(cn.length){
-    const tp=cn[0].cancelado.tipo;
-    return{k:'k-canc',txt:tp==='licenca'?'LIC':tp==='permuta_cedi'?'CEDI':'DISP'};
+    const ev=cn[0].cancelado,tp=ev.tipo,motivo=ev.motivo||'';
+    return{k:ehAtestado(ev)?'k-atestado':'k-canc',txt:ehAtestado(ev)?'ATM':tp==='licenca'?(motivo==='Férias'?'FÉR':'LIC'):tp==='permuta_cedi'?'CEDI':'DISP'};
   }
   const saiu=ativosDoDia(addDias(s,-1)).find(t=>t.dataFim===s);
   if(saiu)return{k:'k-folga',txt:'sai '+saiu.fim.slice(0,2)+'h'};
@@ -593,30 +716,55 @@ function toast(msg,acao){
   el.hidden=false;
   clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true;},acao?7000:Math.max(3200,String(msg).length*70));
 }
+let statusAtual='carregando';
+function statusResumo(){
+  if(statusAtual!=='ok')return{ok:'salvo',salvando:'salvando…',erro:'erro ao salvar',carregando:'carregando'}[statusAtual]||statusAtual;
+  const e=(ui.sync||{}).estado;
+  return e==='rodando'?'salvo · agenda sincronizando…':e==='erro'?'salvo · agenda com erro':'salvo · agenda ok';
+}
 function setStatus(k){
+  statusAtual=k;
   const el=$('#status');el.className='status '+(k==='erro'?'erro':k==='salvando'?'salvando':'');
-  $('#status-t').textContent={ok:'salvo',salvando:'salvando…',erro:'erro ao salvar',carregando:'carregando'}[k]||k;
+  $('#status-t').textContent=statusResumo();
 }
 function setStatusAg(){
-  const el=$('#status-ag');const e=ui.sync.estado;
-  el.className='status'+(e==='erro'?' erro':e==='rodando'?' salvando':'');
-  el.innerHTML=e==='idle'?'':'<i></i><span>'+(e==='rodando'?'agenda: sincronizando…':e==='erro'?'agenda: erro':'agenda ok')+'</span>';
+  const e=(ui.sync||{}).estado,el=$('#status');
+  if(statusAtual==='ok'){el.className='status'+(e==='erro'?' erro':e==='rodando'?' salvando':'');$('#status-t').textContent=statusResumo();}
 }
 
 /* ---------- telas ---------- */
 function viewCarregando(){return '<div class="card" style="margin-top:18px"><p><b>Carregando sua escala…</b></p><p class="muted">Na primeira abertura do dia pode levar alguns segundos.</p></div>';}
 function viewErro(){return '<div class="card" style="margin-top:18px"><p class="erro" style="margin-top:0">Não consegui abrir seus dados.</p><p class="muted">'+esc(ui.erroCarga)+'</p><button class="btn" style="margin-top:12px" data-act="recarregar">Tentar de novo</button></div>';}
+/** Endereço para trocar de conta Google e voltar ao app. */
+function urlTrocarConta(){return 'https://accounts.google.com/AccountChooser?continue='+encodeURIComponent(ui.urlApp||'');}
+/** Primeira tela de quem ainda não tem escala: o que o app faz, privacidade e a conta conectada. */
+function viewBoasVindas(){
+  const conta=ui.email?'<p class="bv-conta muted">Conectado como <b>'+esc(ui.email)+'</b>. <a href="'+esc(urlTrocarConta())+'" target="_top" rel="noopener">Não é você? Trocar de conta</a></p>':'';
+  return '<section class="bv"><div class="bv-logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="9" width="36" height="33" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M6 19h36M16 5v8M32 5v8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M17 31l5 5 9-10" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h1 class="tit">Escala de Plantão</h1>'+
+  '<p class="muted">Sua escala de serviço, DRSO, permutas e banco de horas em um só lugar, com avisos no Google Agenda.</p>'+
+  '<ul class="bv-lista"><li><span>Calcula seus serviços e folgas pelo seu ciclo, dia a dia.</span></li><li><span>Controla DRSO, permutas e banco de horas, com relatório do mês.</span></li><li><span>Cria a agenda <b>Plantão</b> no seu Google Agenda, com avisos antes de cada serviço.</span></li></ul>'+
+  '<div class="card bv-priv"><p style="margin:0"><b>Seus dados são só seus.</b></p><p class="dica" style="margin:6px 0 0">Escala, lançamentos e valores ficam na sua conta Google. Quem mantém o app vê apenas seu e-mail, quantas vezes você abriu e quantos lançamentos tem, nunca o conteúdo. Detalhes em Ajustes &gt; Dados e privacidade.</p></div>'+
+  '<button class="btn" style="margin-top:16px;width:100%" data-act="continuar-bv">Continuar</button>'+conta+'</section>';
+}
 function viewWizard(){
-  const h=hojeISO();
-  const tin=(k,v)=>'<input type="time" data-w="'+k+'" value="'+v+'">';
-  return '<h1 class="tit">Sua escala</h1><p class="muted">Escala 12x24 e 12x48: serviço de dia, serviço de noite e duas folgas, repetindo a cada 4 dias.</p>'+
-  '<div class="card" id="wz" style="margin-top:12px"><label class="fld" style="margin-top:0"><span>Seu próximo serviço é de</span><select data-w="tipo"><option value="dia">Dia</option><option value="noite">Noite</option></select></label>'+
-  '<label class="fld"><span>Em que data</span><input type="date" data-w="data" value="'+h+'"></label>'+
-  '<div class="duo"><label class="fld"><span>Dia · início</span>'+tin('di','06:00')+'</label><label class="fld"><span>Dia · fim</span>'+tin('df','18:00')+'</label></div>'+
-  '<div class="duo"><label class="fld"><span>Noite · início</span>'+tin('ni','18:00')+'</label><label class="fld"><span>Noite · fim</span>'+tin('nf','06:00')+'</label></div>'+
+  const h=hojeISO(),m=ui.wizardModalidade||'12x24-12x48';
+  const mods=[['12x24-12x48','12×24 / 12×48'],['2x2-8','2×2 · turnos de 8h'],['2x2-10','2×2 · turnos de 10h'],['24x72','24×72'],['expediente','Expediente · 08:00–16:30']];
+  const desc={
+    '12x24-12x48':'Um serviço de dia, um de noite e duas folgas, repetindo a cada 4 dias.',
+    '2x2-8':'Dois dias seguidos de trabalho de 8h e dois dias de folga.',
+    '2x2-10':'Dois dias seguidos de trabalho de 10h e dois dias de folga.',
+    '24x72':'Um plantão de 24h e três dias de folga.',
+    expediente:'De segunda a sexta, das 08:00 às 16:30. Sábados, domingos e feriados são folga.'
+  };
+  const plantao=m!=='expediente';
+  return '<h1 class="tit">Sua escala</h1><p class="muted">Escolha sua modalidade para o app calcular seus serviços, a Agenda e os relatórios.</p>'+
+  '<div class="card" id="wz" style="margin-top:12px"><label class="fld" style="margin-top:0"><span>Modalidade</span><select data-w-modalidade="1">'+mods.map(x=>'<option value="'+x[0]+'"'+(m===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></label><p class="dica">'+desc[m]+'</p>'+
+  (m==='12x24-12x48'?'<label class="fld"><span>Seu próximo serviço é de</span><select data-w="tipo"><option value="dia">Dia</option><option value="noite">Noite</option></select></label>':'')+
+  '<label class="fld"><span>'+((plantao?'Data do próximo serviço':'Data de referência'))+'</span><input type="date" data-w="data" value="'+h+'"></label>'+
+  (plantao?'<label class="fld"><span>Horário de início do turno</span><input type="time" data-w="ini" value="06:00"></label>':'')+
   '<label class="fld"><span>Valor da hora de DRSO (R$) · depende da graduação</span><input type="text" inputmode="decimal" data-w="vh" placeholder="pode preencher depois"></label>'+
   '<p class="dica">O app cria uma agenda chamada <b>Plantão</b> no seu Google Agenda, com avisos antes de cada serviço, e só mexe nela: suas outras agendas ele não vê. Seus dados ficam na sua conta Google. Detalhes em Ajustes &gt; Privacidade.</p>'+
-  '<button class="btn" style="margin-top:16px;width:100%" data-act="wz-ok">Criar minha escala e agenda</button></div>';
+  '<button class="btn" style="margin-top:16px;width:100%" data-act="wz-ok">Criar minha escala e agenda</button>'+(ui.escalaAntesReset?'<button class="btn sec" style="margin-top:8px;width:100%" data-act="resetar-cancelar">Cancelar e manter escala anterior</button>':'')+'</div>';
 }
 function viewHoje(){
   const agora=new Date(),h=hojeISO();
@@ -643,12 +791,12 @@ function viewHoje(){
   const fdsTxt=fds?'<p style="margin-top:10px" class="muted">Próximo fim de semana livre: <b style="color:var(--fg)" class="mono">'+fmtBR(fds)+' e '+fmtBR(addDias(fds,1))+'</b></p>':'';
   return hero+folga+fdsTxt+
   '<h2 class="sec">Próximos 14 dias</h2>'+stripHTML(h,7)+'<div style="height:6px"></div>'+stripHTML(addDias(h,7),7)+
-  '<h2 class="sec">Próximos serviços</h2><div class="lista">'+lst.map(t=>'<button class="lin k-'+klass(t)+'" style="text-align:left" data-act="dia" data-arg="'+t.data+'"><span class="d">'+esc(rotuloDia(t.data,h))+'</span><span class="tag">'+tagTxt(t)+'</span><span class="h">'+t.ini+'–'+t.fim+'</span></button>').join('')+'</div>'+
+  '<h2 class="sec">Próximos serviços</h2><p class="dica">Toque em um serviço para ver as opções do dia, editar ou excluir seus lançamentos.</p><div class="lista">'+lst.map(t=>'<button class="lin k-'+klass(t)+'" style="text-align:left" data-act="dia" data-arg="'+t.data+'"><span class="d">'+esc(rotuloDia(t.data,h))+'</span><span class="tag">'+tagTxt(t)+'</span><span class="h">'+t.ini+'–'+t.fim+'</span></button>').join('')+'</div>'+
   '<h2 class="sec">Lançar agora</h2><div class="acoes" style="margin-top:0"><button class="btn sec" data-act="lancar-em" data-arg="extra|'+h+'">DRSO</button><button class="btn sec" data-act="lancar-em" data-arg="assumi|'+h+'">Permuta</button><button class="btn sec" data-act="lancar-em" data-arg="dispensa|'+h+'">Dispensa</button></div>';
 }
 function pillHTML(t){
   const letra=t.origem==='escala'?(t.tipo==='dia'?'D':'N'):(t.origem==='extra'?'E':'P');
-  if(t.cancelado)return'<i class="p x k-canc">'+letra+'</i>';
+  if(t.cancelado)return'<i class="p x '+(ehAtestado(t.cancelado)?'k-atestado':'k-canc')+'">'+letra+'</i>';
   return'<i class="p k-'+klass(t)+'">'+letra+'</i>';
 }
 function resumoTexto(ano,mes){
@@ -667,10 +815,10 @@ function relHTML(ano,mes){
   let h='<div class="card rel"><p class="rel-t">DRSO</p>';
   if(!r.drso.length)h+='<p class="muted">Nenhuma DRSO neste mês.</p>';
   else{
-    h+=r.drso.map(x=>'<div class="rel-d"><span class="mono">'+dm(x.e.data)+' '+x.ini+'–'+x.fim+'</span><span class="muted">'+fmtH(x.horas)+(x.banco?' · banco':(x.pago?' · recebida':' · a receber'))+'</span><b class="mono">'+(x.banco?'—':brl(x.valor))+'</b></div>').join('');
+    h+=r.drso.map(x=>'<div class="rel-d"><span class="mono">'+dm(x.e.data)+' '+x.ini+'–'+x.fim+'</span><span class="muted">'+fmtH(x.horas)+(x.banco?' · banco':(x.pago?' · paga':' · pendente · previsão '+previsaoPagamento(x.e.data)))+'</span><b class="mono">'+(x.banco?'—':brl(x.valor))+'</b></div>').join('');
     h+=lin('Horas de DRSO',fmtH(r.drsoHoras)+(r.drsoMaj?' ('+fmtH(r.drsoMaj)+' com +30%)':''));
     if(r.drsoBancoHoras)h+=lin('Horas enviadas ao banco',fmtH(r.drsoBancoHoras));
-    h+=lin('Total de DRSO',brl(r.drsoTotal),'forte')+lin('Já recebido',brl(r.drsoRecebido))+lin('A receber',brl(r.drsoPendente));
+    h+=lin('Total de DRSO',brl(r.drsoTotal),'forte')+lin('Já pagas',brl(r.drsoRecebido))+lin('Pendente de pagamento',brl(r.drsoPendente));
   }
   h+='<p class="rel-t">Permutas</p>';
   if(!(r.permServicoAssumi+r.permServicoCedi+r.permDinAssumi+r.permDinCedi))h+='<p class="muted">Nenhuma permuta neste mês.</p>';
@@ -685,8 +833,8 @@ function relHTML(ano,mes){
 function relTexto(ano,mes){
   const r=relatorioMes(ano,mes),dm=d=>d.split('-').reverse().slice(0,2).join('/');
   let t='\nDRSO:\n';
-  t+=r.drso.length?r.drso.map(x=>'- '+dm(x.e.data)+' '+x.ini+'–'+x.fim+' · '+fmtH(x.horas)+' · '+(x.banco?'banco de horas':brl(x.valor)+(x.pago?' (recebida)':' (a receber)'))).join('\n'):'- nenhuma';
-  t+='\nTotal de DRSO: '+brl(r.drsoTotal)+' · recebido '+brl(r.drsoRecebido)+' · a receber '+brl(r.drsoPendente);
+  t+=r.drso.length?r.drso.map(x=>'- '+dm(x.e.data)+' '+x.ini+'–'+x.fim+' · '+fmtH(x.horas)+' · '+(x.banco?'banco de horas':brl(x.valor)+(x.pago?' (paga)':' (pendente · previsão '+previsaoPagamento(x.e.data)+')'))).join('\n'):'- nenhuma';
+  t+='\nTotal de DRSO: '+brl(r.drsoTotal)+' · pagas '+brl(r.drsoRecebido)+' · pendente de pagamento '+brl(r.drsoPendente);
   t+='\nPermutas: serviço assumi '+r.permServicoAssumi+' / cedi '+r.permServicoCedi;
   if(r.permDinAssumi)t+='\nColegas me pagam: '+brl(r.permRecTotal)+' (recebido '+brl(r.permRecebido)+')';
   if(r.permDinCedi)t+='\nEu pago a colegas: '+brl(r.permPagTotal)+' (pago '+brl(r.permPago)+')';
@@ -706,7 +854,7 @@ function viewMes(){
   const r=resumo(ano,mes);
   return '<div class="mes-nav"><button class="btn sec mini" data-act="mes-prev" aria-label="Mês anterior">‹</button><h1>'+MESES[mes-1]+' '+ano+'</h1><button class="btn sec mini" data-act="mes-next" aria-label="Próximo mês">›</button></div>'+
   '<div class="sem">'+DABR.map(d=>'<span>'+d+'</span>').join('')+'</div><div class="grade">'+cells+'</div>'+
-  '<div class="leg"><span class="k-dia"><i></i>Dia</span><span class="k-noite"><i></i>Noite</span><span class="k-extra"><i></i>DRSO</span><span class="k-perm"><i></i>Permuta</span><span class="k-canc"><i></i>Dispensa/licença</span></div>'+
+  '<div class="leg"><span class="k-dia"><i></i>Dia</span><span class="k-noite"><i></i>Noite</span><span class="k-extra"><i></i>DRSO</span><span class="k-perm"><i></i>Permuta</span><span class="k-atestado"><i></i>Atestado</span><span class="k-canc"><i></i>Dispensa/licença</span></div>'+
   '<h2 class="sec">Resumo do mês</h2><div class="resumo">'+
   '<div class="num"><b>'+r.total+'</b><span>serviços ('+r.dia+' dia · '+r.noite+' noite)</span></div>'+
   '<div class="num"><b>'+fmtH(r.horas)+'</b><span>horas trabalhadas</span></div>'+
@@ -714,8 +862,8 @@ function viewMes(){
   '<div class="num"><b>'+r.assumidos+' / '+r.cedidos+'</b><span>permutas (assumi / cedi)</span></div>'+
   '<div class="num"><b>'+r.folgas+'</b><span>dias sem serviço</span></div>'+
   '<div class="num"><b>'+r.fds+'</b><span>fins de semana livres</span></div></div>'+
-  '<h2 class="sec">Relatório do mês</h2>'+relHTML(ano,mes)+
-  '<div class="acoes"><button class="btn sec" data-act="copiar-resumo">Copiar relatório</button><button class="btn sec" data-act="csv">Baixar planilha (CSV)</button><button class="btn sec" data-act="mes-hoje">Ir para hoje</button></div>';
+  '<details class="aj-grupo mes-rel"><summary>Relatório do mês</summary><div class="aj-corpo">'+relHTML(ano,mes)+'</div></details>'+
+  '<div class="acoes"><button class="btn sec" data-act="copiar-resumo">Copiar relatório</button><button class="btn sec" data-act="csv">Baixar planilha (CSV)</button><button class="btn sec" data-act="mes-hoje">Abrir Hoje</button></div>';
 }
 
 // [tipo, rótulo curto do seletor, cor, nome completo]
@@ -741,7 +889,8 @@ function campos(){
   const inp=(k,type,d,extra)=>'<input type="'+type+'" data-f="'+k+'" value="'+esc(v(k,d))+'" '+(extra||'')+'>';
   const sel=(k,opts,rer)=>'<select data-f="'+k+'"'+(rer?' data-rerender="1"':'')+'>'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(String(v(k,opts[0][0]))===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>';
   const hd=S.horarios;
-  const turnosOp=[['dia','Dia ('+hd.dia[0]+'–'+hd.dia[1]+')'],['noite','Noite ('+hd.noite[0]+'–'+hd.noite[1]+')']];
+  const usaNoite=S.modalidade==='12x24-12x48'||(!S.modalidade&&S.ciclos.some(c=>c.seq.indexOf('noite')>=0));
+  const turnosOp=[['dia','Dia ('+hd.dia[0]+'–'+hd.dia[1]+')']].concat(usaNoite?[['noite','Noite ('+hd.noite[0]+'–'+hd.noite[1]+')']]:[]).concat([['custom','Outra escala (informe o horário)']]);
   const obs=fld('Observação (opcional)',inp('obs','text',''));
   if(t==='extra'){
     const durs=[6,7,8,9,10,11,12];
@@ -761,15 +910,20 @@ function campos(){
     const nomes=Array.from(new Set(S.eventos.filter(e=>e.pessoa).map(e=>e.pessoa.trim())));
     const dl='<datalist id="nomes">'+nomes.map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist>';
     const chips='<div class="seg sub" style="margin-top:14px" role="group" aria-label="Quem assumiu">'+[['assumi','Eu assumi'],['cedi','Colega assumiu o meu']].map(x=>'<button type="button" class="k-perm" data-act="sub" data-arg="'+x[0]+'" aria-pressed="'+(f.sub===x[0])+'"'+(ui.editId&&f.sub!==x[0]?' disabled':'')+'>'+x[1]+'</button>').join('')+'</div>';
+    const outraEscala=f.sub==='assumi'&&v('turno','dia')==='custom';
+    const horarioOutra=outraEscala?'<div class="duo">'+fld('Início do turno',inp('ini','time','07:00'))+fld('Duração',inp('dur','number','10','min="1" max="24" step="0.5" inputmode="decimal"'))+'</div><p class="dica">Use esta opção quando o serviço do colega tiver horário ou duração diferente da sua escala.</p>':'';
     return chips+fld(f.sub==='assumi'?'Data do serviço que assumi':'Data do meu serviço cedido',inp('data','date',h))+
-      (f.sub==='assumi'?fld('Turno',sel('turno',turnosOp)):'')+
+      (f.sub==='assumi'?fld('Turno',sel('turno',turnosOp,true))+horarioOutra:'')+
       fld('Colega',inp('pessoa','text','','list="nomes" autocomplete="off" placeholder="Nome ou graduação"')+dl)+
-      fld('Como será o acerto',sel('pg',f.sub==='assumi'?[['servico','Ele me devolve o serviço depois'],['dinheiro','Ele me paga em dinheiro']]:[['servico','Eu devolvo o serviço depois'],['dinheiro','Eu pago em dinheiro']]))+
-      fld('Valor (R$), só se for em dinheiro',inp('valorpg','text','','inputmode="decimal" placeholder="0,00"'))+obs;
+      fld('Como será o acerto',sel('pg',f.sub==='assumi'?[['dinheiro','Ele me paga em dinheiro (sem serviço de volta)'],['servico','Ele me devolve o serviço depois']]:[['dinheiro','Eu pago em dinheiro (sem serviço de volta)'],['servico','Eu devolvo o serviço depois']]))+
+      fld('Valor (R$), se for em dinheiro',inp('valorpg','text','','inputmode="decimal" placeholder="0,00"'))+obs;
   }
-  if(t==='dispensa')return fld('Data do serviço',inp('data','date',h))+fld('Motivo',sel('motivo',[['Dispensa','Dispensa'],['Folga do banco','Folga do banco de horas'],['Outro','Outro']]))+obs;
+  if(t==='dispensa')return fld('Data do serviço',inp('data','date',h))+fld('Motivo',sel('motivo',[['Dispensa','Dispensa'],['Atestado médico','Atestado médico'],['Folga do banco','Folga do banco de horas'],['Outro','Outro']]))+'<p class="dica">Folga do banco desconta automaticamente as horas do seu serviço, desde que exista saldo suficiente.</p>'+obs;
   if(t==='licenca')return '<div class="duo">'+fld('Início',inp('data','date',h))+fld('Fim',inp('fim','date',h))+'</div>'+fld('Motivo',sel('motivo',[['Férias','Férias'],['Licença','Licença'],['Curso','Curso'],['Outro','Outro']]))+obs;
-  return fld('Data',inp('data','date',h))+fld('Horas (use sinal de menos para descontar)',inp('horas','number','','step="0.5" inputmode="decimal" placeholder="12"'))+'<p class="dica">Serve para o saldo inicial ou para acertos manuais.</p>'+obs;
+  const minutos=[[0,'00 min'],[5,'05 min'],[10,'10 min'],[15,'15 min'],[20,'20 min'],[25,'25 min'],[30,'30 min'],[35,'35 min'],[40,'40 min'],[45,'45 min'],[50,'50 min'],[55,'55 min']];
+  const saldo=banco();
+  const saldoHTML='<div class="banco-saldo"><span>Saldo disponível</span><b>'+(saldo>0?'+':'')+fmtH(saldo)+'</b><small>'+((saldo>0)?'Você pode usar até esse total.':'Adicione horas para começar a usar o banco.')+'</small></div>';
+  return saldoHTML+fld('Data',inp('data','date',h))+fld('Movimento',sel('operacao',[['adicionar','Adicionar ao banco'],['usar','Usar do banco']]))+'<div class="duo">'+fld('Horas',inp('horas','number','','min="0" max="99" step="1" inputmode="numeric" placeholder="0"'))+fld('Minutos',sel('minutos',minutos))+'</div><p class="dica">Usar do banco retira esse tempo do saldo. O app não permite usar mais horas do que você tem.</p>'+obs;
 }
 function feriadosHTML(){
   const sem=new Set(S.feriadosSem||[]);
@@ -780,8 +934,8 @@ function feriadosHTML(){
 }
 function descEv(e){
   if(e.tipo==='extra'){const t=mkTurno(e.data,e.turno,'extra',e);
-    return{k:'extra',tag:'DRSO',tit:fmtBR(e.data)+' · '+t.ini+'–'+t.fim,corpo:fmtH(t.horas)+(e.maj?' ('+fmtH(e.maj)+' com +30%)':'')+' · '+(e.destino==='banco'?'vai para o banco de horas':(e.valor?brl(e.valor):'valor não informado')+(e.pago?' · recebido':' · a receber'))};}
-  if(e.tipo==='permuta_assumi')return{k:'perm',tag:'Permuta',tit:fmtBR(e.data),corpo:'Assumi o serviço de '+esc(e.pessoa)+' ('+(e.turno==='dia'?'dia':'noite')+') · '+(e.pg==='dinheiro'?(e.valor?brl(e.valor):'valor a definir')+(e.quitada?' · recebido':' · a receber'):(e.quitada?'quitada':'ele me deve um serviço'))};
+    return{k:'extra',tag:'DRSO',tit:fmtBR(e.data)+' · '+t.ini+'–'+t.fim,corpo:fmtH(t.horas)+(e.maj?' ('+fmtH(e.maj)+' com +30%)':'')+' · '+(e.destino==='banco'?'vai para o banco de horas':(e.valor?brl(e.valor):'valor não informado')+(drsoPaga(e)?' · paga':' · pendente · previsão '+previsaoPagamento(e.data)))};}
+  if(e.tipo==='permuta_assumi'){const turno=e.turno==='custom'?(e.ini+'–'+e.fim):(e.turno==='dia'?'dia':'noite');return{k:'perm',tag:'Permuta',tit:fmtBR(e.data),corpo:'Assumi o serviço de '+esc(e.pessoa)+' ('+turno+') · '+(e.pg==='dinheiro'?(e.valor?brl(e.valor):'valor a definir')+(e.quitada?' · recebido':' · a receber'):(e.quitada?'quitada':'ele me deve um serviço'))};}
   if(e.tipo==='permuta_cedi')return{k:'perm',tag:'Permuta',tit:fmtBR(e.data),corpo:esc(e.pessoa)+' assumiu o meu serviço · '+(e.pg==='dinheiro'?(e.valor?brl(e.valor):'valor a definir')+(e.quitada?' · pago':' · a pagar'):(e.quitada?'quitada':'eu devo um serviço'))};
   if(e.tipo==='dispensa')return{k:'canc',tag:'Dispensa',tit:fmtBR(e.data),corpo:esc(e.motivo)};
   if(e.tipo==='licenca')return{k:'canc',tag:e.motivo,tit:fmtBR(e.data)+' a '+fmtBR(e.fim),corpo:'Serviços da escala suspensos no período'};
@@ -790,7 +944,7 @@ function descEv(e){
 function itemEv(e){
   const d=descEv(e);
   let tog='';
-  if(e.tipo==='extra'&&e.destino==='pagamento')tog='<button class="btn mini sec" data-act="toggle" data-arg="'+e.id+'" aria-pressed="'+!!e.pago+'">'+(e.pago?'Recebido':'Marcar recebido')+'</button>';
+  if(e.tipo==='extra'&&e.destino==='pagamento'){const liberada=drsoPaga({data:e.data,pago:true});tog='<button class="btn mini sec" data-act="toggle" data-arg="'+e.id+'" aria-pressed="'+drsoPaga(e)+'"'+(liberada?'':' disabled')+'>'+ (drsoPaga(e)?'Paga':(liberada?'Marcar paga':'Prevista para '+previsaoPagamento(e.data)))+'</button>';}
   if(e.tipo==='permuta_assumi'||e.tipo==='permuta_cedi'){
     const din=e.pg==='dinheiro',rec=e.tipo==='permuta_assumi';
     const on=din?(rec?'Recebido':'Pago'):'Quitada',off=din?(rec?'Marcar recebido':'Marcar pago'):'Marcar quitada';
@@ -814,16 +968,28 @@ function cardAgenda(){
   if(s.estado==='rodando')linha='Sincronizando…'+(s.pendente>0?' faltam '+s.pendente+' alterações (o Google limita o ritmo, então vai por etapas).':' na primeira vez pode levar alguns minutos.');
   else if(s.estado==='erro'||s.erro)linha='<span class="erro" style="margin:0">Não consegui sincronizar: '+esc(s.msg||s.erro||'erro desconhecido')+'.</span>';
   else if(s.pendente>0)linha='Sincronização parcial: faltam <b>'+s.pendente+'</b> alterações. Toque em Sincronizar agora para continuar; de madrugada o app também continua sozinho.';
-  else if(s.ate)linha='Sincronizada até <b class="mono">'+fmtBR(s.ate)+'</b>'+(s.quando?' · última vez em '+esc(s.quando):'')+'.';
+  else if(s.ate)linha='Sincronizada até <b class="mono">'+fmtBR(s.ate)+'</b>'+(s.quando?' · última vez em '+esc(s.quando):'')+'.'+(typeof s.criados==='number'?'<br>Última sincronização: '+s.criados+' criados · '+s.atualizados+' atualizados · '+s.removidos+' removidos · '+s.pendente+' pendentes':'');
   else linha='Ainda não sincronizada.';
   return '<div class="card"><p>'+linha+'</p><p class="dica">Os serviços ficam na agenda <b>Plantão</b> do seu Google Agenda, 60 dias à frente, com avisos. Tudo o que você lança aqui é aplicado lá automaticamente. Eventos dessa agenda que você editar à mão voltam ao normal na próxima sincronização.</p><div class="acoes"><button class="btn" data-act="sync-agora"'+(s.estado==='rodando'?' disabled':'')+'>Sincronizar agora</button></div></div>';
 }
+function bancoPainelHTML(saldo){
+  const mov=S.eventos.filter(e=>e.tipo==='banco'||(e.tipo==='extra'&&e.destino==='banco')||(e.tipo==='dispensa'&&e.motivo==='Folga do banco')).sort((a,b)=>b.data.localeCompare(a.data)||b.criadoEm-a.criadoEm).slice(0,3);
+  const linha=mov.map(e=>{
+    let horas=0,rot='Ajuste manual';
+    if(e.tipo==='banco'){horas=e.horas;rot=e.obs||'Movimento manual';}
+    else if(e.tipo==='extra'){horas=mkTurno(e.data,e.turno,'extra',e).horas;rot='DRSO enviada ao banco';}
+    else{const t=turnosDoDia(e.data).find(x=>x.cancelado&&x.cancelado.id===e.id);horas=-(t?t.horas:0);rot='Folga do banco';}
+    return '<div class="lin"><span class="d">'+fmtBR(e.data)+'</span><span class="muted" style="min-width:0;flex:1">'+esc(rot)+'</span><b class="mono">'+(horas>0?'+':'')+fmtH(horas)+'</b></div>';
+  }).join('');
+  return '<div class="card"><p class="mono" style="font-size:26px;font-weight:500">'+(saldo>0?'+':'')+fmtH(saldo)+'</p><p class="muted">Saldo disponível para folgas ou ajustes.</p><button class="btn atalho-banco" data-act="ir-banco">Movimentar banco</button>'+(linha?'<div class="banco-historico"><p class="rot">Últimos movimentos</p><div class="lista">'+linha+'</div></div>':'')+'</div>';
+}
 function viewSaldos(){
   const lg=ledger();
-  const rec=S.eventos.filter(e=>e.tipo==='extra'&&e.destino==='pagamento'&&!e.pago);
+  const rec=S.eventos.filter(e=>e.tipo==='extra'&&e.destino==='pagamento'&&!drsoPaga(e));
   const totalRec=rec.reduce((a,e)=>a+(e.valor||0),0);
   const b=banco();
   const pd=permutasDinheiro();
+  const resumoFinanceiro='<div class="resumo financeiro"><div class="num"><b>'+brl(totalRec+pd.totalReceber)+'</b><span>a receber</span></div><div class="num"><b>'+brl(pd.totalPagar)+'</b><span>a pagar</span></div><div class="num"><b>'+(b>0?'+':'')+fmtH(b)+'</b><span>banco de horas</span></div></div>';
   const linPd=(l,rotBtn)=>'<div class="lista">'+l.map(e=>'<div class="lin"><span class="d">'+fmtBR(e.data)+'</span><span class="mono muted" style="font-size:13px">'+esc(e.pessoa)+'</span><span class="h">'+(e.valor?brl(e.valor):'sem valor')+'</span><button class="btn mini sec" data-act="toggle" data-arg="'+e.id+'">'+rotBtn+'</button></div>').join('')+'</div>';
   const pdHTML=(pd.receber.length||pd.pagar.length)?'<h2 class="sec">Permutas em dinheiro</h2>'+
     (pd.receber.length?'<div class="card"><p class="muted">A receber</p><p class="mono" style="font-size:26px;font-weight:500">'+brl(pd.totalReceber)+'</p></div><div style="height:8px"></div>'+linPd(pd.receber,'Recebido'):'')+
@@ -834,11 +1000,11 @@ function viewSaldos(){
     const ls=p.assumi.map(e=>'<li>Assumi em '+fmtBR(e.data)+' <button class="btn mini sec" data-act="toggle" data-arg="'+e.id+'">Quitar</button></li>').concat(p.cedi.map(e=>'<li>Cedi em '+fmtBR(e.data)+' <button class="btn mini sec" data-act="toggle" data-arg="'+e.id+'">Quitar</button></li>')).join('');
     return '<div class="pessoa"><b>'+frase+'</b><ul class="pend-l">'+ls+'</ul></div>';
   }).join(''):'<p class="muted">Nenhuma permuta em aberto.</p>';
-  const recHTML=rec.length?'<div class="lista">'+rec.map(e=>{const t=mkTurno(e.data,e.turno,'extra',e);return '<div class="lin"><span class="d">'+fmtBR(e.data)+'</span><span class="mono muted" style="font-size:13px">'+t.ini+'–'+t.fim+'</span><span class="h">'+(e.valor?brl(e.valor):'sem valor')+'</span><button class="btn mini sec" data-act="toggle" data-arg="'+e.id+'">Recebido</button></div>';}).join('')+'</div>':'<p class="muted">Nada a receber.</p>';
-  return '<h1 class="tit">Saldos</h1>'+
+  const recHTML=rec.length?'<div class="lista">'+rec.map(e=>{const t=mkTurno(e.data,e.turno,'extra',e);return '<div class="lin"><span class="d">'+fmtBR(e.data)+'</span><span class="mono muted" style="font-size:13px">'+t.ini+'–'+t.fim+' · previsão '+previsaoPagamento(e.data)+'</span><span class="h">'+(e.valor?brl(e.valor):'sem valor')+'</span><button class="btn mini sec" data-act="toggle" data-arg="'+e.id+'">Marcar paga</button></div>';}).join('')+'</div>':'<p class="muted">Nenhuma DRSO pendente de pagamento.</p>';
+  return '<h1 class="tit">Saldos</h1>'+resumoFinanceiro+
   '<h2 class="sec">Permutas em aberto</h2>'+pessoasHTML+pdHTML+
-  '<h2 class="sec">DRSO a receber</h2><div class="card"><p class="mono" style="font-size:26px;font-weight:500">'+brl(totalRec)+'</p><p class="muted">'+rec.length+(rec.length===1?' serviço pendente':' serviços pendentes')+'</p></div><div style="height:8px"></div>'+recHTML+
-  '<h2 class="sec">Banco de horas</h2><div class="card"><p class="mono" style="font-size:26px;font-weight:500">'+(b>0?'+':'')+fmtH(b)+'</p><p class="muted">'+(Math.abs(b)>=12?'≈ '+(Math.round(b/12*10)/10).toString().replace('.',',')+' serviços de 12h':'menos de um serviço de 12h')+'</p></div>'+
+  '<h2 class="sec">DRSO pendentes de pagamento</h2><div class="card"><p class="mono" style="font-size:26px;font-weight:500">'+brl(totalRec)+'</p><p class="muted">'+rec.length+(rec.length===1?' serviço pendente':' serviços pendentes')+'</p></div><div style="height:8px"></div>'+recHTML+
+  '<h2 class="sec">Banco de horas</h2>'+bancoPainelHTML(b)+
   '<h2 class="sec">Google Agenda</h2>'+cardAgenda();
 }
 /** Horário final; se o serviço termina em outro dia, diz qual (ex.: 02:00 de sex 23/10). */
@@ -848,6 +1014,7 @@ function previaCiclo(seq,desde){
   const h=hojeISO();let out='<div class="strip" style="grid-template-columns:repeat(6,minmax(0,1fr))">';
   for(let i=0;i<12;i++){
     const s=addDias(h,i);
+    if(s<desde){out+='<div class="dc k-folga"><span class="w">'+DABR[dow(s)]+'</span><span class="n">'+parse(s).d+'</span><span class="t">—</span></div>';continue;}
     const p=(((dnum(s)-dnum(desde))%seq.length)+seq.length)%seq.length;
     const tp=seq[p];
     out+='<div class="dc k-'+(tp==='folga'?'folga':tp)+'"><span class="w">'+DABR[dow(s)]+'</span><span class="n">'+parse(s).d+'</span><span class="t">'+(tp==='folga'?'FOLGA':tp.toUpperCase())+'</span></div>';
@@ -855,40 +1022,58 @@ function previaCiclo(seq,desde){
   return out+'</div>';
 }
 function viewAjustes(){
-  if(!ui.draft){const c=S.ciclos.slice().sort((a,b)=>a.desde<b.desde?-1:1).filter(x=>x.desde<=hojeISO()).pop()||S.ciclos[0];ui.draft={desde:hojeISO(),seq:c.seq.slice()};}
-  const hd=S.horarios;
+  if(!ui.draft){const c=S.ciclos.slice().sort((a,b)=>a.desde<b.desde?-1:a.desde>b.desde?1:0).filter(x=>x.desde<=hojeISO()).pop()||S.ciclos[0];ui.draft={desde:hojeISO(),seq:c.seq.slice()};}
+  const hd=S.horarios,expediente=S.modalidade==='expediente';
+  const mods=[['12x24-12x48','12×24 / 12×48'],['2x2-8','2×2 · turnos de 8h'],['2x2-10','2×2 · turnos de 10h'],['24x72','24×72'],['expediente','Expediente · 08:00–16:30']];
+  const modNova=ui.modalidadeNova||S.modalidade||'12x24-12x48',plantaoNovo=modNova!=='expediente';
   const tinp=(k,i)=>'<input type="time" data-h="'+k+'|'+i+'" value="'+hd[k][i]+'">';
   const alin=(k,i)=>{const m=(S.alertas&&S.alertas[k]&&S.alertas[k][i])||0;return '<input type="number" min="0" max="72" step="0.5" inputmode="decimal" data-al="'+k+'|'+i+'" value="'+(m?String(m/60):'')+'" placeholder="desligado">';};
+  const mudarHTML='<h2 class="sec">Modalidade da escala</h2><div class="card"><p class="muted">Use quando for transferido para outra escala: ela vale da data informada em diante e preserva a escala anterior. Se a escala anterior foi criada errada, use “Reiniciar escala” mais abaixo.</p><label class="fld" style="margin-top:0"><span>Nova modalidade</span><select id="m-modalidade" data-m-modalidade="1">'+mods.map(x=>'<option value="'+x[0]+'"'+(modNova===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></label>'+(modNova==='12x24-12x48'?'<label class="fld"><span>Seu próximo serviço é de</span><select id="m-tipo"><option value="dia">Dia</option><option value="noite">Noite</option></select></label>':'')+'<label class="fld"><span>'+((plantaoNovo?'Data do próximo serviço':'Data de referência'))+'</span><input type="date" id="m-data" value="'+hojeISO()+'"></label>'+(plantaoNovo?'<label class="fld"><span>Horário de início do turno</span><input type="time" id="m-ini" value="'+hd.dia[0]+'"></label>':'')+'<button class="btn" style="margin-top:12px;width:100%" data-act="mudar-modalidade">Aplicar nova modalidade</button></div>';
+  const doisDiasMesmoHorario=S.modalidade==='2x2-8'||S.modalidade==='2x2-10';
+  const horariosHTML=expediente?'<h2 class="sec">Jornada</h2><div class="card"><p><b>Expediente · 08:00–16:30</b></p><p class="dica">O horário do expediente é fixo.</p></div>':doisDiasMesmoHorario?'<h2 class="sec">Turno de trabalho</h2><div class="card"><div class="duo"><label class="fld" style="margin-top:0"><span>Início</span>'+tinp('dia',0)+'</label><label class="fld" style="margin-top:0"><span>Fim</span>'+tinp('dia',1)+'</label></div><p class="dica">Nos dois dias seguidos do 2×2, você entra e sai neste mesmo horário.</p></div>':'<h2 class="sec">Horários dos turnos</h2><div class="card"><div class="duo"><label class="fld" style="margin-top:0"><span>Dia · início</span>'+tinp('dia',0)+'</label><label class="fld" style="margin-top:0"><span>Dia · fim</span>'+tinp('dia',1)+'</label></div><div class="duo"><label class="fld"><span>Noite · início</span>'+tinp('noite',0)+'</label><label class="fld"><span>Noite · fim</span>'+tinp('noite',1)+'</label></div><p class="dica">Fim menor que o início significa que o serviço termina no dia seguinte.</p></div>';
+  const cicloHTML=expediente?'<h2 class="sec">Dias de trabalho</h2><div class="card"><p>O expediente é de segunda a sexta. Sábados, domingos e feriados são folga.</p></div>':'<h2 class="sec">Ciclo da escala</h2><div class="card"><p>Toque em cada posição para alternar entre dia, noite e folga. Cada posição é um dia do calendário.</p><div class="seq">'+ui.draft.seq.map(seqChip).join('')+'</div><div class="acoes"><button class="btn mini sec" data-act="seq+">+ posição</button><button class="btn mini sec" data-act="seq-">− posição</button></div><label class="fld"><span>A posição 1 cai em</span><input type="date" id="c-desde" value="'+esc(ui.draft.desde)+'"></label><div id="previa" style="margin-top:12px">'+previaCiclo(ui.draft.seq,ui.draft.desde)+'</div><p class="dica">Valem a partir da data escolhida. O passado continua como estava.</p><button class="btn" style="margin-top:12px;width:100%" data-act="salvar-ciclo">Salvar novo ciclo</button></div><h2 class="sec">Ciclos registrados</h2><div class="lista">'+S.ciclos.slice().sort((a,b)=>a.desde<b.desde?-1:a.desde>b.desde?1:0).map(c=>'<div class="lin"><span class="d" style="min-width:0">'+fmtBR(c.desde)+'</span><span class="mono muted" style="font-size:12px">'+c.seq.map(x=>x[0].toUpperCase()).join(' ')+'</span>'+(S.ciclos.length>1?'<button class="btn mini sec" style="margin-left:auto" data-act="del-ciclo" data-arg="'+c.desde+'">Remover</button>':'')+'</div>').join('')+'</div>';
   return '<h1 class="tit">Ajustes</h1>'+
-  '<h2 class="sec">Horários dos turnos</h2><div class="card"><div class="duo"><label class="fld" style="margin-top:0"><span>Dia · início</span>'+tinp('dia',0)+'</label><label class="fld" style="margin-top:0"><span>Dia · fim</span>'+tinp('dia',1)+'</label></div><div class="duo"><label class="fld"><span>Noite · início</span>'+tinp('noite',0)+'</label><label class="fld"><span>Noite · fim</span>'+tinp('noite',1)+'</label></div><p class="dica">Fim menor que o início significa que o serviço termina no dia seguinte.</p></div>'+
-  '<h2 class="sec">Avisos no Google Agenda</h2><div class="card"><p class="muted">Quantas horas antes do serviço o celular avisa. Deixe vazio para desligar.</p><div class="duo"><label class="fld"><span>Dia · aviso 1 (horas)</span>'+alin('dia',0)+'</label><label class="fld"><span>Dia · aviso 2 (horas)</span>'+alin('dia',1)+'</label></div><div class="duo"><label class="fld"><span>Noite · aviso 1 (horas)</span>'+alin('noite',0)+'</label><label class="fld"><span>Noite · aviso 2 (horas)</span>'+alin('noite',1)+'</label></div></div>'+
-  '<h2 class="sec">Valor da hora de DRSO</h2><div class="card"><label class="fld" style="margin-top:0"><span>Seu valor por hora (R$)</span><input type="text" inputmode="decimal" data-vh="1" value="'+(S.valorHora?String(S.valorHora).replace('.',','):'')+'" placeholder="valor da sua graduação"></label><p class="dica">Cada graduação tem um valor. O app calcula a DRSO hora a hora e acrescenta 30% nas horas de sábado, domingo, feriado e madrugada (00h às 05h). Os adicionais não se somam. O valor de cada DRSO fica gravado na hora do lançamento.</p></div>'+
-  '<h2 class="sec">Feriados</h2><div class="card"><p class="muted">Cada feriado pode contar ou não com o adicional de 30%. Escolha em cada um. Já vêm os nacionais, o estadual do Ceará e os de Fortaleza do ano atual e do próximo; os de cada ano novo entram sozinhos. Confira e ajuste.</p>'+feriadosHTML()+'<div class="duo" style="margin-top:12px"><label class="fld" style="margin-top:0"><span>Novo feriado</span><input type="date" id="fer-novo"></label><button class="btn sec" style="align-self:end" data-act="fer-add">Adicionar</button></div></div>'+
-  '<h2 class="sec">Ciclo da escala</h2><div class="card"><p>Toque em cada posição para alternar entre dia, noite e folga. Cada posição é um dia do calendário.</p><div class="seq">'+ui.draft.seq.map(seqChip).join('')+'</div><div class="acoes"><button class="btn mini sec" data-act="seq+">+ posição</button><button class="btn mini sec" data-act="seq-">− posição</button></div>'+
-  '<label class="fld"><span>A posição 1 cai em</span><input type="date" id="c-desde" value="'+esc(ui.draft.desde)+'"></label><div id="previa" style="margin-top:12px">'+previaCiclo(ui.draft.seq,ui.draft.desde)+'</div><p class="dica">Valem a partir da data escolhida. O passado continua como estava.</p><button class="btn" style="margin-top:12px;width:100%" data-act="salvar-ciclo">Salvar novo ciclo</button></div>'+
-  '<h2 class="sec">Ciclos registrados</h2><div class="lista">'+S.ciclos.slice().sort((a,b)=>a.desde<b.desde?-1:1).map(c=>'<div class="lin"><span class="d" style="min-width:0">'+fmtBR(c.desde)+'</span><span class="mono muted" style="font-size:12px">'+c.seq.map(x=>x[0].toUpperCase()).join(' ')+'</span>'+(S.ciclos.length>1?'<button class="btn mini sec" style="margin-left:auto" data-act="del-ciclo" data-arg="'+c.desde+'">Remover</button>':'')+'</div>').join('')+'</div>'+
-  '<h2 class="sec">Privacidade</h2><div class="card priv">'+
+  '<details class="aj-grupo" open><summary>Minha escala</summary><div class="aj-corpo">'+mudarHTML+horariosHTML+'</div></details>'+
+  '<details class="aj-grupo"><summary>Avisos no Google Agenda</summary><div class="aj-corpo"><div class="card"><p class="muted">Quantas horas antes do serviço o celular avisa. Deixe vazio para desligar.</p><div class="duo"><label class="fld"><span>Dia · aviso 1 (horas)</span>'+alin('dia',0)+'</label><label class="fld"><span>Dia · aviso 2 (horas)</span>'+alin('dia',1)+'</label></div>'+(expediente?'':'<div class="duo"><label class="fld"><span>Noite · aviso 1 (horas)</span>'+alin('noite',0)+'</label><label class="fld"><span>Noite · aviso 2 (horas)</span>'+alin('noite',1)+'</label></div>')+'</div></div></details>'+
+  '<details class="aj-grupo"><summary>Valor da hora de DRSO</summary><div class="aj-corpo"><div class="card"><label class="fld" style="margin-top:0"><span>Seu valor por hora (R$)</span><input type="text" inputmode="decimal" data-vh="1" value="'+(S.valorHora?String(S.valorHora).replace('.',','):'')+'" placeholder="valor da sua graduação"></label><p class="dica">Cada graduação tem um valor. O app calcula a DRSO hora a hora e acrescenta 30% nas horas de sábado, domingo, feriado e madrugada (00h às 05h). Os adicionais não se somam. O valor de cada DRSO fica gravado na hora do lançamento.</p></div></div></details>'+
+  '<details class="aj-grupo"><summary>Feriados</summary><div class="aj-corpo"><div class="card"><p class="muted">Cada feriado pode contar ou não com o adicional de 30%. Escolha em cada um. Confira e ajuste.</p>'+feriadosHTML()+'<div class="duo" style="margin-top:12px"><label class="fld" style="margin-top:0"><span>Novo feriado</span><input type="date" id="fer-novo"></label><button class="btn sec" style="align-self:end" data-act="fer-add">Adicionar</button></div></div></div></details>'+
+  '<details class="aj-grupo"><summary>Ciclo da escala</summary><div class="aj-corpo">'+cicloHTML+'</div></details>'+
+  '<details class="aj-grupo"'+(ui.confirmReset?' open':'')+'><summary>Reiniciar escala</summary><div class="aj-corpo"><div class="card"><p><b>Vai começar uma escala nova?</b></p><p class="dica">Você poderá informar novamente a modalidade, a data e o primeiro turno.</p>'+(ui.confirmReset?'<p class="erro">Isso apaga os ciclos da escala antiga, dispensas, férias/licenças e permutas cedidas. DRSOs, permutas assumidas, banco de horas, feriados e valor da hora serão preservados.</p><div class="acoes par"><button class="btn perigo" data-act="resetar-escala">Sim, reiniciar escala</button><button class="btn sec" data-act="resetar-cancelar">Cancelar</button></div>':'<button class="btn sec" style="margin-top:12px;width:100%" data-act="resetar-escala">Reiniciar minha escala</button>')+'</div></div></details>'+
+  '<details class="aj-grupo"><summary>Conta</summary><div class="aj-corpo"><div class="card"><p class="muted" style="margin:0">Conectado como</p><p style="margin:4px 0 0"><b>'+esc(ui.email||'sua conta Google')+'</b></p><p class="dica">Trocar de conta abre a escolha de contas do Google. Sair do Google encerra a sessão em todos os apps deste navegador: use em aparelho compartilhado. Seus dados continuam guardados na conta.</p><div class="acoes par"><a class="btn sec" href="'+esc(urlTrocarConta())+'" target="_top" rel="noopener">Trocar de conta</a><a class="btn sec" href="https://accounts.google.com/Logout" target="_top" rel="noopener">Sair do Google</a></div></div></div></details>'+
+  '<details class="aj-grupo"><summary>Dados e privacidade</summary><div class="aj-corpo"><h2 class="sec">Privacidade</h2><div class="card priv">'+
   '<p><b>Onde ficam seus dados.</b> A escala, os lançamentos e os ajustes ficam guardados na sua conta Google, no espaço deste app. O app não envia seus lançamentos para ninguém.</p>'+
   '<p><b>Google Agenda.</b> O app cria a agenda <b>Plantão</b> e só tem acesso a ela. Suas outras agendas ele não vê nem altera.</p>'+
   '<p><b>O que o autor do app vê.</b> Durante o teste: seu e-mail (para reservar a vaga), a data do último acesso, quantas vezes você abriu o app e quantos lançamentos tem. Nunca o conteúdo: datas, valores e nomes ficam só com você.</p>'+
   '<p><b>Atualização de madrugada.</b> Às 3h o app atualiza a agenda Plantão com os próximos 60 dias, mesmo com o celular desligado. É para isso a permissão de executar quando você não está presente.</p>'+
   '<p><b>Para sair.</b> "Apagar tudo", logo abaixo, remove seus dados e a agenda Plantão. Depois, em <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>, você tira o acesso do app.</p>'+
   '<p class="muted">O código do app é aberto: <a href="https://github.com/edu-estudos-dev/escala-plantao" target="_blank" rel="noopener">github.com/edu-estudos-dev/escala-plantao</a>.</p></div>'+
-  '<h2 class="sec">Seus dados</h2><div class="card"><p class="muted">Salvos na sua conta Google, dentro deste aplicativo. Só você tem acesso aos seus lançamentos. Exporte uma cópia de vez em quando: o arquivo restaura tudo se algo der errado ou se você trocar de conta.</p>'+
+  '<h2 class="sec">Seus dados</h2><div class="card"><p class="muted">Salvos na sua conta Google, dentro deste aplicativo. Só você tem acesso aos seus lançamentos. Exporte uma cópia de vez em quando: o arquivo restaura tudo se algo der errado ou se você trocar de conta.</p>'+resumoBackup()+
   '<div class="acoes par"><button class="btn sec" data-act="exportar">Exportar cópia</button><label class="btn sec" style="cursor:pointer">Importar cópia<input type="file" id="imp" accept=".json,application/json" hidden></label></div>'+
   (ui.imp?'<p class="dica">O arquivo tem '+ui.imp.ciclos.length+' ciclo(s) e '+ui.imp.eventos.length+' lançamento(s). Importar <b>substitui tudo</b> o que está no app.</p><div class="acoes par"><button class="btn perigo" data-act="imp-ok">Substituir tudo</button><button class="btn sec" data-act="imp-cancelar">Cancelar</button></div>':'')+
-  '<div class="zona-perigo">'+(ui.confirmApagar?'<p class="dica" style="margin:0 0 10px">Apaga a escala, todos os lançamentos e a agenda <b>Plantão</b> do Google Agenda. Não dá para desfazer, a não ser importando uma cópia.</p><div class="acoes par" style="margin-top:0"><button class="btn perigo" data-act="apagar-tudo">Apagar tudo</button><button class="btn sec" data-act="apagar-cancelar">Cancelar</button></div>':'<button class="btn sec perigo-txt" data-act="apagar-tudo">Apagar todos os dados</button>')+'</div></div>';
+  '<div class="zona-perigo">'+(ui.confirmApagar?'<p class="dica" style="margin:0 0 10px">Apaga a escala, todos os lançamentos e a agenda <b>Plantão</b> do Google Agenda. Não dá para desfazer, a não ser importando uma cópia.</p><div class="acoes par" style="margin-top:0"><button class="btn perigo" data-act="apagar-tudo">Apagar tudo</button><button class="btn sec" data-act="apagar-cancelar">Cancelar</button></div>':'<button class="btn sec perigo-txt" data-act="apagar-tudo">Apagar todos os dados</button>')+'</div></div></div></details>';
 }
-const VIEWS={hoje:viewHoje,mes:viewMes,lancar:viewLancar,saldos:viewSaldos,ajustes:viewAjustes};
+function viewAdmin(){
+  if(ui.adminCarregando)return'<h1 class="tit">Painel administrativo</h1><p class="muted">Carregando usuários…</p>';
+  const d=ui.adminDados||{usuarios:[]},u=d.usuarios||[],h=hojeISO(),busca=(ui.adminBusca||'').trim().toLowerCase(),filtro=ui.adminFiltro||'todos';
+  const ativos=u.filter(x=>x.status==='ativo').length,bloq=u.filter(x=>x.status==='bloqueado').length,teste=u.filter(x=>x.status==='teste').length,vencidos=u.filter(x=>x.vence&&x.vence<h).length;
+  const visiveis=u.filter(x=>(!busca||x.email.toLowerCase().indexOf(busca)>=0)&&(filtro==='todos'||(filtro==='vencido'?(x.vence&&x.vence<h):x.status===filtro)));
+  const linhas=visiveis.length?'<div class="admin-usuarios">'+visiveis.map(x=>{const st=x.status==='teste'?'Em teste':cap(x.status),editar=x.status==='vencido',acao=editar?'Renovar acesso':(x.status==='bloqueado'?'Ativar acesso':'Bloquear acesso'),act=editar?'admin-editar':'admin-'+(x.status==='bloqueado'?'liberar':'bloquear');return '<article class="admin-user"><div class="admin-user-top"><div class="admin-user-email"><b>'+esc(x.email)+'</b>'+(x.uso?'<small class="muted admin-user-uso">'+esc(x.uso)+'</small>':'')+'</div><span class="admin-status '+esc(x.status)+'">'+esc(st)+'</span></div><div class="admin-user-meta"><div><span>Plano</span><b>'+esc(x.plano)+'</b></div><div><span>Vencimento</span><b>'+esc(x.vence?fmtBR(x.vence):'Sem vencimento')+'</b></div></div><button class="btn sec admin-user-action '+(x.status==='bloqueado'?'':'bloquear')+'" data-act="'+act+'" data-arg="'+esc(x.email)+'">'+acao+'</button><button class="btn sec admin-user-action" data-act="admin-remover" data-arg="'+esc(x.email)+'">Remover</button></article>';}).join('')+'</div>':'<p class="muted">Nenhum usuário encontrado.</p>';
+  const filtros='<div class="admin-filtros"><label class="fld" style="margin-top:0"><span>Buscar e-mail</span><input id="admin-busca" value="'+esc(ui.adminBusca||'')+'" placeholder="nome@email.com"></label><label class="fld" style="margin-top:0"><span>Situação</span><select id="admin-filtro"><option value="todos"'+(filtro==='todos'?' selected':'')+'>Todos</option><option value="ativo"'+(filtro==='ativo'?' selected':'')+'>Ativos</option><option value="teste"'+(filtro==='teste'?' selected':'')+'>Em teste</option><option value="bloqueado"'+(filtro==='bloqueado'?' selected':'')+'>Bloqueados</option><option value="vencido"'+(filtro==='vencido'?' selected':'')+'>Vencidos</option></select></label><button class="btn sec" data-act="admin-filtrar">Filtrar</button></div>';
+  return'<h1 class="tit">Painel administrativo</h1><p class="muted">Gerencie o acesso dos usuários. A escala, valores e agenda de cada pessoa permanecem privados.</p><div class="resumo"><div class="num"><b>'+u.length+'</b><span>usuários</span></div><div class="num"><b>'+ativos+'</b><span>ativos</span></div><div class="num"><b>'+teste+'</b><span>em teste</span></div><div class="num"><b>'+bloq+'</b><span>bloqueados</span></div><div class="num"><b>'+vencidos+'</b><span>vencidos</span></div></div><h2 class="sec">Novo acesso</h2><div class="card" id="admin-form"><label class="fld" style="margin-top:0"><span>E-mail</span><input data-admin="email" type="email" placeholder="policial@email.com"></label><div class="duo"><label class="fld"><span>Plano</span><input data-admin="plano" value="Mensal"></label><label class="fld"><span>Vencimento</span><input data-admin="vence" type="date"></label></div><label class="fld"><span>Situação</span><select data-admin="status"><option value="ativo">Ativo</option><option value="bloqueado">Bloqueado</option></select></label><button class="btn" style="margin-top:12px;width:100%" data-act="admin-salvar">Salvar acesso</button></div><h2 class="sec">Usuários</h2>'+filtros+linhas+'<div class="acoes"><button class="btn sec" data-act="admin-recarregar">Atualizar lista</button></div>';
+}
+const VIEWS={hoje:viewHoje,mes:viewMes,lancar:viewLancar,saldos:viewSaldos,ajustes:viewAjustes,admin:viewAdmin};
 const ABAS=[['hoje','Hoje','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],['mes','Mês','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],['lancar','Lançar','<path d="M12 5v14M5 12h14"/>'],['saldos','Saldos','<path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/>'],['ajustes','Ajustes','<path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/>']];
+const ABA_ADMIN=['admin','Admin','<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0M19 8v4M17 10h4"/>'];
 function render(){
   const solo=ui.carregando||ui.erroCarga||ui.wizard;
   // animação de entrada só quando a aba muda (não a cada re-render)
   const vw=$('#view'),abaNova=ui.ultAba!==ui.aba;ui.ultAba=ui.aba;
   if(abaNova){vw.classList.add('entra');clearTimeout(render.t);render.t=setTimeout(()=>vw.classList.remove('entra'),400);}
-  vw.innerHTML=ui.carregando?viewCarregando():ui.erroCarga?viewErro():ui.wizard?viewWizard():VIEWS[ui.aba]();
+  vw.innerHTML=ui.carregando?viewCarregando():ui.erroCarga?viewErro():ui.wizard?(ui.bvOk?viewWizard():viewBoasVindas()):VIEWS[ui.aba]();
   $('.abas').style.display=solo?'none':'';
-  $('#abas').innerHTML=solo?'':ABAS.map(a=>'<button data-act="aba" data-arg="'+a[0]+'"'+(ui.aba===a[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+a[2]+'</svg>'+a[1]+'</button>').join('');
+  const abas=ui.admin?ABAS.concat([ABA_ADMIN]):ABAS;
+  $('#abas').innerHTML=solo?'':abas.map(a=>'<button data-act="aba" data-arg="'+a[0]+'"'+(ui.aba===a[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+a[2]+'</svg>'+a[1]+'</button>').join('');
+  $('#voltar-app').hidden=solo||(!ui.dia&&ui.nav===0&&ui.aba==='hoje');
   if(!$('#sheet').hidden&&ui.dia)abrirSheet(ui.dia,true);
 }
 
@@ -900,15 +1085,17 @@ function abrirSheet(s,manter){
   const evs=S.eventos.filter(e=>e.data===s||(e.tipo==='licenca'&&e.data<=s&&s<=e.fim));
   const temEscala=ts.some(t=>t.origem==='escala'&&!t.cancelado);
   let corpo=ts.length?ts.map(t=>{
-    const k=t.cancelado?'k-canc':'k-'+klass(t);
+    const k=t.cancelado?(ehAtestado(t.cancelado)?'k-atestado':'k-canc'):'k-'+klass(t);
     const mot=t.cancelado?' · '+esc(descEv(t.cancelado).tag.toLowerCase()):'';
     return '<div class="lin '+k+'"><span class="tag">'+tagTxt(t)+'</span><span class="mono" style="'+(t.cancelado?'text-decoration:line-through;':'')+'">'+t.ini+' → '+fimTxt(t)+'</span><span class="h">'+fmtH(t.horas)+mot+'</span></div>';
   }).join(''):'<div class="lin"><span class="tag k-folga" style="background:var(--surface2);color:var(--muted)">Folga</span><span class="muted">Sem serviço neste dia</span></div>';
   if(saiu)corpo+='<p class="dica">O serviço da noite anterior termina às '+saiu.fim+' deste dia.</p>';
   if(evs.length)corpo+='<h2 class="sec" style="margin-top:16px">Lançamentos</h2><div class="lista">'+evs.map(e=>{const d=descEv(e);const cd=ui.confirmDel===e.id;return '<div class="lin ev-lin"><span class="tag k-'+d.k+'">'+esc(d.tag)+'</span><span style="min-width:0;flex:1">'+d.corpo+'</span><span class="ev-acoes"><button class="btn mini sec" data-act="editar" data-arg="'+e.id+'">Editar</button><button class="btn mini '+(cd?'perigo':'sec')+'" data-act="del" data-arg="'+e.id+'">'+(cd?'Confirmar':'Excluir')+'</button></span></div>';}).join('')+'</div>';
-  const b1=temEscala?'<button class="btn sec mini" data-act="lancar-em" data-arg="assumi|'+s+'">Permuta</button><button class="btn sec mini" data-act="lancar-em" data-arg="dispensa|'+s+'">Dispensa</button><button class="btn sec mini" data-act="lancar-em" data-arg="cedi|'+s+'">Colega assume meu serviço</button>':'<button class="btn sec mini" data-act="lancar-em" data-arg="extra|'+s+'">DRSO</button><button class="btn sec mini" data-act="lancar-em" data-arg="assumi|'+s+'">Assumir de colega</button>';
-  $('#painel').innerHTML='<h3 id="sheet-t">'+esc(DSEM[dow(s)]+', '+parse(s).d+' de '+MESES[parse(s).m-1])+(s===h?' · hoje':'')+'</h3>'+corpo+'<div class="acoes">'+b1+'<button class="btn mini" data-act="fechar">Fechar</button></div>';
+  if(temEscala)corpo+='<p class="dica">Este serviço é calculado pelo ciclo. Para removê-lo só neste dia, use “Excluir este dia”; para refazer a escala inteira, use “Ajustar escala”.</p>';
+  const b1=temEscala?'<button class="btn sec mini" data-act="lancar-em" data-arg="assumi|'+s+'">Permuta</button><button class="btn sec mini" data-act="lancar-em" data-arg="dispensa|'+s+'">Excluir este dia</button><button class="btn sec mini" data-act="lancar-em" data-arg="cedi|'+s+'">Colega assume meu serviço</button><button class="btn sec mini" data-act="ajustar-escala">Ajustar escala</button>':'<button class="btn sec mini" data-act="lancar-em" data-arg="extra|'+s+'">DRSO</button><button class="btn sec mini" data-act="lancar-em" data-arg="assumi|'+s+'">Assumir de colega</button>';
+  $('#painel').innerHTML='<h3 id="sheet-t">'+esc(DSEM[dow(s)]+', '+parse(s).d+' de '+MESES[parse(s).m-1])+(s===h?' · hoje':'')+'</h3>'+corpo+'<div class="acoes">'+b1+'<button class="btn mini" data-act="fechar">Voltar</button></div>';
   $('#sheet').hidden=false;
+  if(!manter)gravarNav(false);
   if(!manter){const f=$('#painel .btn.mini:last-child');if(f)f.focus();}
 }
 function fecharSheet(){$('#sheet').hidden=true;ui.dia=null;}
@@ -940,10 +1127,13 @@ function formDoEvento(e){
     v.valor=(e.valor!==null&&e.valor!==undefined&&e.valor!==auto)?String(e.valor).replace('.',','):'';
   }else if(e.tipo==='permuta_assumi'||e.tipo==='permuta_cedi'){
     tipo='permuta';sub=e.tipo==='permuta_assumi'?'assumi':'cedi';
-    v.pessoa=e.pessoa;v.pg=e.pg||'servico';v.valorpg=e.valor?String(e.valor).replace('.',','):'';if(e.turno)v.turno=e.turno;
+    v.pessoa=e.pessoa;v.pg=e.pg||'servico';v.valorpg=e.valor?String(e.valor).replace('.',','):'';if(e.turno)v.turno=e.turno;if(e.turno==='custom'){v.ini=e.ini;v.dur=String(e.dur||10);}
   }else if(e.tipo==='dispensa'){v.motivo=e.motivo;}
   else if(e.tipo==='licenca'){v.fim=e.fim;v.motivo=e.motivo;}
-  else if(e.tipo==='banco'){v.horas=String(e.horas).replace('.',',');}
+  else if(e.tipo==='banco'){
+    const total=Math.round(Math.abs(e.horas)*60);
+    v.horas=String(Math.floor(total/60));v.minutos=String(total%60);v.operacao=e.horas<0?'usar':'adicionar';
+  }
   return{tipo:tipo,sub:sub,v:v};
 }
 function salvarForm_(velho,antes){
@@ -973,9 +1163,15 @@ function salvarForm_(velho,antes){
       if(!pessoa)return erroForm('Informe o nome do colega.');
       const pg=v.pg==='dinheiro'?'dinheiro':'servico',vpg=pg==='dinheiro'?numBR(v.valorpg):null;
       if(vpg!==null&&vpg<0)return erroForm('O valor não pode ser negativo.');
-      ev={...base,tipo:'permuta_assumi',data,turno,pessoa,pg,valor:vpg,quitada:false};
+      let ini='',fim='',dur=null;
+      if(turno==='custom'){
+        ini=v.ini||'';dur=Number(v.dur);
+        if(!/^\d\d:\d\d$/.test(ini)||!Number.isFinite(dur)||dur<1||dur>24)return erroForm('Informe o início e uma duração entre 1 e 24 horas para o turno da outra escala.');
+        fim=fimDe(ini,dur);
+      }
+      ev={...base,tipo:'permuta_assumi',data,turno,ini,fim,dur,pessoa,pg,valor:vpg,quitada:false};
     }
-    const novo=mkTurno(data,turno,'extra',ev);
+    const novo=mkTurno(data,turno,t==='extra'?'extra':'permuta',ev);
     const c=conflito(novo);
     if(c)return erroForm('Esse horário bate com outro serviço seu ('+fmtBR(c.data)+', '+c.ini+'–'+c.fim+').');
   }else if(t==='permuta'){
@@ -989,28 +1185,54 @@ function salvarForm_(velho,antes){
   }else if(t==='dispensa'){
     const sv=turnosDoDia(data).find(x=>x.origem==='escala'&&!x.cancelado);
     if(!sv)return erroForm('Você não tem serviço da escala em '+fmtBR(data)+'.');
+    if((v.motivo||'Dispensa')==='Folga do banco'&&!podeUsarBanco(sv.horas))return erroForm('Saldo insuficiente no banco. Você tem '+fmtH(banco())+' e essa folga usa '+fmtH(sv.horas)+'.');
     ev={...base,tipo:'dispensa',data,motivo:v.motivo||'Dispensa'};
+    if(ev.motivo==='Folga do banco')ev.bancoHoras=sv.horas;
   }else if(t==='licenca'){
     const fim=v.fim||data;
     if(fim<data)return erroForm('O fim precisa ser igual ou depois do início.');
     ev={...base,tipo:'licenca',data,fim,motivo:v.motivo||'Férias'};
   }else{
-    const horas=numBR(v.horas);
-    if(horas===null||horas===0)return erroForm('Informe as horas, positivas ou negativas.');
-    ev={...base,tipo:'banco',data,horas};
+    const horas=horasMinutosBanco(v.horas,v.minutos);
+    if(horas===null)return erroForm('Informe pelo menos 1 minuto para o banco.');
+    const usando=v.operacao==='usar';
+    if(usando&&!podeUsarBanco(horas))return erroForm('Saldo insuficiente no banco. Você tem '+fmtH(banco())+'.');
+    ev={...base,tipo:'banco',data,horas:usando?-horas:horas};
   }
   if(velho){if(ev.tipo==='extra')ev.pago=!!velho.pago;else if('quitada' in ev)ev.quitada=!!velho.quitada;}
   S.eventos.push(ev);
   const nc=novosChoques(antes);
-  if(nc.length){S.eventos.pop();return erroForm(msgChoque(nc[0]));}
+  const bloqueio=nc.find(c=>!c.desc);
+  if(bloqueio){S.eventos.pop();return erroForm(msgChoque(bloqueio));}
+  const aviso=nc.find(c=>c.desc);
   ui.form.v={};
   salvar(ev.tipo!=='banco');render();
-  toast(velho?'Lançamento atualizado. Atualizando a Agenda…':(ev.tipo!=='banco'?'Lançamento salvo. Atualizando a Agenda…':'Lançamento salvo.'));
+  toast(aviso?'Lançamento salvo. Atenção: '+msgChoque(aviso):(velho?'Lançamento atualizado. Atualizando a Agenda…':(ev.tipo!=='banco'?'Lançamento salvo. Atualizando a Agenda…':'Lançamento salvo.')));
   return true;
 }
-
 /* ---------- salvar no servidor e sincronizar a Agenda ---------- */
 let gravando=false,denovo=false,tSave=null,tRetry=null,falhas=0,syncPend=false,tSync=null,sincronizando=false,ressync=false;
+async function carregarAdmin(){
+  if(!ui.admin)return;
+  ui.adminCarregando=true;render();
+  try{ui.adminDados=await gs('apiAdminResumo');}
+  catch(e){toast('Não consegui carregar o painel: '+msgErro(e));ui.adminDados={usuarios:[]};}
+  ui.adminCarregando=false;render();
+}
+async function salvarAdmin(email,status){
+  const box=$('#admin-form'),g=k=>box&&box.querySelector('[data-admin="'+k+'"]');
+  const emailFinal=email||(g('email')&&g('email').value),existente=((ui.adminDados&&ui.adminDados.usuarios)||[]).find(x=>x.email===emailFinal)||{};
+  const dados={email:emailFinal,plano:email?(existente.plano||'Mensal'):((g('plano')&&g('plano').value)||'Mensal'),vence:email?(existente.vence||''):((g('vence')&&g('vence').value)||''),status:status||(g('status')&&g('status').value)||'ativo'};
+  if(!dados.email){toast('Informe o e-mail do usuário.');return;}
+  try{ui.adminDados=await gs('apiAdminSalvar',dados);toast(dados.status==='bloqueado'?'Acesso bloqueado.':'Acesso liberado.');render();}
+  catch(e){toast('Não consegui salvar: '+msgErro(e));}
+}
+async function removerAdmin(email){
+  if(!confirm('Remover '+email+' de vez? Esta ação não pode ser desfeita.'))return;
+  try{ui.adminDados=await gs('apiAdminRemover',email);toast('Usuário removido.');render();}
+  catch(e){toast('Não consegui remover: '+msgErro(e));}
+}
+function erroTemporario(e){return /network|failed to fetch|timeout|timed out|temporar|try again|lock|rate limit|serviço indisponível/i.test(msgErro(e));}
 function salvar(agenda){
   if(agenda!==false)syncPend=true;
   setStatus('salvando');
@@ -1023,15 +1245,19 @@ async function gravar(){
   try{
     const r=await gs('api_salvar',clone(S),S.rev||0);
     // choque ou limite de espaço: nada foi gravado, então volta ao que está salvo no servidor
-    if(r.choque||r.limite){S=normalizar(r.estado);syncPend=false;setStatus('ok');render();toast('Não salvei: '+r.msg);}
+    if(r.choque||r.limite||r.invalido){S=normalizar(r.estado);syncPend=false;setStatus('ok');render();toast('Não salvei: '+r.msg);}
     else if(r.conflito){S=normalizar(r.estado);syncPend=false;ui.draft=null;setStatus('ok');render();toast('Seus dados mudaram em outro aparelho. Refaça a última alteração.');}
     else{S.rev=r.rev;setStatus('ok');if(syncPend){syncPend=false;agendarSync(1200);}}
     falhas=0;
   }catch(e){
-    // sem conexão ou servidor ocupado (ex.: sincronização longa da agenda): a alteração continua só aqui, então tenta de novo sozinho
-    falhas++;setStatus('erro');
-    if(falhas===1)toast('Ainda não salvei. Vou tentar de novo sozinho; não feche o app.');
-    clearTimeout(tRetry);tRetry=setTimeout(gravar,Math.min(30000,3000*falhas));
+    // Só falhas transitórias (rede, trava ou limite temporário) entram em nova tentativa automática.
+    if(!erroTemporario(e)){
+      falhas=0;syncPend=false;setStatus('erro');toast('Não salvei: '+msgErro(e));
+    }else{
+      falhas++;setStatus('erro');
+      if(falhas===1)toast('Ainda não salvei. Vou tentar de novo sozinho; não feche o app.');
+      clearTimeout(tRetry);tRetry=setTimeout(gravar,Math.min(30000,3000*falhas));
+    }
   }
   gravando=false;
   if(denovo){denovo=false;gravar();}
@@ -1056,11 +1282,12 @@ async function iniciar(){
   ui.carregando=true;ui.erroCarga=null;render();setStatus('carregando');
   try{
     const r=await gs('api_carregar');
-    if(r&&r.estado&&r.estado.ciclos&&r.estado.ciclos.length){S=normalizar(r.estado);ui.wizard=false;}
+    ui.admin=!!(r&&r.admin);ui.email=String((r&&r.email)||'');ui.urlApp=String((r&&r.url)||'');ui.bvOk=!!(r&&r.estado&&r.estado.ciclos&&r.estado.ciclos.length);
+    if(r&&r.estado&&r.estado.ciclos&&r.estado.ciclos.length){S=normalizar(r.estado);atualizarHorariosDoCicloAtivo(S,hojeISO());ui.wizard=false;}
     else{S=PADRAO();ui.wizard=true;}
     if(r&&r.sync)ui.sync=r.sync.erro?{estado:'erro',msg:r.sync.erro}:Object.assign({estado:'ok'},r.sync);
-    ui.carregando=false;setStatus('ok');render();setStatusAg();
-    if(!ui.wizard&&!(r&&r.sync&&r.sync.ate))agendarSync(300);
+    ui.carregando=false;setStatus('ok');render();gravarNav(true);setStatusAg();
+    if(!ui.wizard&&(!(r&&r.sync&&r.sync.ate)||(r&&r.sincronizarHorarios)))agendarSync(300);
   }catch(e){ui.carregando=false;ui.erroCarga=msgErro(e);setStatus('erro');render();}
 }
 
@@ -1073,9 +1300,10 @@ function copiar(txt,okMsg){
     else{leg()?toast(okMsg):falha();}
   }catch(e){leg()?toast(okMsg):falha();}
 }
+function csvSeguro(x){const s=String(x==null?'':x);return /^[\t ]*[=+\-@]/.test(s)?"'"+s:s;}
 function csvMes(ano,mes){
   const r=resumo(ano,mes);
-  const q=x=>'"'+String(x).replace(/"/g,'""')+'"';
+  const q=x=>'"'+csvSeguro(x).replace(/"/g,'""')+'"';
   const lin=[['Data','Dia da semana','Turno','Início','Fim','Horas','Origem','Detalhe'].map(q).join(';')];
   for(const t of r.rows.slice().sort((a,b)=>a.a-b.a)){
     const det=t.ev?(t.ev.pessoa?'Colega: '+t.ev.pessoa:(t.ev.valor?brl(t.ev.valor):''))+(t.ev.obs?' '+t.ev.obs:''):'';
@@ -1088,7 +1316,7 @@ function csvMes(ano,mes){
   const rl=relatorioMes(ano,mes);
   lin.push('');
   lin.push([q('Total de DRSO'),q(brl(rl.drsoTotal))].join(';'));
-  lin.push([q('DRSO já recebido'),q(brl(rl.drsoRecebido))].join(';'));
+  lin.push([q('DRSO já pagas'),q(brl(rl.drsoRecebido))].join(';'));
   lin.push([q('Permutas em dinheiro a receber'),q(brl(rl.permRecTotal))].join(';'));
   lin.push([q('Permutas em dinheiro a pagar'),q(brl(rl.permPagTotal))].join(';'));
   lin.push([q('Resultado do mês'),q(brl(rl.resultado))].join(';'));
@@ -1108,20 +1336,33 @@ function baixarCSV(nome,txt){
     toast('Planilha gerada. Se não baixar, use "Copiar resumo".');
   }catch(e){toast('Não foi possível baixar. Use "Copiar resumo".');}
 }
+const CHAVE_ULTIMO_BACKUP='escala-plantao:ultimo-backup',INTERVALO_BACKUP_MS=30*864e5;
+function backupVencido(ultimo,agora){
+  const t=Date.parse(ultimo),r=Date.parse(agora||new Date().toISOString());
+  return !Number.isFinite(t)||!Number.isFinite(r)||r-t>=INTERVALO_BACKUP_MS;
+}
+function lerUltimoBackup(){try{return localStorage.getItem(CHAVE_ULTIMO_BACKUP)||'';}catch(e){return '';}}
+function registrarBackup(){try{localStorage.setItem(CHAVE_ULTIMO_BACKUP,new Date().toISOString());}catch(e){}}
+function resumoBackup(){
+  const ultimo=lerUltimoBackup();
+  if(backupVencido(ultimo))return '<div class="aviso"><span>Faça uma cópia agora. O arquivo fica só com você e restaura a escala se trocar de conta ou apagar algo sem querer.</span></div>';
+  return '<p class="dica">Última cópia neste navegador: '+new Date(ultimo).toLocaleDateString('pt-BR')+'.</p>';
+}
 const TIPOS_EV=['extra','permuta_assumi','permuta_cedi','dispensa','licenca','banco'];
 /** Aceita a cópia exportada pelo app ({app, dados}) ou o estado puro. Devolve o estado ou null se o arquivo não for válido. */
 function lerCopia(txt){
   let j;try{j=JSON.parse(txt);}catch(e){return null;}
   const d=j&&j.app==='escala-plantao'?j.dados:j;
   if(!d||typeof d!=='object'||!Array.isArray(d.ciclos)||!d.ciclos.length||!Array.isArray(d.eventos))return null;
-  const ehData=s=>/^\d{4}-\d\d-\d\d$/.test(s);
-  if(!d.ciclos.every(c=>c&&ehData(c.desde)&&Array.isArray(c.seq)&&c.seq.length))return null;
-  if(!d.eventos.every(e=>e&&typeof e.id==='string'&&TIPOS_EV.indexOf(e.tipo)>=0&&ehData(e.data)))return null;
+  const ehData=s=>{if(!/^\d{4}-\d\d-\d\d$/.test(String(s||'')))return false;const p=s.split('-').map(Number),dt=new Date(p[0],p[1]-1,p[2]);return dt.getFullYear()===p[0]&&dt.getMonth()===p[1]-1&&dt.getDate()===p[2];};
+  if(!d.ciclos.every(c=>c&&ehData(c.desde)&&Array.isArray(c.seq)&&c.seq.length&&c.seq.every(x=>['dia','noite','folga'].indexOf(x)>=0)))return null;
+  const ids=new Set();
+  if(!d.eventos.every(e=>{if(!e||typeof e.id!=='string'||!e.id||ids.has(e.id)||TIPOS_EV.indexOf(e.tipo)<0||!ehData(e.data))return false;ids.add(e.id);return !(e.tipo==='licenca'&&(!ehData(e.fim)||e.fim<e.data));}))return null;
   return d;
 }
 function exportar(){
   const d=clone(S);delete d.rev;
-  try{baixarArquivo('escala-plantao-'+hojeISO()+'.json',JSON.stringify({app:'escala-plantao',exportadoEm:new Date().toISOString(),dados:d},null,1),'application/json');toast('Cópia exportada. Guarde o arquivo em lugar seguro.');}
+  try{baixarArquivo('escala-plantao-'+hojeISO()+'.json',JSON.stringify({app:'escala-plantao',exportadoEm:new Date().toISOString(),dados:d},null,1),'application/json');registrarBackup();toast('Cópia exportada. Guarde o arquivo em lugar seguro.');}
   catch(e){toast('Não foi possível exportar.');}
 }
 async function apagarTudo(){
@@ -1137,25 +1378,39 @@ document.addEventListener('click',e=>{
   const act=el.dataset.act,arg=el.dataset.arg;
   if(act!=='del'&&ui.confirmDel){ui.confirmDel=null;if(ui.aba==='lancar'){lerForm();render();}}
   switch(act){
-    case'aba':if(ui.aba==='lancar')lerForm();ui.aba=arg;fecharSheet();render();window.scrollTo(0,0);break;
+    case'aba':if(ui.aba==='lancar')lerForm();ui.aba=arg;fecharSheet();render();gravarNav(false);window.scrollTo(0,0);if(arg==='admin')carregarAdmin();break;
+    case'admin-recarregar':carregarAdmin();break;
+    case'admin-filtrar':ui.adminBusca=($('#admin-busca')||{}).value||'';ui.adminFiltro=($('#admin-filtro')||{}).value||'todos';render();break;
+    case'admin-salvar':salvarAdmin();break;
+        case'admin-editar':{
+      const u=((ui.adminDados&&ui.adminDados.usuarios)||[]).find(x=>x.email===arg),box=$('#admin-form');
+      if(u&&box){const g=k=>box.querySelector('[data-admin="'+k+'"]');g('email').value=u.email;g('plano').value=u.plano;g('vence').value=u.vence||'';g('status').value='ativo';box.scrollIntoView({block:'center'});g('vence').focus();}
+      break;
+    }
+    case'admin-bloquear':salvarAdmin(arg,'bloqueado');break;
+    case'admin-liberar':salvarAdmin(arg,'ativo');break;
+  case'admin-remover':removerAdmin(arg);break;
+    case'voltar-app':voltarApp();break;
     case'dia':abrirSheet(arg);break;
-    case'fechar':fecharSheet();break;
-    case'mes-prev':ui.mes--;if(ui.mes<1){ui.mes=12;ui.ano--;}render();break;
-    case'mes-next':ui.mes++;if(ui.mes>12){ui.mes=1;ui.ano++;}render();break;
-    case'mes-hoje':{const n=new Date();ui.ano=n.getFullYear();ui.mes=n.getMonth()+1;render();break;}
+    case'fechar':voltarFolha();break;
+    case'ajustar-escala':ui.aba='ajustes';ui.draft=null;fecharSheet();render();gravarNav(false);window.scrollTo(0,0);toast('Ajuste o ciclo ou a modalidade da sua escala.');break;
+    case'mes-prev':ui.mes--;if(ui.mes<1){ui.mes=12;ui.ano--;}render();gravarNav(false);break;
+    case'mes-next':ui.mes++;if(ui.mes>12){ui.mes=1;ui.ano++;}render();gravarNav(false);break;
+    case'mes-hoje':{const n=new Date();ui.aba='hoje';ui.ano=n.getFullYear();ui.mes=n.getMonth()+1;fecharSheet();render();gravarNav(false);window.scrollTo(0,0);break;}
     case'tipo':if(ui.editId)break;lerForm();ui.form.tipo=arg;render();break;
     case'sub':if(ui.editId)break;lerForm();ui.form.sub=arg;render();break;
     case'salvar':salvarForm();break;
+    case'ir-banco':ui.aba='lancar';ui.editId=null;ui.form={tipo:'banco',sub:'assumi',v:{}};fecharSheet();render();gravarNav(false);window.scrollTo(0,0);break;
     case'lancar-em':{
       const p=arg.split('|');ui.editId=null;ui.form.v={data:p[1]};
       if(p[0]==='assumi'||p[0]==='cedi'){ui.form.tipo='permuta';ui.form.sub=p[0];}else ui.form.tipo=p[0];
-      fecharSheet();ui.aba='lancar';render();window.scrollTo(0,0);break;
+      fecharSheet();ui.aba='lancar';render();gravarNav(false);window.scrollTo(0,0);break;
     }
     case'editar':{
       const ev=S.eventos.find(x=>x.id===arg);if(!ev)break;
       const f=formDoEvento(ev);
       ui.editId=ev.id;ui.form.tipo=f.tipo;if(f.sub)ui.form.sub=f.sub;ui.form.v=f.v;ui.confirmDel=null;
-      fecharSheet();ui.aba='lancar';render();window.scrollTo(0,0);break;
+      fecharSheet();ui.aba='lancar';render();gravarNav(false);window.scrollTo(0,0);break;
     }
     case'cancelar-edicao':ui.editId=null;ui.form.v={};render();break;
     case'desfazer':{
@@ -1180,7 +1435,7 @@ document.addEventListener('click',e=>{
       if(i>=0){
         const antes=chavesChoque(),removido=S.eventos[i];
         S.eventos.splice(i,1);
-        const nc=novosChoques(antes);
+        const nc=novosBloqueios(antes);
         if(nc.length){S.eventos.splice(i,0,removido);ui.confirmDel=null;render();toast('Não dá para excluir agora. '+msgChoque(nc[0])+' Mude ou exclua o outro lançamento primeiro.');break;}
         agenda=removido.tipo!=='banco';ui.ultimoDel={ev:removido,i:i};if(ui.editId===arg){ui.editId=null;ui.form.v={};}
       }
@@ -1195,22 +1450,40 @@ document.addEventListener('click',e=>{
       salvar();render();toast('Cópia importada. Atualizando a Agenda…');break;
     }
     case'apagar-cancelar':ui.confirmApagar=false;render();break;
+    case'resetar-cancelar':
+      if(ui.escalaAntesReset){S=ui.escalaAntesReset;ui.escalaAntesReset=null;ui.wizard=false;}
+      ui.confirmReset=false;render();toast('A escala anterior foi mantida.');break;
+    case'resetar-escala':
+      if(!ui.confirmReset){ui.confirmReset=true;render();break;}
+      ui.confirmReset=false;ui.escalaAntesReset=clone(S);S=limparEscala(S);ui.wizard=true;ui.draft=null;ui.modalidadeNova=null;render();toast('Informe a nova escala. Nada será salvo até você confirmar.');break;
     case'apagar-tudo':
       if(!ui.confirmApagar){ui.confirmApagar=true;render();break;}
       ui.confirmApagar=false;apagarTudo();break;
     case'csv':baixarCSV('plantao-'+ui.ano+'-'+pad(ui.mes)+'.csv',csvMes(ui.ano,ui.mes));break;
     case'sync-agora':agendarSync(50);break;
     case'recarregar':iniciar();break;
+    case'continuar-bv':ui.bvOk=true;render();break;
     case'wz-ok':{
       const g={};document.querySelectorAll('#wz [data-w]').forEach(x=>{g[x.dataset.w]=x.value;});
       if(!g.data){toast('Informe a data do seu próximo serviço.');break;}
-      if(!g.di||!g.df||!g.ni||!g.nf){toast('Preencha os horários dos turnos.');break;}
-      if(g.di===g.df||g.ni===g.nf){toast('Início e fim do turno não podem ser iguais.');break;}
-      const desde=g.tipo==='dia'?g.data:addDias(g.data,-1);
+      const modalidade=ui.wizardModalidade||'12x24-12x48';
+      if(modalidade!=='expediente'&&!g.ini){toast('Informe o horário de início do turno.');break;}
       const vh=numBR(g.vh);
       if(g.vh&&g.vh.trim()&&(vh===null||vh<=0)){toast('Informe um valor da hora válido, por exemplo 45,00, ou deixe em branco.');break;}
-      S=PADRAO();S.horarios={dia:[g.di,g.df],noite:[g.ni,g.nf]};S.ciclos=[{desde,seq:['dia','noite','folga','folga']}];S.valorHora=vh;
-      ui.wizard=false;ui.aba='hoje';ui.draft=null;render();salvar();toast('Escala criada. Montando sua agenda…');break;
+      const anterior=S,novo=configurarEscala(S,modalidade,g.data,g.ini||'',g.tipo);
+      novo.valorHora=vh===null?novo.valorHora:vh;
+      const msg=tentarMudar(()=>{S=novo;},()=>{S=anterior;});
+      if(msg){toast('Essa escala criaria um choque. '+msg);break;}
+      ui.escalaAntesReset=null;ui.wizard=false;ui.aba='hoje';ui.draft=null;render();salvar();toast('Escala criada. Montando sua agenda…');break;
+    }
+    case'mudar-modalidade':{
+      const modalidade=ui.modalidadeNova||S.modalidade||'12x24-12x48',data=$('#m-data').value,ini=$('#m-ini')&&$('#m-ini').value,tipo=$('#m-tipo')&&$('#m-tipo').value;
+      if(!data){toast('Informe a data do próximo serviço.');break;}
+      if(modalidade!=='expediente'&&!ini){toast('Informe o horário de início do turno.');break;}
+      const anterior=S,novo=mudarModalidade(S,modalidade,data,ini||'',tipo);
+      const msg=tentarMudar(()=>{S=novo;},()=>{S=anterior;});
+      if(msg){toast('Não dá para mudar a modalidade. '+msg);break;}
+      ui.modalidadeNova=null;ui.draft=null;salvar();render();toast('Nova modalidade salva. Atualizando a Agenda…');break;
     }
     case'seq':{const i=+arg;const o=['dia','noite','folga'];ui.draft.seq[i]=o[(o.indexOf(ui.draft.seq[i])+1)%3];const d=$('#c-desde');if(d)ui.draft.desde=d.value||ui.draft.desde;render();break;}
     case'seq+':{ui.draft.seq.push('folga');const d=$('#c-desde');if(d)ui.draft.desde=d.value||ui.draft.desde;render();break;}
@@ -1220,7 +1493,7 @@ document.addEventListener('click',e=>{
       if(!d){toast('Informe a data da posição 1.');break;}
       if(!seq.some(x=>x!=='folga')){toast('O ciclo precisa de pelo menos um serviço.');break;}
       const cAnt=S.ciclos.map(c=>({desde:c.desde,seq:c.seq.slice()}));
-      const msgC=tentarMudar(()=>{S.ciclos=S.ciclos.filter(c=>c.desde!==d);S.ciclos.push({desde:d,seq:seq.slice()});S.ciclos.sort((a,b)=>a.desde<b.desde?-1:1);},()=>{S.ciclos=cAnt;});
+      const msgC=tentarMudar(()=>{S.ciclos=S.ciclos.filter(c=>c.desde!==d);S.ciclos.push({desde:d,seq:seq.slice()});S.ciclos.sort((a,b)=>a.desde<b.desde?-1:a.desde>b.desde?1:0);},()=>{S.ciclos=cAnt;});
       if(msgC){toast('Esse ciclo criaria um choque. '+msgC);break;}
       ui.draft=null;salvar();render();toast('Ciclo salvo. Atualizando a Agenda…');break;
     }
@@ -1246,6 +1519,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.est)atualizarEst();});
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset&&t.dataset.wModalidade){ui.wizardModalidade=t.value;render();return;}
+  if(t.dataset&&t.dataset.mModalidade){ui.modalidadeNova=t.value;render();return;}
   if(t.id==='imp'){
     const f=t.files&&t.files[0];if(!f)return;
     f.text().then(txt=>{
@@ -1261,8 +1536,8 @@ document.addEventListener('change',e=>{
     if(!t.value)return;
     const novo=S.horarios[k].slice();novo[i]=t.value;
     if(novo[0]===novo[1]){toast('Início e fim não podem ser iguais.');render();return;}
-    const antigo=S.horarios[k];
-    const msgH=tentarMudar(()=>{S.horarios[k]=novo;},()=>{S.horarios[k]=antigo;});
+    const antigo=S.horarios[k],antigoNoite=S.horarios.noite.slice(),ciclosAntes=S.ciclos.map(c=>Object.assign({},c,{seq:c.seq.slice(),horarios:copiaHorarios(c.horarios||S.horarios)}));
+    const msgH=tentarMudar(()=>{S.horarios[k]=novo;if((S.modalidade==='2x2-8'||S.modalidade==='2x2-10')&&k==='dia')S.horarios.noite=novo.slice();atualizarHorariosDoCicloAtivo(S,hojeISO());},()=>{S.horarios[k]=antigo;S.horarios.noite=antigoNoite;S.ciclos=ciclosAntes;});
     if(msgH){toast('Esse horário criaria um choque. '+msgH);render();return;}
     salvar();render();toast('Horários salvos. Atualizando a Agenda…');return;
   }

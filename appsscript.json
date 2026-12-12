@@ -2,7 +2,11 @@
   "timeZone": "America/Fortaleza",
   "dependencies": {
     "enabledAdvancedServices": [
-      { "userSymbol": "Calendar", "serviceId": "calendar", "version": "v3" }
+      {
+        "userSymbol": "Calendar",
+        "serviceId": "calendar",
+        "version": "v3"
+      }
     ]
   },
   "exceptionLogging": "STACKDRIVER",
