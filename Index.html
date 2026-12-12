@@ -271,12 +271,12 @@ textarea{font-family:var(--f-mono);font-size:14px;resize:vertical}
 .rel-l.forte{font-weight:700;font-size:15px}
 .hist-dt{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hist-dt input{width:100%;min-width:0;box-sizing:border-box}
 .hist-per{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.hist-per .chip{padding:6px 11px;min-height:34px;font-size:13px}
-.resumo.r4{grid-template-columns:repeat(3,minmax(0,1fr))}
+.resumo.r4{grid-template-columns:repeat(3,minmax(0,1fr))}.resumo.r4 .num{padding:10px}.resumo.r4 .num b{font-size:19px;white-space:nowrap}.resumo.r4 .num.din b{font-size:17px}.resumo.r4 .num span{font-size:11px}
 .barras{display:grid;gap:7px}.barra{display:grid;grid-template-columns:52px 1fr 54px;align-items:center;gap:8px;font-size:12px;border:0;background:none;padding:0;color:inherit;text-align:left}
 .barra .tr{height:12px;border-radius:3px;background:var(--line);overflow:hidden;display:flex}.barra .tr i{display:block;height:100%;background:var(--ouro)}.barra .tr i.x{background:var(--extra)}
 .barra .v{font-family:var(--f-mono);text-align:right;color:var(--muted)}
-.hist-tab{display:grid;font-size:13px}.hist-tab .hl{display:grid;grid-template-columns:1.1fr .7fr .8fr 1.2fr .6fr;gap:6px;padding:9px 0;border-top:1px solid var(--line);align-items:center;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;text-align:left;font:inherit;width:100%}
-.hist-tab .hl.cab{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-top:0}.hist-tab .hl>*:not(:first-child){text-align:right;font-family:var(--f-mono)}
+.hist-tab{display:grid;font-size:13px}.hist-tab .hl{display:grid;grid-template-columns:44px 34px 46px minmax(0,1fr) 38px;gap:6px;padding:9px 0;border-top:1px solid var(--line);align-items:center;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;text-align:left;font:inherit;width:100%}
+.hist-tab .hl.cab{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-top:0}.hist-tab .hl>*:not(:first-child){text-align:right;font-family:var(--f-mono);white-space:nowrap}
 .hist-tab .hl.tot{font-weight:700}
 .leg-mini{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:8px}.leg-mini i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--ouro)}.leg-mini i.x{background:var(--extra)}
 .rel-l>span:last-child,.rel-d>span:last-child{font-family:var(--f-mono)}
@@ -886,7 +886,7 @@ function viewHistorico(){
   const H=historico(ui.hDe,ui.hAte),T=H.tot,n=H.meses.filter(x=>x.servicos).length||1; // média só dos meses com serviço (antes da escala não conta)
   const presets=[['3','3 meses'],['6','6 meses'],['12','12 meses'],['ano','Este ano'],['anoant','Ano passado']];
   const ativo=k=>{const p=periodoPreset(k);return p[0]===ui.hDe&&p[1]===ui.hAte;};
-  const num=(v,t)=>'<div class="num"><b>'+v+'</b><span>'+t+'</span></div>';
+  const num=(v,t)=>'<div class="num"><b>'+v+'</b><span>'+t+'</span></div>',din=(v,t)=>'<div class="num din"><b>'+brl(v).replace(/R\$\s*/,'')+'</b><span>'+t+' (R$)</span></div>';
   const maxH=Math.max(1,...H.meses.map(x=>x.horas));
   const barras=H.meses.map(x=>{const esc_=x.horas-x.drsoHoras;
     return '<button class="barra" data-act="hist-mes" data-arg="'+ymStr(x.a,x.m)+'" aria-label="'+esc(MESES[x.m-1]+' '+x.a+': '+fmtH(x.horas))+'"><span>'+rotMes(x.a,x.m)+'</span><span class="tr"><i style="width:'+(esc_/maxH*100)+'%"></i><i class="x" style="width:'+(x.drsoHoras/maxH*100)+'%"></i></span><span class="v">'+fmtH(x.horas)+'</span></button>';}).join('');
@@ -906,9 +906,9 @@ function viewHistorico(){
   (H.cortado?'<p class="dica">Mostrando os primeiros '+HIST_MAX_MESES+' meses do período.</p>':'')+
   '<h2 class="sec">Resumo do período</h2><div class="resumo r4">'+
   num(T.servicos,'serviços')+num(fmtH(T.horas),'horas trabalhadas')+num(fmtH(T.horas/n),'média por mês')+
-  num(T.drso,'DRSO ('+fmtH(T.drsoHoras)+')')+num(brl(T.drsoValor).replace(/\u00a0/g,' '),'valor de DRSO')+num(brl(T.drsoValor-T.drsoPago).replace(/\u00a0/g,' '),'DRSO a receber')+
+  num(T.drso,'DRSO ('+fmtH(T.drsoHoras)+')')+din(T.drsoValor,'valor de DRSO')+din(T.drsoValor-T.drsoPago,'DRSO a receber')+
   num(T.atestados,'serviços com atestado')+num(T.dispensas,'dispensas / folgas')+num(T.licenca,'serviços em férias / licença')+
-  num(T.assumi+' / '+T.cedi,'permutas (assumi / cedi)')+num(T.fds,'fins de semana livres')+num(brl(T.resultado).replace(/\u00a0/g,' '),'resultado (DRSO + permutas)')+'</div>'+
+  num(T.assumi+' / '+T.cedi,'permutas (assumi / cedi)')+num(T.fds,'fins de semana livres')+din(T.resultado,'resultado: DRSO + permutas')+'</div>'+
   '<h2 class="sec">Horas por mês</h2><div class="card"><div class="barras">'+barras+'</div><div class="leg-mini"><span><i></i>escala e permutas</span><span><i class="x"></i>DRSO</span></div></div>'+
   dest+
   '<h2 class="sec">Mês a mês</h2><div class="card hist-tab"><div class="hl cab"><span>Mês</span><span>Serv.</span><span>Horas</span><span>DRSO</span><span>Atest.</span></div>'+linhas+
