@@ -167,7 +167,7 @@ button.lin:hover{background:var(--surface)}
 .resumo.financeiro{margin:12px 0 4px}.resumo.financeiro .num{min-height:84px}.resumo.financeiro .num b{font-size:19px}.resumo.financeiro .num span{line-height:1.25}
 .atalho-banco{width:100%;margin-top:12px}
 .banco-historico{margin-top:12px}.banco-historico .lin{font-size:13px}
-.aj-grupo{margin-top:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}.aj-grupo summary{cursor:pointer;list-style:none;padding:15px 14px;font:800 15px var(--f-disp);display:flex;align-items:center;justify-content:space-between;gap:10px}.aj-grupo summary::-webkit-details-marker{display:none}.aj-grupo summary::after{content:'+';font:400 22px var(--f-body);color:var(--muted)}.aj-grupo[open] summary{border-bottom:1px solid var(--line)}.aj-grupo[open] summary::after{content:'−'}.aj-grupo .aj-corpo{padding:0 14px 14px}.aj-grupo .sec:first-child{margin-top:12px}
+.aj-grupo{margin-top:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}.aj-grupo summary{cursor:pointer;list-style:none;padding:15px 14px;font:800 15px var(--f-disp);display:flex;align-items:center;justify-content:space-between;gap:10px}.aj-grupo summary::-webkit-details-marker{display:none}.aj-grupo summary::after{content:'+';font:400 22px var(--f-body);color:var(--muted)}.aj-grupo[open] summary{border-bottom:1px solid var(--line)}.aj-grupo[open] summary::after{content:'−'}.aj-grupo .aj-corpo{padding:0 14px 14px}.aj-grupo h2.sec:first-child{margin-top:12px}
 .admin-filtros{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.admin-filtros select{min-width:0}.admin-filtros .btn{white-space:nowrap}
 .priv p{margin:0 0 10px;line-height:1.5}.priv p:last-child{margin:0}.priv a{color:var(--ouro);word-break:break-all}
 .num{background:var(--surface);padding:12px;display:flex;flex-direction:column}
@@ -175,14 +175,14 @@ button.lin:hover{background:var(--surface)}
 .num span{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.3}
 [hidden]{display:none!important}
 .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.acoes.par{display:grid;grid-template-columns:1fr 1fr}.acoes.par .btn{white-space:normal;line-height:1.2}.acoes .btn.inteiro{grid-column:1/-1}
+.acoes.par{display:grid;grid-template-columns:1fr 1fr}.acoes.par .btn{white-space:nowrap;padding-left:8px;padding-right:8px;justify-content:center;text-align:center}.acoes .btn.inteiro{grid-column:1/-1}
 .zona-perigo{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .zona-perigo>.btn{width:100%}
 
 /* botões */
 .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;background:var(--ink);color:var(--on-ink);border:1px solid var(--ink);border-radius:var(--r);padding:10px 16px;min-height:46px;font-weight:700;letter-spacing:.01em}
 .btn.sec{background:transparent;color:var(--fg);border-color:var(--rule)}
-.btn.mini{min-height:38px;padding:6px 12px;font-size:14px;font-weight:600}
+.btn.mini{min-height:38px;padding:6px 12px;font-size:14px;font-weight:600;white-space:nowrap}
 .btn.perigo{background:var(--danger);border-color:var(--danger);color:#fff}
 .btn.perigo-txt{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,transparent)}
 .btn[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--on-extra)}
@@ -208,7 +208,7 @@ input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border-radius
 input:focus,select:focus,textarea:focus{border-color:var(--ouro);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 25%,transparent)}
 input::placeholder{color:var(--muted);opacity:.8}
 textarea{font-family:var(--f-mono);font-size:14px;resize:vertical}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.duo input,.duo select{min-width:0;width:100%;box-sizing:border-box}
 .dica{font-size:13px;color:var(--muted);margin-top:6px}
 .erro{margin-top:12px;color:var(--danger);font-weight:600;padding-left:10px;border-left:3px solid var(--danger)}
 #form .btn{margin-top:18px;width:100%}
@@ -270,6 +270,7 @@ textarea{font-family:var(--f-mono);font-size:14px;resize:vertical}
 .rel-t:first-child{margin-top:0}
 .rel-l,.rel-d{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
 .rel-l.forte{font-weight:700;font-size:15px}
+.rel-d{display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:2px}.rel-d>span:nth-child(2){grid-row:2;grid-column:1/-1;font-size:12px;font-family:var(--f-body)}
 .hist-dt{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hist-dt input{width:100%;min-width:0;box-sizing:border-box;font-size:14px;padding-left:10px;padding-right:8px}
 .hist-per{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.hist-per .chip{padding:6px 11px;min-height:34px;font-size:13px}
 .resumo.r4{grid-template-columns:repeat(3,minmax(0,1fr))}.resumo.r4 .num{padding:10px}.resumo.r4 .num b{font-size:19px;white-space:nowrap}.resumo.r4 .num.din b{font-size:17px}.resumo.r4 .num span{font-size:11px}
@@ -915,7 +916,7 @@ function viewHistorico(){
   '<h2 class="sec">Mês a mês</h2><div class="card hist-tab"><div class="hl cab"><span>Mês</span><span>Serv.</span><span>Horas</span><span>DRSO</span><span>Atest.</span></div>'+linhas+
   '<div class="hl tot"><span>Total</span><span>'+T.servicos+'</span><span>'+fmtH(T.horas)+'</span><span>'+(T.drso?T.drso+' · '+brl(T.drsoValor):'—')+'</span><span>'+(T.atestados||'—')+'</span></div></div>'+
   '<p class="dica">Toque num mês para abrir o calendário dele. Os números contam pela data de cada serviço.</p>'+
-  '<div class="acoes par"><button class="btn sec" data-act="hist-copiar">Copiar relatório</button><button class="btn sec" data-act="hist-csv">Baixar planilha (CSV)</button></div>';
+  '<div class="acoes par"><button class="btn sec" data-act="hist-copiar">Copiar relatório</button><button class="btn sec" data-act="hist-csv">Baixar CSV</button></div>';
 }
 function histTexto(){
   const H=historico(ui.hDe,ui.hAte),T=H.tot,p=H.meses;
@@ -960,7 +961,7 @@ function viewMes(){
   '<div class="num"><b>'+r.folgas+'</b><span>dias sem serviço</span></div>'+
   '<div class="num"><b>'+r.fds+'</b><span>fins de semana livres</span></div></div>'+
   '<details class="aj-grupo mes-rel"><summary>Relatório do mês</summary><div class="aj-corpo">'+relHTML(ano,mes)+'</div></details>'+
-  '<div class="acoes par"><button class="btn sec" data-act="copiar-resumo">Copiar relatório</button><button class="btn sec" data-act="csv">Baixar planilha (CSV)</button><button class="btn inteiro" data-act="hist-abrir">Histórico por período</button></div>';
+  '<div class="acoes par"><button class="btn sec" data-act="copiar-resumo">Copiar relatório</button><button class="btn sec" data-act="csv">Baixar CSV</button><button class="btn inteiro" data-act="hist-abrir">Histórico por período</button></div>';
 }
 
 // [tipo, rótulo curto do seletor, cor, nome completo]
@@ -1006,13 +1007,13 @@ function campos(){
   if(t==='permuta'){
     const nomes=Array.from(new Set(S.eventos.filter(e=>e.pessoa).map(e=>e.pessoa.trim())));
     const dl='<datalist id="nomes">'+nomes.map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist>';
-    const chips='<div class="seg sub" style="margin-top:14px" role="group" aria-label="Quem assumiu">'+[['assumi','Eu assumi'],['cedi','Colega assumiu o meu']].map(x=>'<button type="button" class="k-perm" data-act="sub" data-arg="'+x[0]+'" aria-pressed="'+(f.sub===x[0])+'"'+(ui.editId&&f.sub!==x[0]?' disabled':'')+'>'+x[1]+'</button>').join('')+'</div>';
+    const chips='<div class="seg sub" style="margin-top:14px" role="group" aria-label="Quem assumiu">'+[['assumi','Eu assumi'],['cedi','Colega assumiu']].map(x=>'<button type="button" class="k-perm" data-act="sub" data-arg="'+x[0]+'" aria-pressed="'+(f.sub===x[0])+'"'+(ui.editId&&f.sub!==x[0]?' disabled':'')+'>'+x[1]+'</button>').join('')+'</div>';
     const outraEscala=f.sub==='assumi'&&v('turno','dia')==='custom';
     const horarioOutra=outraEscala?'<div class="duo">'+fld('Início do turno',inp('ini','time','07:00'))+fld('Duração',inp('dur','number','10','min="1" max="24" step="0.5" inputmode="decimal"'))+'</div><p class="dica">Use esta opção quando o serviço do colega tiver horário ou duração diferente da sua escala.</p>':'';
     return chips+fld(f.sub==='assumi'?'Data do serviço que assumi':'Data do meu serviço cedido',inp('data','date',h))+
       (f.sub==='assumi'?fld('Turno',sel('turno',turnosOp,true))+horarioOutra:'')+
       fld('Colega',inp('pessoa','text','','list="nomes" autocomplete="off" placeholder="Nome ou graduação"')+dl)+
-      fld('Como será o acerto',sel('pg',f.sub==='assumi'?[['dinheiro','Ele me paga em dinheiro (sem serviço de volta)'],['servico','Ele me devolve o serviço depois']]:[['dinheiro','Eu pago em dinheiro (sem serviço de volta)'],['servico','Eu devolvo o serviço depois']]))+
+      fld('Como será o acerto',sel('pg',f.sub==='assumi'?[['dinheiro','Ele me paga em dinheiro'],['servico','Ele me devolve um serviço']]:[['dinheiro','Eu pago em dinheiro'],['servico','Eu devolvo um serviço']]))+
       fld('Valor (R$), se for em dinheiro',inp('valorpg','text','','inputmode="decimal" placeholder="0,00"'))+obs;
   }
   if(t==='dispensa')return fld('Data do serviço',inp('data','date',h))+fld('Motivo',sel('motivo',[['Dispensa','Dispensa'],['Atestado médico','Atestado médico'],['Folga do banco','Folga do banco de horas'],['Outro','Outro']]))+'<p class="dica">Folga do banco desconta automaticamente as horas do seu serviço, desde que exista saldo suficiente.</p>'+obs;
@@ -1026,7 +1027,7 @@ function feriadosHTML(){
   const sem=new Set(S.feriadosSem||[]);
   return '<div class="lista-fer">'+(S.feriados||[]).slice().sort().map(function(d){
     const m=!sem.has(d);
-    return '<div class="duo" style="align-items:center;margin-top:8px"><span><b>'+d.split('-').reverse().join('/')+'</b> · '+DABR[dow(d)]+'</span><span style="display:flex;gap:8px"><select data-ferm="'+d+'" style="flex:1"><option value="1"'+(m?' selected':'')+'>Majorado (+30%)</option><option value="0"'+(m?'':' selected')+'>Sem adicional</option></select><button class="btn mini sec" data-act="fer-del" data-arg="'+d+'" aria-label="Remover feriado">✕</button></span></div>';
+    return '<div class="duo" style="align-items:center;margin-top:8px;grid-template-columns:92px minmax(0,1fr)"><span style="white-space:nowrap;line-height:1.2"><b>'+d.split('-').reverse().join('/')+'</b><br><span class="muted" style="font-size:12px">'+DSEM[dow(d)]+'</span></span><span style="display:flex;gap:8px"><select data-ferm="'+d+'" style="flex:1;min-width:0;font-size:14px;padding-left:8px;padding-right:4px"><option value="1"'+(m?' selected':'')+'>Com +30%</option><option value="0"'+(m?'':' selected')+'>Sem +30%</option></select><button class="btn mini sec" data-act="fer-del" data-arg="'+d+'" aria-label="Remover feriado">✕</button></span></div>';
   }).join('')+'</div>';
 }
 function descEv(e){
@@ -1066,7 +1067,7 @@ function cardAgenda(){
   else if(s.pendente>0)linha='Sincronização parcial: faltam <b>'+s.pendente+'</b> alterações. Toque em Sincronizar agora para continuar; de madrugada o app também continua sozinho.';
   else if(s.ate)linha='Sincronizada até <b class="mono">'+fmtBR(s.ate)+'</b>'+(s.quando?' · última vez em '+esc(s.quando):'')+'.'+(typeof s.criados==='number'?'<br>Última sincronização: '+s.criados+' criados · '+s.atualizados+' atualizados · '+s.removidos+' removidos · '+s.pendente+' pendentes':'');
   else linha='Ainda não sincronizada.';
-  return '<div class="card"><p>'+linha+'</p><p class="dica">Os serviços ficam na agenda <b>Plantão</b> do seu Google Agenda, 60 dias à frente, com avisos. Tudo o que você lança aqui é aplicado lá automaticamente. Eventos dessa agenda que você editar à mão voltam ao normal na próxima sincronização.</p><div class="acoes"><button class="btn" data-act="sync-agora"'+(s.estado==='rodando'?' disabled':'')+'>Sincronizar agora</button></div></div>';
+  return '<div class="card"><p>'+linha+'</p><p class="dica">Os serviços ficam na agenda <b>Plantão</b> do seu Google Agenda, 60 dias à frente, com avisos. Tudo o que você lança aqui é aplicado lá automaticamente. Eventos dessa agenda que você editar à mão voltam ao normal na próxima sincronização.</p><div class="acoes"><button class="btn" style="width:100%" data-act="sync-agora"'+(s.estado==='rodando'?' disabled':'')+'>Sincronizar agora</button></div></div>';
 }
 function bancoPainelHTML(saldo){
   const mov=S.eventos.filter(e=>e.tipo==='banco'||(e.tipo==='extra'&&e.destino==='banco')||(e.tipo==='dispensa'&&e.motivo==='Folga do banco')).sort((a,b)=>b.data.localeCompare(a.data)||b.criadoEm-a.criadoEm).slice(0,3);
@@ -1129,7 +1130,7 @@ function viewAjustes(){
   const mudarHTML='<h2 class="sec">Modalidade da escala</h2><div class="card"><p class="muted">Use quando for transferido para outra escala: ela vale da data informada em diante e preserva a escala anterior. Se a escala anterior foi criada errada, use “Reiniciar escala” mais abaixo.</p><div style="height:6px"></div><label class="fld" style="margin-top:0"><span>Nova modalidade</span><select id="m-modalidade" data-m-modalidade="1">'+mods.map(x=>'<option value="'+x[0]+'"'+(modNova===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></label>'+(modNova==='12x24-12x48'?'<label class="fld"><span>Seu próximo serviço é de</span><select id="m-tipo"><option value="dia">Dia</option><option value="noite">Noite</option></select></label>':'')+'<label class="fld"><span>'+((plantaoNovo?'Data do próximo serviço':'Data de referência'))+'</span><input type="date" id="m-data" value="'+hojeISO()+'"></label>'+(plantaoNovo?'<label class="fld"><span>Horário de início do turno</span><input type="time" id="m-ini" value="'+hd.dia[0]+'"></label>':'')+'<button class="btn" style="margin-top:12px;width:100%" data-act="mudar-modalidade">Aplicar nova modalidade</button></div>';
   const doisDiasMesmoHorario=S.modalidade==='2x2-8'||S.modalidade==='2x2-10';
   const horariosHTML=expediente?'<h2 class="sec">Jornada</h2><div class="card"><p><b>Expediente · 08:00–16:30</b></p><p class="dica">O horário do expediente é fixo.</p></div>':doisDiasMesmoHorario?'<h2 class="sec">Turno de trabalho</h2><div class="card"><div class="duo"><label class="fld" style="margin-top:0"><span>Início</span>'+tinp('dia',0)+'</label><label class="fld" style="margin-top:0"><span>Fim</span>'+tinp('dia',1)+'</label></div><p class="dica">Nos dois dias seguidos do 2×2, você entra e sai neste mesmo horário.</p></div>':'<h2 class="sec">Horários dos turnos</h2><div class="card"><div class="duo"><label class="fld" style="margin-top:0"><span>Dia · início</span>'+tinp('dia',0)+'</label><label class="fld" style="margin-top:0"><span>Dia · fim</span>'+tinp('dia',1)+'</label></div><div class="duo"><label class="fld"><span>Noite · início</span>'+tinp('noite',0)+'</label><label class="fld"><span>Noite · fim</span>'+tinp('noite',1)+'</label></div><p class="dica">Fim menor que o início significa que o serviço termina no dia seguinte.</p></div>';
-  const cicloHTML=expediente?'<h2 class="sec">Dias de trabalho</h2><div class="card"><p>O expediente é de segunda a sexta. Sábados, domingos e feriados são folga.</p></div>':'<h2 class="sec">Ciclo da escala</h2><div class="card"><p>Toque em cada posição para alternar entre dia, noite e folga. Cada posição é um dia do calendário.</p><div class="seq">'+ui.draft.seq.map(seqChip).join('')+'</div><div class="acoes"><button class="btn mini sec" data-act="seq+">+ posição</button><button class="btn mini sec" data-act="seq-">− posição</button></div><label class="fld"><span>A posição 1 cai em</span><input type="date" id="c-desde" value="'+esc(ui.draft.desde)+'"></label><div id="previa" style="margin-top:12px">'+previaCiclo(ui.draft.seq,ui.draft.desde)+'</div><p class="dica">Valem a partir da data escolhida. O passado continua como estava.</p><button class="btn" style="margin-top:12px;width:100%" data-act="salvar-ciclo">Salvar novo ciclo</button></div><h2 class="sec">Ciclos registrados</h2><div class="lista">'+S.ciclos.slice().sort((a,b)=>a.desde<b.desde?-1:a.desde>b.desde?1:0).map(c=>'<div class="lin"><span class="d" style="min-width:0">'+fmtBR(c.desde)+'</span><span class="mono muted" style="font-size:12px">'+c.seq.map(x=>x[0].toUpperCase()).join(' ')+'</span>'+(S.ciclos.length>1?'<button class="btn mini sec" style="margin-left:auto" data-act="del-ciclo" data-arg="'+c.desde+'">Remover</button>':'')+'</div>').join('')+'</div>';
+  const cicloHTML=expediente?'<h2 class="sec">Dias de trabalho</h2><div class="card"><p>O expediente é de segunda a sexta. Sábados, domingos e feriados são folga.</p></div>':'<h2 class="sec">Ciclo da escala</h2><div class="card"><p>Toque em cada posição para alternar entre dia, noite e folga. Cada posição é um dia do calendário.</p><div class="seq">'+ui.draft.seq.map(seqChip).join('')+'</div><div class="acoes par"><button class="btn mini sec" data-act="seq+">+ posição</button><button class="btn mini sec" data-act="seq-">− posição</button></div><label class="fld"><span>A posição 1 cai em</span><input type="date" id="c-desde" value="'+esc(ui.draft.desde)+'"></label><div id="previa" style="margin-top:12px">'+previaCiclo(ui.draft.seq,ui.draft.desde)+'</div><p class="dica">Valem a partir da data escolhida. O passado continua como estava.</p><button class="btn" style="margin-top:12px;width:100%" data-act="salvar-ciclo">Salvar novo ciclo</button></div><h2 class="sec">Ciclos registrados</h2><div class="lista">'+S.ciclos.slice().sort((a,b)=>a.desde<b.desde?-1:a.desde>b.desde?1:0).map(c=>'<div class="lin"><span class="d" style="min-width:0">'+fmtBR(c.desde)+'</span><span class="mono muted" style="font-size:12px">'+c.seq.join(', ')+'</span>'+(S.ciclos.length>1?'<button class="btn mini sec" style="margin-left:auto" data-act="del-ciclo" data-arg="'+c.desde+'">Remover</button>':'')+'</div>').join('')+'</div>';
   return '<h1 class="tit">Ajustes</h1>'+
   '<details class="aj-grupo" open><summary>Minha escala</summary><div class="aj-corpo">'+mudarHTML+horariosHTML+'</div></details>'+
   '<details class="aj-grupo"><summary>Avisos no Google Agenda</summary><div class="aj-corpo"><div class="card"><p class="muted">Quantas horas antes do serviço o celular avisa. Deixe vazio para desligar.</p><div class="duo"><label class="fld"><span>Dia · aviso 1 (horas)</span>'+alin('dia',0)+'</label><label class="fld"><span>Dia · aviso 2 (horas)</span>'+alin('dia',1)+'</label></div>'+(expediente?'':'<div class="duo"><label class="fld"><span>Noite · aviso 1 (horas)</span>'+alin('noite',0)+'</label><label class="fld"><span>Noite · aviso 2 (horas)</span>'+alin('noite',1)+'</label></div>')+'</div></div></details>'+
@@ -1141,7 +1142,7 @@ function viewAjustes(){
   '<details class="aj-grupo"><summary>Dados e privacidade</summary><div class="aj-corpo"><h2 class="sec">Privacidade</h2><div class="card priv">'+
   '<p><b>Onde ficam seus dados.</b> A escala, os lançamentos e os ajustes ficam guardados na sua conta Google, no espaço deste app. O app não envia seus lançamentos para ninguém.</p>'+
   '<p><b>Google Agenda.</b> O app cria a agenda <b>Plantão</b> e só tem acesso a ela. Suas outras agendas ele não vê nem altera.</p>'+
-  '<p><b>O que o autor do app vê.</b> Durante o teste: seu e-mail (para reservar a vaga), a data do último acesso, quantas vezes você abriu o app e quantos lançamentos tem. Nunca o conteúdo: datas, valores e nomes ficam só com você.</p>'+
+  '<p><b>O que o autor do app vê.</b> Seu e-mail (para liberar o acesso), a data do último acesso, quantas vezes você abriu o app e quantos lançamentos tem. Nunca o conteúdo: datas, valores e nomes ficam só com você.</p>'+
   '<p><b>Atualização de madrugada.</b> Às 3h o app atualiza a agenda Plantão com os próximos 60 dias, mesmo com o celular desligado. É para isso a permissão de executar quando você não está presente.</p>'+
   '<p><b>Para sair.</b> "Apagar tudo", logo abaixo, remove seus dados e a agenda Plantão. Depois, em <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>, você tira o acesso do app.</p>'+
   '<p class="muted">O código do app é aberto: <a href="https://github.com/edu-estudos-dev/escala-plantao" target="_blank" rel="noopener">github.com/edu-estudos-dev/escala-plantao</a>.</p></div>'+
@@ -1190,7 +1191,7 @@ function abrirSheet(s,manter){
   if(saiu)corpo+='<p class="dica">O serviço da noite anterior termina às '+saiu.fim+' deste dia.</p>';
   if(evs.length)corpo+='<h2 class="sec" style="margin-top:16px">Lançamentos</h2><div class="lista">'+evs.map(e=>{const d=descEv(e);const cd=ui.confirmDel===e.id;return '<div class="lin ev-lin"><span class="tag k-'+d.k+'">'+esc(d.tag)+'</span><span style="min-width:0;flex:1">'+d.corpo+'</span><span class="ev-acoes"><button class="btn mini sec" data-act="editar" data-arg="'+e.id+'">Editar</button><button class="btn mini '+(cd?'perigo':'sec')+'" data-act="del" data-arg="'+e.id+'">'+(cd?'Confirmar':'Excluir')+'</button></span></div>';}).join('')+'</div>';
   if(temEscala)corpo+='<p class="dica">Este serviço é calculado pelo ciclo. Para removê-lo só neste dia, use “Excluir este dia”; para refazer a escala inteira, use “Ajustar escala”.</p>';
-  const b1=temEscala?'<button class="btn sec mini" data-act="lancar-em" data-arg="assumi|'+s+'">Permuta</button><button class="btn sec mini" data-act="lancar-em" data-arg="dispensa|'+s+'">Excluir este dia</button><button class="btn sec mini" data-act="lancar-em" data-arg="cedi|'+s+'">Colega assume meu serviço</button><button class="btn sec mini" data-act="ajustar-escala">Ajustar escala</button>':'<button class="btn sec mini" data-act="lancar-em" data-arg="extra|'+s+'">DRSO</button><button class="btn sec mini" data-act="lancar-em" data-arg="assumi|'+s+'">Assumir de colega</button>';
+  const b1=temEscala?'<button class="btn sec mini" data-act="lancar-em" data-arg="assumi|'+s+'">Permuta</button><button class="btn sec mini" data-act="lancar-em" data-arg="dispensa|'+s+'">Excluir este dia</button><button class="btn sec mini" data-act="lancar-em" data-arg="cedi|'+s+'">Colega assume</button><button class="btn sec mini" data-act="ajustar-escala">Ajustar escala</button>':'<button class="btn sec mini" data-act="lancar-em" data-arg="extra|'+s+'">DRSO</button><button class="btn sec mini" data-act="lancar-em" data-arg="assumi|'+s+'">Assumir de colega</button>';
   $('#painel').innerHTML='<h3 id="sheet-t">'+esc(DSEM[dow(s)]+', '+parse(s).d+' de '+MESES[parse(s).m-1])+(s===h?' · hoje':'')+'</h3>'+corpo+'<div class="acoes par">'+b1+'<button class="btn mini inteiro" data-act="fechar">Voltar</button></div>';
   $('#sheet').hidden=false;
   if(!manter)gravarNav(false);
