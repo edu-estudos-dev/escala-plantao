@@ -778,4 +778,18 @@ assert.ok(cli.includes('function erroTemporario'), 'cliente precisa distinguir f
   assert.ok(sprops['assinatura:individual@x.com'], 'assinatura precisa ter propriedade própria');
 }
 
+// 14. Agenda: ao abrir, sincroniza se nunca sincronizou, deu erro ou a janela de 60 dias ficou para trás (gatilho das 3h parado)
+{
+  const ini = cli.indexOf('function agendaPrecisaSync'), fim = cli.indexOf('async function iniciar');
+  const ctx = { Date, JSON, Math, Number, String, Object, Array, Set, Map, Error };
+  vm.createContext(ctx);
+  vm.runInContext(bloco(cli) + cli.slice(ini, fim) + ';this.f=agendaPrecisaSync;', ctx);
+  const f = ctx.f, hoje = '2026-12-12';
+  assert.ok(f(null, false, hoje));
+  assert.ok(f({ erro: 'x' }, false, hoje));
+  assert.ok(f({ ate: '2027-02-10' }, true, hoje), 'horários mudaram');
+  assert.ok(f({ ate: '2026-12-30' }, false, hoje), 'janela atrasada: gatilho parou');
+  assert.ok(!f({ ate: '2027-02-10' }, false, hoje), 'em dia: não sincroniza à toa');
+}
+
 console.log('ok');

@@ -1380,6 +1380,9 @@ async function rodarSync(){
   sincronizando=false;setStatusAg();if(ui.aba==='saldos'&&!ui.carregando)render();
   if(ressync){ressync=false;rodarSync();}
 }
+/** Sincroniza ao abrir se a agenda nunca foi sincronizada, deu erro, os horários mudaram ou a janela de 60 dias ficou para trás
+ *  (o gatilho das 3h pode parar sem avisar: autorização revogada, falhas seguidas). Sincronizar também recria o gatilho. */
+function agendaPrecisaSync(sync,horariosMudaram,hoje){return !sync||!!sync.erro||!sync.ate||!!horariosMudaram||sync.ate<addDias(hoje,57);}
 async function iniciar(){
   ui.carregando=true;ui.erroCarga=null;render();setStatus('carregando');
   try{
@@ -1389,7 +1392,7 @@ async function iniciar(){
     else{S=PADRAO();ui.wizard=true;}
     if(r&&r.sync)ui.sync=r.sync.erro?{estado:'erro',msg:r.sync.erro}:Object.assign({estado:'ok'},r.sync);
     ui.carregando=false;setStatus('ok');render();gravarNav(true);setStatusAg();
-    if(!ui.wizard&&(!(r&&r.sync&&r.sync.ate)||(r&&r.sincronizarHorarios)))agendarSync(300);
+    if(!ui.wizard&&agendaPrecisaSync(r&&r.sync,r&&r.sincronizarHorarios,hojeISO()))agendarSync(300);
   }catch(e){ui.carregando=false;ui.erroCarga=msgErro(e);setStatus('erro');render();}
 }
 

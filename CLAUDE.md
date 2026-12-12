@@ -10,7 +10,7 @@ Cada pessoa abre o app com a própria conta Google (`executeAs: USER_ACCESSING`,
   - `extra`: DRSO (serviço extra, de 6 a 12h). O valor é calculado minuto a minuto, com +30% em sábado, domingo, feriado e na madrugada (00:00–05:00), sem somar adicionais. Pode ir para pagamento ou para o banco de horas.
   - `permuta_assumi` / `permuta_cedi`: troca de serviço com um colega, paga com outro serviço ou em dinheiro.
   - `dispensa` (inclui "Folga do banco"), `licenca` (férias/licença, de `data` até `fim`), `banco` (ajuste manual de horas).
-- **Choques**: bloqueia horários que se sobrepõem, DRSO a menos de 8h de descanso de outro serviço e DRSO/permuta dentro de férias/licença. A checagem roda no cliente e de novo no servidor.
+- **Choques**: bloqueia horários que se sobrepõem e DRSO/permuta dentro de férias/licença. DRSO a menos de 8h de descanso de outro serviço só gera aviso (o lançamento é salvo com "Atenção: …"). A checagem roda no cliente e de novo no servidor.
 - **Relatórios**: resumo do mês, fechamento financeiro, saldo de permutas por colega, banco de horas e exportação em CSV.
 - **Google Agenda**: mantém uma agenda "Plantão" do usuário com os próximos 60 dias. Um gatilho diário (`sincronizarDiario`, às 3h) segue atualizando essa janela.
 
