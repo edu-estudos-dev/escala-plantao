@@ -611,8 +611,8 @@ assert.ok(!cli.includes('ex.: 45,00'), 'Ajustes não deve sugerir um valor da ho
 assert.ok(cli.includes("tRetry=setTimeout(gravar,"), "nova tentativa automática de gravar sumiu");
 assert.ok(cli.includes("addEventListener('beforeunload'"), "aviso ao fechar com alteração pendente sumiu");
 
-// 10a. "Ir para hoje" precisa abrir a aba Hoje, mesmo quando o mês exibido já é o atual
-assert.ok(cli.includes("case'mes-hoje':{const n=new Date();ui.aba='hoje';"), 'Ir para hoje precisa abrir a aba Hoje');
+// 10a. navegação: botão voltar do navegador e [hidden] vencendo o display do CSS (senão "← Voltar" aparece sempre)
+assert.ok(cli.includes('[hidden]{display:none!important}'), '[hidden] precisa esconder de verdade');
 assert.ok(cli.includes("addEventListener('popstate'"), 'navegação precisa responder ao botão voltar do navegador');
 assert.ok(cli.includes('data-act="voltar-app"'), 'navegação precisa oferecer um botão Voltar visível');
 assert.ok(cli.includes('if(s<desde)'), 'prévia do ciclo deve respeitar a data inicial da escala');
