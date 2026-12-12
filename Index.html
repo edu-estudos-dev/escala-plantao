@@ -1027,7 +1027,7 @@ function feriadosHTML(){
   const sem=new Set(S.feriadosSem||[]);
   return '<div class="lista-fer">'+(S.feriados||[]).slice().sort().map(function(d){
     const m=!sem.has(d);
-    return '<div class="duo" style="align-items:center;margin-top:8px;grid-template-columns:92px minmax(0,1fr)"><span style="white-space:nowrap;line-height:1.2"><b>'+d.split('-').reverse().join('/')+'</b><br><span class="muted" style="font-size:12px">'+DSEM[dow(d)]+'</span></span><span style="display:flex;gap:8px"><select data-ferm="'+d+'" style="flex:1;min-width:0;font-size:14px;padding-left:8px;padding-right:4px"><option value="1"'+(m?' selected':'')+'>Com +30%</option><option value="0"'+(m?'':' selected')+'>Sem +30%</option></select><button class="btn mini sec" data-act="fer-del" data-arg="'+d+'" aria-label="Remover feriado">✕</button></span></div>';
+    return '<div class="duo" style="align-items:center;margin-top:8px;grid-template-columns:minmax(0,1fr) auto"><span style="white-space:nowrap"><b>'+d.split('-').reverse().join('/')+'</b> · '+DABR[dow(d)]+'</span><span style="display:flex;gap:8px"><select data-ferm="'+d+'" style="width:auto;font-size:14px;padding-left:8px;padding-right:4px"><option value="1"'+(m?' selected':'')+'>Majorada</option><option value="0"'+(m?'':' selected')+'>Normal</option></select><button class="btn mini sec" data-act="fer-del" data-arg="'+d+'" aria-label="Remover feriado">✕</button></span></div>';
   }).join('')+'</div>';
 }
 function descEv(e){
