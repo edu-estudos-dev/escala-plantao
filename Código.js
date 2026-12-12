@@ -399,7 +399,8 @@ function srvAcesso_() {
   const sp = PropertiesService.getScriptProperties();
   const lista = function (k) { return String(sp.getProperty(k) || '').toLowerCase().split(/[\s,;]+/).filter(String); };
   const assinatura = srvAssinatura_(email);
-  if (assinatura && (assinatura.status === 'bloqueado' || (!srvAssinaturaAtiva_(assinatura) && lista('livres').indexOf(email) < 0))) return false;
+  // teste aberto: qualquer e-mail entra; só quem foi bloqueado no Admin fica de fora (assinatura vencida volta ao acesso de teste)
+  if (assinatura && assinatura.status === 'bloqueado') return false;
   if (srvAssinaturaAtiva_(assinatura) || lista('livres').indexOf(email) >= 0 || lista('acessos').indexOf(email) >= 0) return true;
   const lock = LockService.getScriptLock();
   try { lock.waitLock(10000); } catch (e) { throw new Error('Não foi possível obter a trava de acesso. Tente novamente.'); }
@@ -476,17 +477,19 @@ function srvRegistrarUso_(estado, abriu) {
 
 function srvProps_() { return PropertiesService.getUserProperties(); }
 
+// nada é gravado enquanto a leitura falhar: gravar por cima apagaria de vez o que não foi lido
+const MSG_DANIFICADO = 'Parte dos seus dados não pôde ser lida. Nada foi apagado. Fale com o autor do app antes de continuar.';
 function srvLerEstado_() {
   const p = srvProps_().getProperties();
   if (!p.cfg) return null;
-  let cfg; try { cfg = JSON.parse(p.cfg); } catch (e) { return null; }
+  let cfg; try { cfg = JSON.parse(p.cfg); } catch (e) { throw new Error(MSG_DANIFICADO); }
   const eventos = [];
   Object.keys(p)
     .filter(function (k) { return /^ev\d+$/.test(k); })
     // cfg.nev diz quantos blocos valem: um bloco velho que não chegou a ser apagado é ignorado
     .filter(function (k) { return cfg.nev === undefined || Number(k.slice(2)) < cfg.nev; })
     .sort(function (a, b) { return Number(a.slice(2)) - Number(b.slice(2)); })
-    .forEach(function (k) { try { JSON.parse(p[k]).forEach(function (e) { eventos.push(e); }); } catch (e) {} });
+    .forEach(function (k) { let bloco; try { bloco = JSON.parse(p[k]); } catch (e) { throw new Error(MSG_DANIFICADO); } bloco.forEach(function (e) { eventos.push(e); }); });
   delete cfg.nev;
   cfg.eventos = eventos;
   return cfg;
@@ -525,8 +528,8 @@ function srvValidarEstado_(estado) {
   return null;
 }
 
-/** O cliente já impede débitos sem saldo; repete a regra no servidor para chamadas diretas/importações. */
-function srvValidarSaldoBanco_(estado) {
+/** Saldo final do banco de horas do estado. O cliente já impede débitos sem saldo; o servidor repete a regra em api_salvar. */
+function srvSaldoBanco_(estado) {
   const bak = S;
   try {
     S = normalizar(estado);
@@ -537,35 +540,33 @@ function srvValidarSaldoBanco_(estado) {
       // Sem bancoHoras, usa as horas do turno do dia (0 se não houver turno), como no relatório do banco.
       else if (e.tipo === 'dispensa' && e.motivo === 'Folga do banco') { if (Number.isFinite(Number(e.bancoHoras)) && Number(e.bancoHoras) > 0) saldo -= Number(e.bancoHoras); else { const t = turnosDoDia(e.data).find(function (x) { return x.cancelado === e || (x.cancelado && x.cancelado.id === e.id); }); saldo -= t ? t.horas : 0; } }
     });
-    return saldo < -1e-9 ? 'Saldo insuficiente no banco de horas.' : null;
+    return saldo;
   } finally {
     S = bak;
   }
 }
 
-/** Uma permuta cedida só existe quando há serviço próprio da escala naquela data. */
-function srvValidarPermutasCedidas_(estado) {
+/** Problemas de cancelamentos (permuta cedida, dispensa) por id: só existem sobre serviço da escala, fora de férias, um por dia. */
+function srvProblemasCancelamentos_(estado) {
   const bak = S;
   try {
     S = normalizar(estado);
-    const cancelados = {};
+    const cancelados = {}, problemas = {};
     for (const e of S.eventos) {
-      if (e.tipo === 'permuta_cedi' || e.tipo === 'dispensa') {
-        const base = baseDoDia(e.data);
-        if (!base || (base.tipo !== 'dia' && base.tipo !== 'noite')) return 'Não há serviço da escala para cancelar nessa data.';
-        if (S.eventos.some(function (l) { return l.tipo === 'licenca' && l.data <= e.data && e.data <= l.fim; })) return 'Não há serviço para cancelar durante férias ou licença.';
-      }
       if (e.tipo !== 'permuta_cedi' && e.tipo !== 'dispensa') continue;
-      if (cancelados[e.data]) return 'Não pode haver mais de um cancelamento para o mesmo serviço.';
+      const d = fmtBR(e.data), base = baseDoDia(e.data);
+      if (!base || (base.tipo !== 'dia' && base.tipo !== 'noite')) problemas[e.id] = 'Não há serviço da escala para cancelar em ' + d + '.';
+      else if (S.eventos.some(function (l) { return l.tipo === 'licenca' && l.data <= e.data && e.data <= l.fim; })) problemas[e.id] = 'Já há um lançamento em ' + d + ', dentro das férias/licença. Exclua esse lançamento antes.';
+      else if (cancelados[e.data]) problemas[e.id] = 'Já há outro cancelamento para o serviço de ' + d + '.';
       cancelados[e.data] = true;
     }
-    return null;
+    return problemas;
   } finally {
     S = bak;
   }
 }
 
-/** O servidor confirma o destino, o valor e o adicional da DRSO; o navegador não é fonte de cálculo. */
+/** Confere destino e valor da DRSO; preenche duração, adicional e valor só quando faltam (valor gravado nunca é recalculado). */
 function srvValidarDRSOs_(estado) {
   const bak = S;
   try {
@@ -573,10 +574,13 @@ function srvValidarDRSOs_(estado) {
     for (const e of S.eventos) {
       if (e.tipo !== 'extra') continue;
       if (e.destino !== 'banco' && e.destino !== 'pagamento') return 'O destino da DRSO não é válido.';
-      if (e.destino === 'pagamento' && (!Number.isFinite(Number(e.valor)) || Number(e.valor) < 0)) return 'Informe um valor válido para a DRSO paga.';
       const t = mkTurno(e.data, e.turno, 'extra', e), calc = calcDRSO(t);
       e.dur = calc.horas;
-      e.maj = calc.maj; e.valor = calc.valor;
+      if (!Number.isFinite(Number(e.maj))) e.maj = calc.maj;
+      // valor gravado (calculado na hora do lançamento ou digitado) não muda depois; só calcula se faltar, com o valor da hora do lançamento
+      const vazio = e.valor === null || e.valor === undefined || e.valor === '';
+      if (vazio && e.destino === 'pagamento') { const vh = Number(e.vh) || Number(S.valorHora) || 0; if (!vh) return 'Informe um valor válido para a DRSO paga.'; e.valor = Math.round(vh * (calc.norm + calc.maj * 1.3) * 100) / 100; }
+      else if (!vazio && (!Number.isFinite(Number(e.valor)) || Number(e.valor) < 0)) return 'Informe um valor válido para a DRSO paga.';
     }
     return null;
   } finally {
@@ -642,7 +646,7 @@ function api_carregar() { try { return api_carregarImpl_(); } catch (e) { Logger
     const estado = srvLerEstado_();
     const congelou = !!estado && srvCongelarDebitosBanco_(estado);
     const corrigiu = !!estado && atualizarHorariosDoCicloAtivo(estado, srvHoje_());
-    if (corrigiu || congelou) srvGravarEstado_(estado, estado.rev || 0);
+    if (corrigiu || congelou) { const lim = srvGravarEstado_(estado, estado.rev || 0); if (lim) Logger.log('AVISO api_carregar: ajuste não gravado: ' + lim); }
     srvRegistrarUso_(estado, true);
     const s = srvProps_().getProperty('sync');
     return { email: srvEmail_(), url: (function () { try { return ScriptApp.getService().getUrl(); } catch (e) { return ''; } })(), estado: estado, sync: (function () { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } })(), admin: srvAdmin_(), sincronizarHorarios: corrigiu };
@@ -678,10 +682,11 @@ function api_salvar(estado, revBase) { try { return api_salvarImpl_(estado, revB
     const novo = normalizar(estado);
     const drsoInvalida = srvValidarDRSOs_(novo);
     if (drsoInvalida) return { invalido: true, msg: drsoInvalida, estado: atual };
-    const saldoInvalido = srvValidarSaldoBanco_(novo);
-    if (saldoInvalido) return { invalido: true, msg: saldoInvalido, estado: atual };
-    const permutaInvalida = srvValidarPermutasCedidas_(novo);
-    if (permutaInvalida) return { invalido: true, msg: permutaInvalida, estado: atual };
+    const saldoNovo = srvSaldoBanco_(novo), saldoAntes = atual ? srvSaldoBanco_(atual) : 0;
+    if (saldoNovo < -1e-9 && saldoNovo < saldoAntes - 1e-9) return { invalido: true, msg: 'Saldo insuficiente no banco de horas.', estado: atual };
+    const probNovos = srvProblemasCancelamentos_(novo), probAntes = atual ? srvProblemasCancelamentos_(atual) : {};
+    const prob = Object.keys(probNovos).filter(function (id) { return !probAntes[id]; })[0];
+    if (prob) return { invalido: true, msg: probNovos[prob], estado: atual };
     srvCongelarDebitosBanco_(novo);
     atualizarHorariosDoCicloAtivo(novo, srvHoje_());
     const bloqueio = srvChoqueNovo_(atual, novo);
@@ -795,7 +800,7 @@ function srvGarantirGatilho_() {
 function srvSincronizar_() {
   const estado = srvLerEstado_();
   if (!srvConfigurado_(estado)) throw new Error('Escala ainda não configurada.');
-  if (srvCongelarDebitosBanco_(estado)) srvGravarEstado_(estado, estado.rev || 0);
+  if (srvCongelarDebitosBanco_(estado)) { const lim = srvGravarEstado_(estado, estado.rev || 0); if (lim) Logger.log('AVISO sincronizar: ajuste não gravado: ' + lim); }
   S = normalizar(estado);
   const calId = srvAgenda_();
   const tz = Session.getScriptTimeZone();

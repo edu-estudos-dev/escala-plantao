@@ -412,7 +412,7 @@ assert.deepStrictEqual(E.PADRAO().feriados, ANTIGA);
   });
   const r = E.api_salvar(estado, 0);
   assert.ok(r.invalido, 'a API deve recusar dois cancelamentos para o mesmo serviço');
-  assert.ok(/mais de um/i.test(r.msg));
+  assert.ok(/outro cancelamento/i.test(r.msg) && /02\/06/.test(r.msg), 'mensagem precisa dizer a data');
 }
 
 // 4f0b. Não há serviço a ceder durante férias ou licença
@@ -440,6 +440,53 @@ assert.deepStrictEqual(E.PADRAO().feriados, ANTIGA);
   const r = E.api_salvar(estado, 0);
   assert.ok(r.invalido, 'a API deve recusar dispensa sem serviço da escala');
   assert.ok(/serviço/i.test(r.msg));
+}
+
+// 4f0d. Dados antigos que já quebram uma regra não travam o app: só o que a mudança piora é recusado
+{
+  const { E } = carregar(2026);
+  const legado = Object.assign(E.PADRAO(), {
+    ciclos: [{ desde: '2026-06-01', seq: ['dia'] }],
+    eventos: [
+      { id: 'atestado', tipo: 'dispensa', data: '2026-06-10', motivo: 'Atestado médico' },
+      { id: 'ferias', tipo: 'licenca', data: '2026-06-05', fim: '2026-06-20', motivo: 'Férias' },
+      { id: 'folga-sem-saldo', tipo: 'dispensa', data: '2026-06-25', motivo: 'Folga do banco', bancoHoras: 12 },
+    ],
+  });
+  assert.strictEqual(E.srvGravarEstado_(legado, 1), null); // gravado direto, como dados de antes das regras
+  const novo = JSON.parse(JSON.stringify(E.srvLerEstado_()));
+  novo.eventos.push({ id: 'drso', tipo: 'extra', data: '2026-06-28', turno: 'custom', ini: '20:00', fim: '02:00', destino: 'pagamento', valor: 250 });
+  assert.ok(E.api_salvar(novo, 1).ok, 'lançamento sem relação com o dado antigo precisa salvar');
+  const pior = JSON.parse(JSON.stringify(E.srvLerEstado_()));
+  pior.eventos.push({ id: 'folga-2', tipo: 'dispensa', data: '2026-06-26', motivo: 'Folga do banco', bancoHoras: 12 });
+  assert.ok(/Saldo insuficiente/.test(E.api_salvar(pior, 2).msg), 'mudança que piora o saldo negativo continua recusada');
+}
+
+// 4f0e. Valor gravado da DRSO não é recalculado (mudar o valor da hora não altera o passado; valor digitado fica)
+{
+  const { E } = carregar(2026);
+  const estado = Object.assign(E.PADRAO(), { valorHora: 40, ciclos: [{ desde: '2026-06-01', seq: ['folga'] }], eventos: [
+    { id: 'digitado', tipo: 'extra', data: '2026-06-03', turno: 'custom', ini: '08:00', fim: '14:00', destino: 'pagamento', valor: 300 },
+    { id: 'sem-valor', tipo: 'extra', data: '2026-06-04', turno: 'custom', ini: '08:00', fim: '14:00', destino: 'pagamento', vh: 10 },
+  ] });
+  assert.ok(E.api_salvar(estado, 0).ok);
+  let ev = E.srvLerEstado_().eventos;
+  assert.strictEqual(ev.find(e => e.id === 'digitado').valor, 300);
+  assert.strictEqual(ev.find(e => e.id === 'sem-valor').valor, 60, 'sem valor, calcula com o valor da hora do lançamento (vh)');
+  const promovido = JSON.parse(JSON.stringify(E.srvLerEstado_())); promovido.valorHora = 50;
+  assert.ok(E.api_salvar(promovido, 1).ok);
+  ev = E.srvLerEstado_().eventos;
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(ev.map(e => e.valor))), [300, 60], 'valores antigos não mudam com o novo valor da hora');
+}
+
+// 4f0f. Bloco danificado não some em silêncio (gravar por cima apagaria de vez)
+{
+  const { E, props } = carregar(2026);
+  assert.strictEqual(E.srvGravarEstado_(Object.assign(E.PADRAO(), { ciclos: [{ desde: '2026-06-01', seq: ['dia'] }], eventos: [{ id: 'a', tipo: 'banco', data: '2026-06-01', horas: 1 }] }), 1), null);
+  props.ev0 = '[{"id":"a",';
+  assert.throws(() => E.srvLerEstado_(), /não pôde ser lida/);
+  assert.throws(() => E.api_salvar(Object.assign(E.PADRAO(), { ciclos: [], eventos: [] }), 1), /não pôde ser lida/);
+  assert.strictEqual(props.ev0, '[{"id":"a",', 'bloco danificado não pode ser sobrescrito');
 }
 
 // 4f1. O servidor recusa estados com datas inválidas antes de gravar
@@ -715,6 +762,9 @@ assert.ok(E.normalizar('x').ciclos.length === 0);
   assert.throws(() => E.apiAdminSalvar({ email: 'x@x.com', plano: 'Mensal', status: 'ativo', vence: '2026-02-31' }), /vencimento/);
   E.apiAdminSalvar({ email: 'vencido@x.com', plano: 'Mensal', status: 'ativo', vence: '2026-05-31' });
   assert.strictEqual(E.apiAdminResumo().usuarios[0].status, 'vencido');
+  quem.email = 'vencido@x.com'; assert.ok(E.srvAcesso_(), 'teste aberto: assinatura vencida volta ao acesso de teste');
+  quem.email = 'admin@x.com'; E.apiAdminSalvar({ email: 'vencido@x.com', plano: 'Mensal', status: 'bloqueado', vence: '' });
+  quem.email = 'vencido@x.com'; assert.ok(!E.srvAcesso_(), 'bloqueado não entra');
 }
 
 // 13b. O cliente só repete automaticamente falhas transitórias de gravação
