@@ -29,7 +29,7 @@ const dtLocal=(s,hhmm)=>{const p=parse(s);const h=hhmm.split(':').map(Number);re
 const fmtBR=s=>{const p=parse(s);return pad(p.d)+'/'+pad(p.m);};
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function previsaoPagamento(s){const p=parse(s),n=p.m+2;return MESES[(n-1)%12]+'/'+(p.y+Math.floor((n-1)/12));}
-function drsoPaga(e,referencia){const p=parse(e.data),r=parse(referencia||hojeISO()),n=p.m+2;return!!e.pago&&(r.y*12+r.m>=((p.y+Math.floor((n-1)/12))*12+((n-1)%12+1)));}
+function drsoPaga(e,referencia){const p=parse(e.data),r=parse(referencia||hojeISO()),n=p.m+2;return(r.y*12+r.m>=((p.y+Math.floor((n-1)/12))*12+((n-1)%12+1)));}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);

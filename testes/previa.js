@@ -10,6 +10,8 @@ const estado={v:1,horarios:{dia:['06:00','18:00'],noite:['18:00','06:00']},alert
  ciclos:[{desde:'2026-10-20',seq:['dia','noite','folga','folga']}],feriadosSem:[],rev:3,
  eventos:[
   {id:'a1',tipo:'extra',data:'2026-10-22',turno:'custom',ini:'18:00',fim:'02:00',dur:8,destino:'pagamento',pago:false,valor:348.3,maj:2,fer:'',obs:''},
+  {id:'a1b',tipo:'extra',data:'2026-11-04',turno:'custom',ini:'08:00',fim:'16:00',dur:8,destino:'pagamento',valor:289.04,maj:0,fer:'',obs:''},
+  {id:'a1c',tipo:'extra',data:'2026-12-05',turno:'custom',ini:'17:00',fim:'23:00',dur:6,destino:'pagamento',valor:281.81,maj:0,fer:'',obs:''},
   {id:'a2',tipo:'permuta_assumi',data:'2026-10-27',turno:'dia',pessoa:'Sd. Lima',pg:'servico',valor:null,quitada:false,obs:''},
   {id:'a3',tipo:'permuta_cedi',data:'2026-11-01',pessoa:'Cb. Souza',pg:'dinheiro',valor:150.5,quitada:false,obs:''},
   {id:'a4',tipo:'dispensa',data:'2026-10-24',motivo:'Dispensa',obs:''},

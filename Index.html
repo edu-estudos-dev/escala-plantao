@@ -335,7 +335,7 @@ const dtLocal=(s,hhmm)=>{const p=parse(s);const h=hhmm.split(':').map(Number);re
 const fmtBR=s=>{const p=parse(s);return pad(p.d)+'/'+pad(p.m);};
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function previsaoPagamento(s){const p=parse(s),n=p.m+2;return MESES[(n-1)%12]+'/'+(p.y+Math.floor((n-1)/12));}
-function drsoPaga(e,referencia){const p=parse(e.data),r=parse(referencia||hojeISO()),n=p.m+2;return!!e.pago&&(r.y*12+r.m>=((p.y+Math.floor((n-1)/12))*12+((n-1)%12+1)));}
+function drsoPaga(e,referencia){const p=parse(e.data),r=parse(referencia||hojeISO()),n=p.m+2;return(r.y*12+r.m>=((p.y+Math.floor((n-1)/12))*12+((n-1)%12+1)));}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -825,10 +825,10 @@ function relHTML(ano,mes){
   let h='<div class="card rel"><p class="rel-t">DRSO</p>';
   if(!r.drso.length)h+='<p class="muted">Nenhuma DRSO neste mês.</p>';
   else{
-    h+=r.drso.map(x=>'<div class="rel-d"><span class="mono">'+dm(x.e.data)+' '+x.ini+'–'+x.fim+'</span><span class="muted">'+fmtH(x.horas)+(x.banco?' · banco':(x.pago?' · paga':' · pendente · previsão '+previsaoPagamento(x.e.data)))+'</span><b class="mono">'+(x.banco?'—':brl(x.valor))+'</b></div>').join('');
+    h+=r.drso.map(x=>'<div class="rel-d"><span class="mono">'+dm(x.e.data)+' '+x.ini+'–'+x.fim+'</span><span class="muted">'+fmtH(x.horas)+(x.banco?' · banco':(x.pago?' · paga':' · cai em '+previsaoPagamento(x.e.data)))+'</span><b class="mono">'+(x.banco?'—':brl(x.valor))+'</b></div>').join('');
     h+=lin('Horas de DRSO',fmtH(r.drsoHoras)+(r.drsoMaj?' ('+fmtH(r.drsoMaj)+' com +30%)':''));
     if(r.drsoBancoHoras)h+=lin('Horas enviadas ao banco',fmtH(r.drsoBancoHoras));
-    h+=lin('Total de DRSO',brl(r.drsoTotal),'forte')+lin('Já pagas',brl(r.drsoRecebido))+lin('Pendente de pagamento',brl(r.drsoPendente));
+    h+=lin('Total de DRSO',brl(r.drsoTotal),'forte')+lin('Já pagas',brl(r.drsoRecebido))+lin('A receber',brl(r.drsoPendente));
   }
   h+='<p class="rel-t">Permutas</p>';
   if(!(r.permServicoAssumi+r.permServicoCedi+r.permDinAssumi+r.permDinCedi))h+='<p class="muted">Nenhuma permuta neste mês.</p>';
@@ -843,8 +843,8 @@ function relHTML(ano,mes){
 function relTexto(ano,mes){
   const r=relatorioMes(ano,mes),dm=d=>d.split('-').reverse().slice(0,2).join('/');
   let t='\nDRSO:\n';
-  t+=r.drso.length?r.drso.map(x=>'- '+dm(x.e.data)+' '+x.ini+'–'+x.fim+' · '+fmtH(x.horas)+' · '+(x.banco?'banco de horas':brl(x.valor)+(x.pago?' (paga)':' (pendente · previsão '+previsaoPagamento(x.e.data)+')'))).join('\n'):'- nenhuma';
-  t+='\nTotal de DRSO: '+brl(r.drsoTotal)+' · pagas '+brl(r.drsoRecebido)+' · pendente de pagamento '+brl(r.drsoPendente);
+  t+=r.drso.length?r.drso.map(x=>'- '+dm(x.e.data)+' '+x.ini+'–'+x.fim+' · '+fmtH(x.horas)+' · '+(x.banco?'banco de horas':brl(x.valor)+(x.pago?' (paga)':' (cai em '+previsaoPagamento(x.e.data)+')'))).join('\n'):'- nenhuma';
+  t+='\nTotal de DRSO: '+brl(r.drsoTotal)+' · pagas '+brl(r.drsoRecebido)+' · a receber '+brl(r.drsoPendente);
   t+='\nPermutas: serviço assumi '+r.permServicoAssumi+' / cedi '+r.permServicoCedi;
   if(r.permDinAssumi)t+='\nColegas me pagam: '+brl(r.permRecTotal)+' (recebido '+brl(r.permRecebido)+')';
   if(r.permDinCedi)t+='\nEu pago a colegas: '+brl(r.permPagTotal)+' (pago '+brl(r.permPago)+')';
@@ -1041,7 +1041,7 @@ function descEv(e){
 function itemEv(e){
   const d=descEv(e);
   let tog='';
-  if(e.tipo==='extra'&&e.destino==='pagamento'){const liberada=drsoPaga({data:e.data,pago:true});tog='<button class="btn mini sec" data-act="toggle" data-arg="'+e.id+'" aria-pressed="'+drsoPaga(e)+'"'+(liberada?'':' disabled')+'>'+ (drsoPaga(e)?'Paga':(liberada?'Marcar paga':'Prevista para '+previsaoPagamento(e.data)))+'</button>';}
+  if(e.tipo==='extra'&&e.destino==='pagamento'){tog='<span class="muted" style="font-size:13px">'+(drsoPaga(e)?'Paga em ':'Cai em ')+previsaoPagamento(e.data)+'</span>';}
   if(e.tipo==='permuta_assumi'||e.tipo==='permuta_cedi'){
     const din=e.pg==='dinheiro',rec=e.tipo==='permuta_assumi';
     const on=din?(rec?'Recebido':'Pago'):'Quitada',off=din?(rec?'Marcar recebido':'Marcar pago'):'Marcar quitada';
@@ -1097,10 +1097,12 @@ function viewSaldos(){
     const ls=p.assumi.map(e=>'<li>Assumi em '+fmtBR(e.data)+' <button class="btn mini sec" data-act="toggle" data-arg="'+e.id+'">Quitar</button></li>').concat(p.cedi.map(e=>'<li>Cedi em '+fmtBR(e.data)+' <button class="btn mini sec" data-act="toggle" data-arg="'+e.id+'">Quitar</button></li>')).join('');
     return '<div class="pessoa"><b>'+frase+'</b><ul class="pend-l">'+ls+'</ul></div>';
   }).join(''):'<p class="muted">Nenhuma permuta em aberto.</p>';
-  const recHTML=rec.length?'<div class="lista">'+rec.map(e=>{const t=mkTurno(e.data,e.turno,'extra',e);return '<div class="lin"><span class="d">'+fmtBR(e.data)+'</span><span class="mono muted" style="font-size:13px">'+t.ini+'–'+t.fim+' · previsão '+previsaoPagamento(e.data)+'</span><span class="h">'+(e.valor?brl(e.valor):'sem valor')+'</span><button class="btn mini sec" data-act="toggle" data-arg="'+e.id+'">Marcar paga</button></div>';}).join('')+'</div>':'<p class="muted">Nenhuma DRSO pendente de pagamento.</p>';
+  const recHTML=rec.length?'<div class="lista">'+rec.map(e=>{const t=mkTurno(e.data,e.turno,'extra',e);return '<div class="lin"><span class="d">'+fmtBR(e.data)+'</span><span class="mono muted" style="font-size:13px">'+t.ini+'–'+t.fim+' · cai em '+previsaoPagamento(e.data)+'</span><span class="h">'+(e.valor?brl(e.valor):'sem valor')+'</span></div>';}).join('')+'</div>':'<p class="muted">Nenhuma DRSO a receber.</p>';
+  const porMes={};rec.slice().sort((a,b)=>a.data<b.data?-1:1).forEach(e=>{const k=previsaoPagamento(e.data);(porMes[k]=porMes[k]||{n:0,v:0});porMes[k].n++;porMes[k].v+=e.valor||0;});
+  const mesesHTML=Object.keys(porMes).map(k=>'<div class="rel-l"><span>Cai em '+k+' ('+porMes[k].n+')</span><b class="mono">'+brl(porMes[k].v)+'</b></div>').join('');
   return '<h1 class="tit">Saldos</h1>'+resumoFinanceiro+
   '<h2 class="sec">Permutas em aberto</h2>'+pessoasHTML+pdHTML+
-  '<h2 class="sec">DRSO pendentes de pagamento</h2><div class="card"><p class="mono" style="font-size:26px;font-weight:500">'+brl(totalRec)+'</p><p class="muted">'+rec.length+(rec.length===1?' serviço pendente':' serviços pendentes')+'</p></div><div style="height:8px"></div>'+recHTML+
+  '<h2 class="sec">DRSO a receber</h2><div class="card"><p class="mono" style="font-size:26px;font-weight:500">'+brl(totalRec)+'</p><p class="muted">'+rec.length+(rec.length===1?' DRSO':' DRSO')+' · o pagamento cai sozinho no 2º mês depois do serviço</p>'+(mesesHTML?'<div class="rel" style="margin-top:8px">'+mesesHTML+'</div>':'')+'</div><div style="height:8px"></div>'+recHTML+
   '<h2 class="sec">Banco de horas</h2>'+bancoPainelHTML(b)+
   '<h2 class="sec">Google Agenda</h2>'+cardAgenda();
 }

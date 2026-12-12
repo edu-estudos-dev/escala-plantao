@@ -479,6 +479,8 @@ assert.deepStrictEqual(E.PADRAO().feriados, ANTIGA);
 assert.strictEqual(E.previsaoPagamento('2026-11-08'), 'janeiro/2027');
 assert.ok(!E.drsoPaga({ data: '2026-11-03', pago: true }, '2026-11-08'), 'não pode marcar como paga antes do contracheque previsto');
 assert.ok(E.drsoPaga({ data: '2026-11-03', pago: true }, '2027-01-01'));
+assert.ok(E.drsoPaga({ data: '2026-11-03' }, '2027-01-01'), 'DRSO conta como paga sozinha no mês do pagamento');
+assert.ok(!E.drsoPaga({ data: '2026-11-03' }, '2026-12-31'));
 
 // 5. sincronização da agenda: cria a agenda e os eventos marcados, ajusta o que mudou e não mexe em evento posto à mão
 {
