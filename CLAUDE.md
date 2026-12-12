@@ -38,13 +38,13 @@ Cada pessoa abre o app com a própria conta Google (`executeAs: USER_ACCESSING`,
 
 ## Regras do projeto
 
-- **Nunca rodar `clasp push` sem o usuário pedir explicitamente.**
+- **Publicar sempre ao terminar um pedido do usuário** (autorização permanente dada em 12/12/2026): depois de concluir uma mudança pedida, com `node testes/testes.js` passando, commitar, `git push`, `clasp push` e atualizar a implantação de produção com uma nova versão (ver "Como publicar"). Fora disso (mudança que o usuário não pediu), não publicar sem perguntar.
 - **Antes de começar mudanças grandes, rodar `clasp pull`** para trazer a versão atual do Apps Script (o código pode ter sido editado no editor online).
 - **Só rodar `clasp pull` com o git limpo** (`git status` sem mudanças). O pull sobrescreve os arquivos locais sem perguntar e apaga o que não foi commitado. Se houver mudanças, commite antes.
 
 ## Como publicar
 
-1. `clasp push` (só quando o usuário pedir).
+1. `clasp push` (ao concluir um pedido do usuário; ver Regras do projeto).
 2. No editor do Apps Script: **Implantar > Gerenciar implantações**, editar a implantação existente e escolher **Nova versão**. Assim a URL do app continua a mesma.
 
    Equivalente pelo terminal (mesmo efeito, mesma URL):
