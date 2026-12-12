@@ -269,6 +269,16 @@ textarea{font-family:var(--f-mono);font-size:14px;resize:vertical}
 .rel-t:first-child{margin-top:0}
 .rel-l,.rel-d{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
 .rel-l.forte{font-weight:700;font-size:15px}
+.hist-dt{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hist-dt input{width:100%;min-width:0;box-sizing:border-box}
+.hist-per{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.hist-per .chip{padding:6px 11px;min-height:34px;font-size:13px}
+.resumo.r4{grid-template-columns:repeat(3,minmax(0,1fr))}
+.barras{display:grid;gap:7px}.barra{display:grid;grid-template-columns:52px 1fr 54px;align-items:center;gap:8px;font-size:12px;border:0;background:none;padding:0;color:inherit;text-align:left}
+.barra .tr{height:12px;border-radius:3px;background:var(--line);overflow:hidden;display:flex}.barra .tr i{display:block;height:100%;background:var(--ouro)}.barra .tr i.x{background:var(--extra)}
+.barra .v{font-family:var(--f-mono);text-align:right;color:var(--muted)}
+.hist-tab{display:grid;font-size:13px}.hist-tab .hl{display:grid;grid-template-columns:1.1fr .7fr .8fr 1.2fr .6fr;gap:6px;padding:9px 0;border-top:1px solid var(--line);align-items:center;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;text-align:left;font:inherit;width:100%}
+.hist-tab .hl.cab{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-top:0}.hist-tab .hl>*:not(:first-child){text-align:right;font-family:var(--f-mono)}
+.hist-tab .hl.tot{font-weight:700}
+.leg-mini{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:8px}.leg-mini i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--ouro)}.leg-mini i.x{background:var(--extra)}
 .rel-l>span:last-child,.rel-d>span:last-child{font-family:var(--f-mono)}
 .rel-d{align-items:baseline}.rel-d>span:nth-child(2){flex:1}
 button[disabled]{opacity:.5;cursor:default}
@@ -841,6 +851,92 @@ function relTexto(ano,mes){
   t+='\nResultado do mês: '+brl(r.resultado)+' · ainda a receber '+brl(r.aReceber)+' · ainda a pagar '+brl(r.aPagar);
   return t;
 }
+/* ---------- histórico por período ---------- */
+const HIST_MAX_MESES=36;
+const ymStr=(a,m)=>a+'-'+pad(m);
+function mesesEntre(de,ate){
+  let [a,m]=de.split('-').map(Number);const [a2,m2]=ate.split('-').map(Number);const out=[];
+  while((a<a2||(a===a2&&m<=m2))&&out.length<HIST_MAX_MESES){out.push([a,m]);if(++m>12){m=1;a++;}}
+  return out;
+}
+const rotMes=(a,m)=>MESES[m-1].slice(0,3)+'/'+String(a).slice(2);
+/** Números de cada mês do período (por data do serviço) e o total. */
+function historico(de,ate){
+  const meses=mesesEntre(de,ate).map(([a,m])=>{
+    const r=resumo(a,m),rl=relatorioMes(a,m);
+    const atest=r.canc.filter(t=>ehAtestado(t.cancelado)).length;
+    return{a:a,m:m,servicos:r.total,horas:r.horas,drso:r.extras,drsoHoras:r.extrasHoras,drsoValor:rl.drsoTotal,drsoPago:rl.drsoRecebido,
+      atestados:atest,dispensas:r.canc.filter(t=>t.cancelado.tipo==='dispensa'&&!ehAtestado(t.cancelado)).length,licenca:r.licenca,
+      assumi:r.assumidos,cedi:r.cedidos,fds:r.fds,resultado:rl.resultado};
+  });
+  const tot={};
+  ['servicos','horas','drso','drsoHoras','drsoValor','drsoPago','atestados','dispensas','licenca','assumi','cedi','fds','resultado'].forEach(k=>{tot[k]=meses.reduce((s,x)=>s+x[k],0);});
+  return{meses:meses,tot:tot,cortado:mesesEntre(de,'9999-12').length>meses.length&&ymStr(meses[meses.length-1].a,meses[meses.length-1].m)<ate};
+}
+function periodoPreset(p){
+  const n=new Date(),a=n.getFullYear(),m=n.getMonth()+1;
+  const volta=k=>{let y=a,mm=m-k;while(mm<1){mm+=12;y--;}return ymStr(y,mm);};
+  if(p==='ano')return[ymStr(a,1),ymStr(a,m)];
+  if(p==='anoant')return[ymStr(a-1,1),ymStr(a-1,12)];
+  return[volta(Number(p)-1),ymStr(a,m)];
+}
+function histPadrao(){if(!ui.hDe||!ui.hAte){const p=periodoPreset('6');ui.hDe=p[0];ui.hAte=p[1];}}
+function viewHistorico(){
+  histPadrao();
+  const H=historico(ui.hDe,ui.hAte),T=H.tot,n=H.meses.filter(x=>x.servicos).length||1; // média só dos meses com serviço (antes da escala não conta)
+  const presets=[['3','3 meses'],['6','6 meses'],['12','12 meses'],['ano','Este ano'],['anoant','Ano passado']];
+  const ativo=k=>{const p=periodoPreset(k);return p[0]===ui.hDe&&p[1]===ui.hAte;};
+  const num=(v,t)=>'<div class="num"><b>'+v+'</b><span>'+t+'</span></div>';
+  const maxH=Math.max(1,...H.meses.map(x=>x.horas));
+  const barras=H.meses.map(x=>{const esc_=x.horas-x.drsoHoras;
+    return '<button class="barra" data-act="hist-mes" data-arg="'+ymStr(x.a,x.m)+'" aria-label="'+esc(MESES[x.m-1]+' '+x.a+': '+fmtH(x.horas))+'"><span>'+rotMes(x.a,x.m)+'</span><span class="tr"><i style="width:'+(esc_/maxH*100)+'%"></i><i class="x" style="width:'+(x.drsoHoras/maxH*100)+'%"></i></span><span class="v">'+fmtH(x.horas)+'</span></button>';}).join('');
+  const linhas=H.meses.slice().reverse().map(x=>'<button class="hl" data-act="hist-mes" data-arg="'+ymStr(x.a,x.m)+'"><span>'+rotMes(x.a,x.m)+'</span><span>'+x.servicos+'</span><span>'+fmtH(x.horas)+'</span><span>'+(x.drso?x.drso+' · '+brl(x.drsoValor):'—')+'</span><span>'+(x.atestados||'—')+'</span></button>').join('');
+  let dest='';
+  if(H.meses.length>1){
+    const maisH=H.meses.reduce((b,x)=>x.horas>b.horas?x:b),maisD=H.meses.reduce((b,x)=>x.drsoValor>b.drsoValor?x:b);
+    dest='<h2 class="sec">Destaques</h2><div class="card rel">'+
+      '<div class="rel-l"><span>Mês com mais horas</span><b class="mono">'+rotMes(maisH.a,maisH.m)+' · '+fmtH(maisH.horas)+'</b></div>'+
+      (maisD.drsoValor?'<div class="rel-l"><span>Mês com mais DRSO</span><b class="mono">'+rotMes(maisD.a,maisD.m)+' · '+brl(maisD.drsoValor)+'</b></div>':'')+
+      '<div class="rel-l"><span>Média por mês</span><b class="mono">'+fmtH(T.horas/n)+' · '+(T.servicos/n).toFixed(1).replace('.',',')+' serviços</b></div>'+
+      (T.drso?'<div class="rel-l"><span>Valor médio por DRSO</span><b class="mono">'+brl(T.drsoValor/T.drso)+'</b></div>':'')+'</div>';
+  }
+  return '<div class="mes-nav"><button class="btn sec mini" data-act="hist-voltar" aria-label="Voltar ao mês">‹</button><h1>Histórico</h1><span style="width:40px"></span></div>'+
+  '<div class="hist-per" role="group" aria-label="Período">'+presets.map(p=>'<button class="chip" data-act="hist-p" data-arg="'+p[0]+'" aria-pressed="'+ativo(p[0])+'">'+p[1]+'</button>').join('')+'</div>'+
+  '<div class="duo hist-dt"><label class="fld"><span>De</span><input type="month" data-hist="de" value="'+esc(ui.hDe)+'"></label><label class="fld"><span>Até</span><input type="month" data-hist="ate" value="'+esc(ui.hAte)+'"></label></div>'+
+  (H.cortado?'<p class="dica">Mostrando os primeiros '+HIST_MAX_MESES+' meses do período.</p>':'')+
+  '<h2 class="sec">Resumo do período</h2><div class="resumo r4">'+
+  num(T.servicos,'serviços')+num(fmtH(T.horas),'horas trabalhadas')+num(fmtH(T.horas/n),'média por mês')+
+  num(T.drso,'DRSO ('+fmtH(T.drsoHoras)+')')+num(brl(T.drsoValor).replace(/\u00a0/g,' '),'valor de DRSO')+num(brl(T.drsoValor-T.drsoPago).replace(/\u00a0/g,' '),'DRSO a receber')+
+  num(T.atestados,'serviços com atestado')+num(T.dispensas,'dispensas / folgas')+num(T.licenca,'serviços em férias / licença')+
+  num(T.assumi+' / '+T.cedi,'permutas (assumi / cedi)')+num(T.fds,'fins de semana livres')+num(brl(T.resultado).replace(/\u00a0/g,' '),'resultado (DRSO + permutas)')+'</div>'+
+  '<h2 class="sec">Horas por mês</h2><div class="card"><div class="barras">'+barras+'</div><div class="leg-mini"><span><i></i>escala e permutas</span><span><i class="x"></i>DRSO</span></div></div>'+
+  dest+
+  '<h2 class="sec">Mês a mês</h2><div class="card hist-tab"><div class="hl cab"><span>Mês</span><span>Serv.</span><span>Horas</span><span>DRSO</span><span>Atest.</span></div>'+linhas+
+  '<div class="hl tot"><span>Total</span><span>'+T.servicos+'</span><span>'+fmtH(T.horas)+'</span><span>'+(T.drso?T.drso+' · '+brl(T.drsoValor):'—')+'</span><span>'+(T.atestados||'—')+'</span></div></div>'+
+  '<p class="dica">Toque num mês para abrir o calendário dele. Os números contam pela data de cada serviço.</p>'+
+  '<div class="acoes"><button class="btn sec" data-act="hist-copiar">Copiar relatório</button><button class="btn sec" data-act="hist-csv">Baixar planilha (CSV)</button></div>';
+}
+function histTexto(){
+  const H=historico(ui.hDe,ui.hAte),T=H.tot,p=H.meses;
+  if(!p.length)return '';
+  let t='Histórico de '+rotMes(p[0].a,p[0].m)+' a '+rotMes(p[p.length-1].a,p[p.length-1].m)+'\n'+
+    'Serviços: '+T.servicos+' · '+fmtH(T.horas)+' (média '+fmtH(T.horas/(p.filter(x=>x.servicos).length||1))+'/mês)\n'+
+    'DRSO: '+T.drso+' ('+fmtH(T.drsoHoras)+') · '+brl(T.drsoValor)+' · a receber '+brl(T.drsoValor-T.drsoPago)+'\n'+
+    'Atestados: '+T.atestados+' · dispensas/folgas: '+T.dispensas+' · férias/licença: '+T.licenca+' serviços\n'+
+    'Permutas: assumi '+T.assumi+' · cedi '+T.cedi+' · fins de semana livres: '+T.fds+'\n'+
+    'Resultado (DRSO + permutas): '+brl(T.resultado)+'\n\nMês a mês:\n';
+  t+=p.map(x=>'- '+rotMes(x.a,x.m)+': '+x.servicos+' serviços · '+fmtH(x.horas)+(x.drso?' · DRSO '+x.drso+' '+brl(x.drsoValor):'')+(x.atestados?' · atestado '+x.atestados:'')).join('\n');
+  return t;
+}
+function histCSV(){
+  const H=historico(ui.hDe,ui.hAte),q=x=>'"'+csvSeguro(x).replace(/"/g,'""')+'"',dec=v=>String(Math.round(v*100)/100).replace('.',',');
+  const cab=['Mês','Serviços','Horas','DRSO','Horas de DRSO','Valor de DRSO','DRSO pagas','Atestados','Dispensas/folgas','Férias/licença','Permutas assumi','Permutas cedi','Fins de semana livres','Resultado'];
+  const lin=[cab.map(q).join(';')];
+  const row=(nome,x)=>[nome,x.servicos,dec(x.horas),x.drso,dec(x.drsoHoras),dec(x.drsoValor),dec(x.drsoPago),x.atestados,x.dispensas,x.licenca,x.assumi,x.cedi,x.fds,dec(x.resultado)].map(q).join(';');
+  H.meses.forEach(x=>lin.push(row(MESES[x.m-1]+'/'+x.a,x)));
+  lin.push(row('Total',H.tot));
+  return '\ufeff'+lin.join('\r\n');
+}
 function viewMes(){
   const ano=ui.ano,mes=ui.mes,h=hojeISO();
   const nd=new Date(ano,mes,0).getDate();
@@ -863,7 +959,8 @@ function viewMes(){
   '<div class="num"><b>'+r.folgas+'</b><span>dias sem serviço</span></div>'+
   '<div class="num"><b>'+r.fds+'</b><span>fins de semana livres</span></div></div>'+
   '<details class="aj-grupo mes-rel"><summary>Relatório do mês</summary><div class="aj-corpo">'+relHTML(ano,mes)+'</div></details>'+
-  '<div class="acoes"><button class="btn sec" data-act="copiar-resumo">Copiar relatório</button><button class="btn sec" data-act="csv">Baixar planilha (CSV)</button><button class="btn sec" data-act="mes-hoje">Abrir Hoje</button></div>';
+  '<div class="acoes"><button class="btn sec" data-act="copiar-resumo">Copiar relatório</button><button class="btn sec" data-act="csv">Baixar planilha (CSV)</button><button class="btn sec" data-act="mes-hoje">Abrir Hoje</button></div>'+
+  '<button class="btn" style="width:100%;margin-top:10px" data-act="hist-abrir">Histórico por período</button>';
 }
 
 // [tipo, rótulo curto do seletor, cor, nome completo]
@@ -1061,7 +1158,7 @@ function viewAdmin(){
   const filtros='<div class="admin-filtros"><label class="fld" style="margin-top:0"><span>Buscar e-mail</span><input id="admin-busca" value="'+esc(ui.adminBusca||'')+'" placeholder="nome@email.com"></label><label class="fld" style="margin-top:0"><span>Situação</span><select id="admin-filtro"><option value="todos"'+(filtro==='todos'?' selected':'')+'>Todos</option><option value="ativo"'+(filtro==='ativo'?' selected':'')+'>Ativos</option><option value="teste"'+(filtro==='teste'?' selected':'')+'>Em teste</option><option value="bloqueado"'+(filtro==='bloqueado'?' selected':'')+'>Bloqueados</option><option value="vencido"'+(filtro==='vencido'?' selected':'')+'>Vencidos</option></select></label><button class="btn sec" data-act="admin-filtrar">Filtrar</button></div>';
   return'<h1 class="tit">Painel administrativo</h1><p class="muted">Gerencie o acesso dos usuários. A escala, valores e agenda de cada pessoa permanecem privados.</p><div class="resumo"><div class="num"><b>'+u.length+'</b><span>usuários</span></div><div class="num"><b>'+ativos+'</b><span>ativos</span></div><div class="num"><b>'+teste+'</b><span>em teste</span></div><div class="num"><b>'+bloq+'</b><span>bloqueados</span></div><div class="num"><b>'+vencidos+'</b><span>vencidos</span></div></div><h2 class="sec">Novo acesso</h2><div class="card" id="admin-form"><label class="fld" style="margin-top:0"><span>E-mail</span><input data-admin="email" type="email" placeholder="policial@email.com"></label><div class="duo"><label class="fld"><span>Plano</span><input data-admin="plano" value="Mensal"></label><label class="fld"><span>Vencimento</span><input data-admin="vence" type="date"></label></div><label class="fld"><span>Situação</span><select data-admin="status"><option value="ativo">Ativo</option><option value="bloqueado">Bloqueado</option></select></label><button class="btn" style="margin-top:12px;width:100%" data-act="admin-salvar">Salvar acesso</button></div><h2 class="sec">Usuários</h2>'+filtros+linhas+'<div class="acoes"><button class="btn sec" data-act="admin-recarregar">Atualizar lista</button></div>';
 }
-const VIEWS={hoje:viewHoje,mes:viewMes,lancar:viewLancar,saldos:viewSaldos,ajustes:viewAjustes,admin:viewAdmin};
+const VIEWS={hoje:viewHoje,mes:viewMes,lancar:viewLancar,saldos:viewSaldos,ajustes:viewAjustes,admin:viewAdmin,historico:viewHistorico};
 const ABAS=[['hoje','Hoje','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],['mes','Mês','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],['lancar','Lançar','<path d="M12 5v14M5 12h14"/>'],['saldos','Saldos','<path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/>'],['ajustes','Ajustes','<path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/>']];
 const ABA_ADMIN=['admin','Admin','<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0M19 8v4M17 10h4"/>'];
 function render(){
@@ -1072,7 +1169,7 @@ function render(){
   vw.innerHTML=ui.carregando?viewCarregando():ui.erroCarga?viewErro():ui.wizard?(ui.bvOk?viewWizard():viewBoasVindas()):VIEWS[ui.aba]();
   $('.abas').style.display=solo?'none':'';
   const abas=ui.admin?ABAS.concat([ABA_ADMIN]):ABAS;
-  $('#abas').innerHTML=solo?'':abas.map(a=>'<button data-act="aba" data-arg="'+a[0]+'"'+(ui.aba===a[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+a[2]+'</svg>'+a[1]+'</button>').join('');
+  $('#abas').innerHTML=solo?'':abas.map(a=>'<button data-act="aba" data-arg="'+a[0]+'"'+(ui.aba===a[0]||(ui.aba==='historico'&&a[0]==='mes')?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+a[2]+'</svg>'+a[1]+'</button>').join('');
   $('#voltar-app').hidden=solo||(!ui.dia&&ui.nav===0&&ui.aba==='hoje');
   if(!$('#sheet').hidden&&ui.dia)abrirSheet(ui.dia,true);
 }
@@ -1441,6 +1538,12 @@ document.addEventListener('click',e=>{
       }
       ui.confirmDel=null;salvar(agenda);render();toast('Lançamento excluído.',i>=0?['desfazer','Desfazer']:null);break;
     }
+    case'hist-abrir':{let a=ui.ano,m=ui.mes-5;while(m<1){m+=12;a--;}ui.hDe=ymStr(a,m);ui.hAte=ymStr(ui.ano,ui.mes);ui.aba='historico';render();gravarNav(false);window.scrollTo(0,0);break;}
+    case'hist-voltar':ui.aba='mes';render();gravarNav(false);window.scrollTo(0,0);break;
+    case'hist-p':{const p=periodoPreset(arg);ui.hDe=p[0];ui.hAte=p[1];render();break;}
+    case'hist-mes':{const p=arg.split('-').map(Number);ui.ano=p[0];ui.mes=p[1];ui.aba='mes';render();gravarNav(false);window.scrollTo(0,0);break;}
+    case'hist-copiar':copiar(histTexto(),'Relatório do período copiado.');break;
+    case'hist-csv':baixarCSV('historico-'+ui.hDe+'-a-'+ui.hAte+'.csv',histCSV());break;
     case'copiar-resumo':copiar(resumoTexto(ui.ano,ui.mes),'Resumo copiado.');break;
     case'exportar':exportar();break;
     case'imp-cancelar':ui.imp=null;render();break;
@@ -1519,6 +1622,10 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.est)atualizarEst();});
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset&&t.dataset.hist){
+    if(/^\d{4}-\d{2}$/.test(t.value)){if(t.dataset.hist==='de')ui.hDe=t.value;else ui.hAte=t.value;if(ui.hDe>ui.hAte){const x=ui.hDe;ui.hDe=ui.hAte;ui.hAte=x;}}
+    render();return;
+  }
   if(t.dataset&&t.dataset.wModalidade){ui.wizardModalidade=t.value;render();return;}
   if(t.dataset&&t.dataset.mModalidade){ui.modalidadeNova=t.value;render();return;}
   if(t.id==='imp'){

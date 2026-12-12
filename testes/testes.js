@@ -655,6 +655,31 @@ assert.ok(E.normalizar('x').ciclos.length === 0);
   quem.email = ''; assert.ok(!E.srvAcesso_());
 }
 
+// 11a. histórico por período: soma mês a mês e respeita o intervalo
+{
+  const ctx = { Date, JSON, Math, Number, String, Object, Array, Set, Map, Error, Intl };
+  vm.createContext(ctx);
+  const ini = cli.indexOf('/* ---------- histórico por período'), fim = cli.indexOf('function viewMes');
+  assert.ok(ini >= 0 && fim > ini, 'histórico não encontrado');
+  vm.runInContext(bloco(cli) + cli.slice(ini, fim) + ';this.C={configInicial,historico,mesesEntre,setS:x=>{S=x}};', ctx);
+  const estado = ctx.C.configInicial('12x24-12x48', '2026-01-01', '06:00', null, 'dia');
+  estado.eventos = [
+    { id: 'x1', tipo: 'extra', data: '2026-02-10', turno: 'custom', ini: '08:00', fim: '14:00', valor: 300 },
+    { id: 'x2', tipo: 'extra', data: '2026-03-10', turno: 'custom', ini: '08:00', fim: '14:00', valor: 200, pago: true },
+  ];
+  ctx.C.setS(estado);
+  const dias = d => ctx.C.historico('2026-0' + d, '2026-0' + d).tot.servicos;
+  const antes = dias(3);
+  const H = ctx.C.historico('2026-01', '2026-03');
+  assert.strictEqual(H.meses.length, 3);
+  assert.strictEqual(H.tot.drso, 2);
+  assert.strictEqual(H.tot.drsoValor, 500);
+  assert.strictEqual(H.tot.servicos, H.meses.reduce((a, x) => a + x.servicos, 0));
+  assert.ok(antes > 0);
+  assert.strictEqual(ctx.C.mesesEntre('2025-11', '2026-02').length, 4);
+  assert.strictEqual(ctx.C.mesesEntre('2020-01', '2026-12').length, 36, 'limite de meses');
+}
+
 // 12. registro de uso: conta aberturas e lançamentos, sem guardar conteúdo
 {
   const { E, sprops, quem } = carregar(2026);
