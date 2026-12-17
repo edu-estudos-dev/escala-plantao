@@ -72,9 +72,9 @@ p{margin:0}
 .k-dia{--c-bg:var(--dia-bg);--c-fg:var(--dia-fg);--c-ac:var(--dia);--on-ac:var(--on-dia)}
 .k-noite{--c-bg:var(--noite-bg);--c-fg:var(--noite-fg);--c-ac:var(--noite);--on-ac:var(--on-noite)}
 .k-extra{--c-bg:var(--drso-bg);--c-fg:var(--drso-fg);--c-ac:var(--drso);--on-ac:var(--on-drso)}
-.k-perm{--c-bg:var(--perm-bg);--c-fg:var(--perm-fg);--c-ac:var(--perm);--on-ac:var(--on-perm)}
+.k-perm{--c-bg:var(--perm-bg);--c-fg:var(--perm-fg);--c-ac:var(--perm);--on-ac:var(--on-perm)} .k-feriasvendidas{--c-bg:#DFF3EE;--c-fg:#0B5B4D;--c-ac:#0E8A72;--on-ac:#FFFFFF} .k-operacao{--c-bg:#D9F2E6;--c-fg:#0B4A34;--c-ac:#15936B;--on-ac:#FFF}
 .k-atestado{--c-bg:var(--atestado-bg);--c-fg:var(--atestado-fg);--c-ac:var(--atestado);--on-ac:var(--on-atestado)}
-.k-canc{--c-bg:var(--off-bg);--c-fg:var(--muted);--c-ac:var(--off);--on-ac:#fff}
+.k-lts{--c-bg:#EFE0F5;--c-fg:#4A145A;--c-ac:#7B2D8B;--on-ac:#FFF}.k-canc{--c-bg:var(--off-bg);--c-fg:var(--muted);--c-ac:var(--off);--on-ac:#fff}
 .k-folga{--c-bg:var(--surface);--c-fg:var(--muted);--c-ac:var(--off);--on-ac:#fff}
 .k-banco{--c-bg:var(--surface2);--c-fg:var(--fg);--c-ac:var(--ouro);--on-ac:var(--on-ink)}
 
@@ -182,14 +182,14 @@ button.lin:hover{background:var(--surface)}
 /* botões */
 .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;background:var(--ink);color:var(--on-ink);border:1px solid var(--ink);border-radius:var(--r);padding:10px 16px;min-height:46px;font-weight:700;letter-spacing:.01em}
 .btn.sec{background:transparent;color:var(--fg);border-color:var(--rule)}
-.btn.mini{min-height:38px;padding:6px 12px;font-size:14px;font-weight:600;white-space:nowrap}
+.btn.mini{min-height:44px;padding:8px 14px;font-size:14px;font-weight:600;white-space:nowrap}
 .btn.perigo{background:var(--danger);border-color:var(--danger);color:#fff}
 .btn.perigo-txt{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,transparent)}
 .btn[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--on-extra)}
 
 /* seletor segmentado (tipo de lançamento, sub-tipo da permuta) */
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:3px;background:var(--surface2);border-radius:8px}
-.seg button{position:relative;border:0;background:transparent;border-radius:5px;min-height:42px;padding:6px 2px;font:600 14px/1.15 var(--f-body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s,color .15s}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:2px;padding:3px;background:var(--surface2);border-radius:8px}
+.seg button{position:relative;border:0;background:transparent;border-radius:5px;min-height:48px;padding:6px 2px;font:600 12px/1.15 var(--f-body);color:var(--muted);white-space:normal;transition:background .15s,color .15s}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.18),inset 0 -2px 0 var(--c-ac,var(--ouro))}
 .seg button:disabled{opacity:.35;cursor:not-allowed}
 .seg+.seg{margin-top:8px}
@@ -334,7 +334,7 @@ const addDias=(s,n)=>fromNum(dnum(s)+n);
 const dow=s=>new Date(dnum(s)*864e5).getUTCDay();
 const hojeISO=()=>{const n=new Date();return iso(n.getFullYear(),n.getMonth()+1,n.getDate());};
 const dtLocal=(s,hhmm)=>{const p=parse(s);const h=hhmm.split(':').map(Number);return new Date(p.y,p.m-1,p.d,h[0],h[1]);};
-const fmtBR=s=>{const p=parse(s);return pad(p.d)+'/'+pad(p.m);};
+const fmtBR=s=>{const p=parse(s);return pad(p.d)+'/'+pad(p.m);};const fmtBRAno=s=>{const p=parse(s);return pad(p.d)+'/'+pad(p.m)+'/'+p.y;};
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function previsaoPagamento(s){const p=parse(s),n=p.m+2;return MESES[(n-1)%12]+'/'+(p.y+Math.floor((n-1)/12));}
 function drsoPaga(e,referencia){const p=parse(e.data),r=parse(referencia||hojeISO()),n=p.m+2;return(r.y*12+r.m>=((p.y+Math.floor((n-1)/12))*12+((n-1)%12+1)));}
@@ -432,7 +432,7 @@ function atualizarHorariosDoCicloAtivo(estado,referencia){
   ciclo.horarios=novo;return true;
 }
 
-function baseDoDia(s){
+/* Operação: período que suspende a escala normal (parêntese); fora dele o ciclo segue como estava. */ function operacaoDoDia(s){return (S.eventos||[]).find(e=>e&&e.tipo==='operacao'&&e.data<=s&&s<=(e.fim||e.data))||null;} function padraoOperacao(ev){const p=ev&&ev.padrao;if(p==='1x1')return[1,1];if(p==='2x2')return[2,2];if(p==='2x1')return[2,1];if(p==='personalizado')return[Math.max(1,parseInt(ev.serv,10)||1),Math.max(0,parseInt(ev.folga,10)||0)];return[1,0];} function operacaoServico(ev,s){if(!ev||s<ev.data||s>(ev.fim||ev.data))return false;if(ev.padrao==='expediente'){const d=dow(s);return d>=1&&d<=5;}const pf=padraoOperacao(ev);if(!pf[1])return true;return (dnum(s)-dnum(ev.data))%(pf[0]+pf[1])<pf[0];} function contagemOperacao(ev){let serv=0,folga=0;if(ev&&ev.data&&ev.fim&&ev.fim>=ev.data){for(let s=ev.data;s<=ev.fim;s=addDias(s,1)){if(operacaoServico(ev,s))serv++;else folga++;}}return{serv:serv,folga:folga,total:serv+folga};} function baseOperacao(ev,s){const ini=(ev&&ev.ini)||'07:00';const dur=Number(ev&&ev.dur)>0?Number(ev.dur):8;const fim=fimDe(ini,dur);const horarios={dia:[ini,fim],noite:[ini,fim]};if(!operacaoServico(ev,s))return{tipo:'folga',modalidade:'operacao',horarios:horarios,op:ev,pos:0,n:0};const p=ini.split(':').map(Number);const iniMin=(p[0]||0)*60+(p[1]||0);return{tipo:(iniMin>=1080||iniMin<360)?'noite':'dia',modalidade:'operacao',horarios:horarios,op:ev,pos:0,n:0};} function feriasVendidasDoDia(s){const ev=(S.eventos||[]).find(e=>e.tipo==='ferias_vendidas'&&s>=e.inicio&&s<=e.fim);if(!ev)return null;const idx=diffDias(ev.inicio,s);return{ev:ev,idx:idx,servico:idx!==3&&idx!==7};}function baseFeriasVendidas(fv){if(!fv.servico)return{tipo:'folga',modalidade:'ferias_vendidas_descanso',horarios:null,fv:fv.ev,pos:fv.idx,n:10};const ini=fv.ev.ini||'07:00',iniMin=parseHM(ini),fim=fmtHM(iniMin+480);return{tipo:(iniMin>=1080||iniMin<360)?'noite':'dia',modalidade:'ferias_vendidas',horarios:{dia:[ini,fim],noite:[ini,fim]},fv:fv.ev,pos:fv.idx,n:10};}function baseDoDia(s){const fvEv=feriasVendidasDoDia(s);if(fvEv)return baseFeriasVendidas(fvEv);const opEv=operacaoDoDia(s);if(opEv)return baseOperacao(opEv,s);
   const cs=S.ciclos.slice().sort((a,b)=>a.desde<b.desde?-1:a.desde>b.desde?1:0);
   if(!cs.length){if(S.modalidade==='expediente')return{tipo:(dow(s)===0||dow(s)===6||(S.feriados||[]).indexOf(s)>=0)?'folga':'dia',pos:0,n:1,modalidade:'expediente',horarios:S.horarios};return null;}
   let c=null;
@@ -476,10 +476,10 @@ function calcDRSO(t){
   const vh=Number(S.valorHora)||0;
   return{pegaFer,horas:total/60,maj:maj/60,norm:(total-maj)/60,valor:Math.round(vh*((total-maj)/60+(maj/60)*1.3)*100)/100};
 }
-function removidoNoDia(s){
+function removidoNoDia(s,ignorarLicenca){
   for(const e of S.eventos){
     if((e.tipo==='dispensa'||e.tipo==='permuta_cedi')&&e.data===s)return e;
-    if(e.tipo==='licenca'&&e.data<=s&&s<=e.fim)return e;
+    if(!ignorarLicenca&&e.tipo==='licenca'&&e.data<=s&&s<=e.fim)return e;
   }
   return null;
 }
@@ -487,8 +487,8 @@ function turnosDoDia(s){
   const out=[];
   const b=baseDoDia(s);
   if(b&&(b.tipo==='dia'||b.tipo==='noite')){
-    const t=mkTurno(s,b.tipo,'escala',null);
-    t.cancelado=removidoNoDia(s);
+    const t=mkTurno(s,b.tipo,b.modalidade==='ferias_vendidas'?'ferias_vendidas':b.modalidade==='operacao'?'operacao':'escala',b.fv||b.op||null);
+    t.cancelado=removidoNoDia(s,b.modalidade==='ferias_vendidas');
     out.push(t);
   }
   for(const e of S.eventos){
@@ -517,12 +517,12 @@ function choques(){
   for(const e of S.eventos){
     if(e.tipo!=='extra'&&e.tipo!=='permuta_assumi')continue;
     const t=mkTurno(e.data,e.turno,e.tipo==='extra'?'extra':'permuta',e);
-    const lic=S.eventos.find(l=>l.tipo==='licenca'&&l.data<=e.data&&e.data<=l.fim);
+    const lic=S.eventos.find(l=>l.tipo==='licenca'&&l.data<=e.data&&e.data<=l.fim);if(e.tipo==='extra'&&feriasVendidasDoDia(e.data)){out.set('fv:'+e.id,{a:e,b:e,lic:lic,fv:true});continue;}
     if(lic)out.set('l|'+lic.id+'|'+e.id,{a:t,lic:lic});
     for(let k=-1;k<=1;k++){
       for(const x of ativosDoDia(addDias(e.data,k))){
         if(x.ev===e)continue;
-        const ia=x.ev?x.ev.id:'esc:'+x.data+x.tipo;
+        const ia=x.origem==='operacao'?'op:'+x.data:(x.ev?x.ev.id:'esc:'+x.data+x.tipo);
         if(t.a<x.b&&x.a<t.b){
           out.set([e.id,ia].sort().join('|'),{a:t,b:x});
         }else if(e.tipo==='extra'&&t.a-DESC_MS<x.b&&x.a<t.b-0+DESC_MS){
@@ -538,10 +538,10 @@ function novosChoques(antes){const o=[];for(const p of choques()){if(!antes.has(
 const novosBloqueios=antes=>novosChoques(antes).filter(c=>!c.desc);
 function msgChoque(c){
   const f=s=>{const p=parse(s);return pad(p.d)+'/'+pad(p.m);};
-  const nm=t=>t.origem==='escala'?'serviço da escala':t.origem==='extra'?'DRSO':'permuta';
-  if(c.lic)return 'A '+nm(c.a)+' de '+f(c.a.data)+' cai em '+String(c.lic.motivo||'férias/licença').toLowerCase()+' ('+f(c.lic.data)+' a '+f(c.lic.fim)+').';
-  if(c.desc)return 'A DRSO de '+f(c.a.data)+' ('+c.a.ini+'–'+c.a.fim+') fica a menos de '+DESCANSO_H+'h de descanso do '+(c.b.origem==='escala'?'serviço da escala':c.b.origem==='extra'?'outra DRSO':'permuta')+' de '+f(c.b.data)+' ('+c.b.ini+'–'+c.b.fim+'). O mínimo é '+DESCANSO_H+'h.';
-  return 'A '+nm(c.a)+' de '+f(c.a.data)+' ('+c.a.ini+'–'+c.a.fim+') bate com '+(c.b.origem==='escala'?'o serviço da escala':c.b.origem==='extra'?'uma DRSO':'uma permuta')+' de '+f(c.b.data)+' ('+c.b.ini+'–'+c.b.fim+').';
+  const nm=t=>t.origem==='escala'?'serviço da escala':t.origem==='ferias_vendidas'?'serviço de férias vendidas':t.origem==='operacao'?'serviço da operação':t.origem==='extra'?'DRSO':'permuta';
+  if(c.fv)return 'Dentro da venda de férias não pode tirar DRSO. Exclua o DRSO de '+f(c.a.data)+' antes de lançar a venda de férias.';if(c.lic)return 'A '+nm(c.a)+' de '+f(c.a.data)+' cai em '+String(c.lic.motivo||'férias/licença').toLowerCase()+' ('+f(c.lic.data)+' a '+f(c.lic.fim)+').';
+  if(c.desc)return 'A DRSO de '+f(c.a.data)+' ('+c.a.ini+'–'+c.a.fim+') fica a menos de '+DESCANSO_H+'h de descanso do '+(c.b.origem==='escala'?'serviço da escala':c.b.origem==='operacao'?'serviço da operação':c.b.origem==='extra'?'outra DRSO':'permuta')+' de '+f(c.b.data)+' ('+c.b.ini+'–'+c.b.fim+'). O mínimo é '+DESCANSO_H+'h.';
+  return 'A '+nm(c.a)+' de '+f(c.a.data)+' ('+c.a.ini+'–'+c.a.fim+') bate com '+(c.b.origem==='escala'?'o serviço da escala':c.b.origem==='operacao'?'o serviço da operação':c.b.origem==='extra'?'uma DRSO':'uma permuta')+' de '+f(c.b.data)+' ('+c.b.ini+'–'+c.b.fim+').';
 }
 /** Faz uma mudança e a desfaz sozinha se ela criar um choque de horário novo. Devolve a mensagem do choque, ou null. */
 function tentarMudar(mut,desfaz){
@@ -551,9 +551,9 @@ function tentarMudar(mut,desfaz){
   if(nc.length){desfaz();return msgChoque(nc[0]);}
   return null;
 }
-function klass(t){if(t.origem==='escala')return t.tipo;if(t.origem==='extra')return 'extra';return 'perm';}
+function klass(t){if(t.origem==='ferias_vendidas')return 'feriasvendidas';if(t.origem==='operacao')return 'operacao';if(t.origem==='escala')return t.tipo;if(t.origem==='extra')return 'extra';return 'perm';}
 /** Também reconhece lançamentos antigos, que podiam ter outra grafia ou anotação. */
-function ehAtestado(ev){return /atestado/i.test(String((ev&&ev.motivo)||'')+' '+String((ev&&ev.obs)||''));}
+function ehAtestado(ev){return /atestado/i.test(String((ev&&ev.motivo)||'')+' '+String((ev&&ev.obs)||''));} function ehLTS(ev){return !!ev&&ev.tipo==='licenca'&&/^LTS\b/i.test(String(ev.motivo||''));}
 function fimDeSemanaLivre(sab){return ativosDoDia(sab).length===0&&ativosDoDia(addDias(sab,1)).length===0;}
 function proximoFds(h){
   let s=h;
@@ -571,15 +571,15 @@ function resumo(ano,mes){
   for(let d=1;d<=nd;d++){const s=iso(ano,mes,d);if(dow(s)===6&&fimDeSemanaLivre(s))fds++;}
   const ex=rows.filter(t=>t.origem==='extra');
   const pref=ano+'-'+pad(mes);
-  const valorExtras=S.eventos.filter(e=>e.tipo==='extra'&&e.destino!=='banco'&&e.data.slice(0,7)===pref&&e.valor).reduce((a,e)=>a+e.valor,0);
-  return{rows,canc,total:rows.length,horas:rows.reduce((a,t)=>a+t.horas,0),
+  const valorExtras=S.eventos.filter(e=>e.tipo==='extra'&&e.destino!=='banco'&&e.data.slice(0,7)===pref&&e.valor&&!S.eventos.some(c=>(c.tipo==='dispensa'&&c.data===e.data)||(c.tipo==='licenca'&&c.data<=e.data&&e.data<=c.fim))).reduce((a,e)=>a+e.valor,0);const dispFolga=S.eventos.filter(e=>e.tipo==='dispensa'&&e.data.slice(0,7)===pref&&!canc.some(t=>t.cancelado.id===e.id));/* dispensa em folga não conta como dia trabalhado */
+  let lts=0;for(let d=1;d<=nd;d++){const s=iso(ano,mes,d);if(S.eventos.some(e=>ehLTS(e)&&e.data<=s&&s<=(e.fim||e.data)))lts++;}return{lts,rows,canc,total:rows.length,horas:rows.reduce((a,t)=>a+t.horas,0),
     dia:rows.filter(t=>t.tipo==='dia').length,noite:rows.filter(t=>t.tipo==='noite').length,
     extras:ex.length,extrasHoras:ex.reduce((a,t)=>a+t.horas,0),
     assumidos:rows.filter(t=>t.origem==='permuta').length,
     cedidos:canc.filter(t=>t.cancelado.tipo==='permuta_cedi').length,
-    dispensas:canc.filter(t=>t.cancelado.tipo==='dispensa').length,
+    dispensas:canc.filter(t=>t.cancelado.tipo==='dispensa').length+dispFolga.length,dispFolga,
     licenca:canc.filter(t=>t.cancelado.tipo==='licenca').length,
-    folgas:nd-dias.size,fds,valorExtras};
+    folgas:nd-dias.size,fds,valorExtras,operacao:rows.filter(t=>t.origem==='operacao').length,operacaoHoras:rows.filter(t=>t.origem==='operacao').reduce((a,t)=>a+t.horas,0),feriasVendidas:rows.filter(t=>t.origem==='ferias_vendidas').length,feriasVendidasHoras:rows.filter(t=>t.origem==='ferias_vendidas').reduce((a,t)=>a+t.horas,0),feriasVendidasValor:S.eventos.filter(e=>e.tipo==='ferias_vendidas'&&e.inicio&&e.inicio.slice(0,7)===pref).reduce((a,e)=>a+(Number(e.valor)||0),0)};
 }
 /** Relatório do mês: DRSO, permutas e fechamento financeiro (por data do serviço). */
 function relatorioMes(ano,mes){
@@ -604,13 +604,13 @@ function relatorioMes(ano,mes){
     permServicoAssumi:sv.filter(e=>e.tipo==='permuta_assumi').length,permServicoCedi:sv.filter(e=>e.tipo==='permuta_cedi').length,
     permDinAssumi:rec.length,permDinCedi:pag.length,
     resultado:drsoTotal+permRecTotal-permPagTotal,
-    aReceber:(drsoTotal-drsoRecebido)+(permRecTotal-permRecebido),aPagar:permPagTotal-permPago};
+    aReceber:(drsoTotal-drsoRecebido)+(permRecTotal-permRecebido),aPagar:permPagTotal-permPago,feriasVendidasValor:S.eventos.filter(e=>e.tipo==='ferias_vendidas'&&e.inicio&&e.inicio.slice(0,7)===pref).reduce((a,e)=>a+(Number(e.valor)||0),0),feriasVendidas:S.eventos.filter(e=>e.tipo==='ferias_vendidas'&&e.inicio&&e.inicio.slice(0,7)===pref).length};
 }
 function banco(){
   let h=0;
   for(const e of S.eventos){
     if(e.tipo==='extra'&&e.destino==='banco'){h+=mkTurno(e.data,e.turno,'extra',e).horas;}
-    else if(e.tipo==='banco'){h+=e.horas;}
+     else if(e.tipo==='banco'){h+=e.horas;}
     else if(e.tipo==='dispensa'&&e.motivo==='Folga do banco'){
       const horasRegistradas=Number(e.bancoHoras);
       if(Number.isFinite(horasRegistradas)&&horasRegistradas>0)h-=horasRegistradas;
@@ -652,7 +652,7 @@ function ledger(){
 //#ENGINE-END
 const $=(s,r=document)=>r.querySelector(s);
 const hoje0=new Date();
-let ui={aba:'hoje',ano:hoje0.getFullYear(),mes:hoje0.getMonth()+1,form:{tipo:'extra',sub:'assumi',v:{}},draft:null,dia:null,confirmDel:null,confirmReset:false,escalaAntesReset:null,carregando:true,wizard:false,erroCarga:null,sync:{estado:'idle'},nav:0,admin:false,adminDados:null,adminCarregando:false,email:'',urlApp:'',bvOk:true};
+let ui={aba:'hoje',ano:hoje0.getFullYear(),mes:hoje0.getMonth()+1,form:{tipo:'extra',sub:'assumi',v:{}},datasForm:{},draft:null,dia:null,confirmDel:null,confirmReset:false,escalaAntesReset:null,carregando:true,wizard:false,erroCarga:null,sync:{estado:'idle'},nav:0,admin:false,adminDados:null,adminCarregando:false,email:'',urlApp:'',bvOk:true};
 
 /* ---------- histórico de navegação ---------- */
 function estadoNav(){return{escalaPlantao:true,aba:ui.aba,ano:ui.ano,mes:ui.mes,dia:ui.dia||null,nav:ui.nav};}
@@ -680,7 +680,7 @@ const msgErro=e=>String((e&&e.message)||e||'erro desconhecido').replace(/^Except
 /* ---------- textos e peças visuais ---------- */
 const nomeTurno=t=>t.tipo==='custom'?'Outro horário':(t.tipo==='dia'?'Dia':'Noite');
 function tagTxt(t){
-  if(t.origem==='escala')return t.modalidade==='expediente'?'Expediente':(t.tipo==='dia'?'Dia':'Noite');
+  if(t.origem==='ferias_vendidas')return 'Férias vendidas';if(t.origem==='operacao')return 'Operação'+((t.ev&&t.ev.nome)?' '+t.ev.nome:'');if(t.origem==='escala')return t.modalidade==='expediente'?'Expediente':(t.tipo==='dia'?'Dia':'Noite');
   const base=t.origem==='extra'?'DRSO':'Permuta';
   return base+(t.tipo==='custom'?'':' · '+(t.tipo==='dia'?'Dia':'Noite'));
 }
@@ -695,24 +695,24 @@ function eixoHTML(t){
   const segs=ini+dur<=1440?[[ini,dur]]:[[ini,1440-ini],[0,ini+dur-1440]];
   return '<div class="eixo" aria-hidden="true">'+segs.map(x=>'<i style="left:'+(x[0]/14.4)+'%;width:'+(x[1]/14.4)+'%"></i>').join('')+'</div><div class="eixo-l" aria-hidden="true"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>24h</span></div>';
 }
-function celulaTipo(s){
+function celulaTipo(s){const fv=feriasVendidasDoDia(s);if(fv){const tsFV=turnosDoDia(s),atFV=tsFV.filter(t=>t.origem==='ferias_vendidas'&&!t.cancelado),cnFV=tsFV.filter(t=>t.origem==='ferias_vendidas'&&t.cancelado);if(atFV.length)return{k:'k-feriasvendidas',txt:'FV'};if(cnFV.length){const evFV=cnFV[0].cancelado;return{k:evFV.motivo==='Folga do banco'?'k-banco':evFV.motivo==='Atestado'?'k-atestado':evFV.tipo==='permuta_cedi'?'k-perm':'k-canc',txt:evFV.motivo==='Folga do banco'?'FOLGA':evFV.motivo==='Atestado'?'ATM':evFV.tipo==='permuta_cedi'?'CEDI':'DISP'};}return{k:'k-canc',txt:'FÉR'};}
   const lic=S.eventos.find(e=>e.tipo==='licenca'&&e.data<=s&&s<=e.fim);
-  if(lic)return{k:'k-canc',txt:lic.motivo==='Férias'?'FÉR':'LIC'};
+  if(lic)return ehLTS(lic)?{k:'k-lts',txt:'LTS'}:{k:'k-canc',txt:lic.motivo==='Férias'?'FÉR':'LIC'};
   const ts=turnosDoDia(s);
   const at=ts.filter(t=>!t.cancelado);
   const cn=ts.filter(t=>t.cancelado);
   if(at.length){
-    const t=at.find(x=>x.origem==='escala')||at[0];
-    const txt=t.origem==='escala'?(t.modalidade==='expediente'?'EXP':(t.tipo==='dia'?'DIA':'NOITE')):((t.origem==='extra'?'DRSO':'PERMUTA')+(t.tipo==='dia'?'\nDIA':t.tipo==='noite'?'\nNOITE':''));
+    const t=at.find(x=>x.origem==='operacao'||x.origem==='escala')||at[0];
+    const txt=t.origem==='operacao'?'OP':t.origem==='escala'?(t.modalidade==='expediente'?'EXP':(t.tipo==='dia'?'DIA':'NOITE')):((t.origem==='extra'?'DRSO':'PERMUTA')+(t.tipo==='dia'?'\nDIA':t.tipo==='noite'?'\nNOITE':''));
     return{k:'k-'+klass(t),txt};
   }
   if(cn.length){
     const ev=cn[0].cancelado,tp=ev.tipo,motivo=ev.motivo||'';
-    return{k:ehAtestado(ev)?'k-atestado':'k-canc',txt:ehAtestado(ev)?'ATM':tp==='licenca'?(motivo==='Férias'?'FÉR':'LIC'):tp==='permuta_cedi'?'CEDI':'DISP'};
+    return{k:ehLTS(ev)?'k-lts':ehAtestado(ev)?'k-atestado':'k-canc',txt:ehLTS(ev)?'LTS':ehAtestado(ev)?'ATM':tp==='licenca'?(motivo==='Férias'?'FÉR':'LIC'):tp==='permuta_cedi'?'CEDI':'DISP'};
   }
-  const saiu=ativosDoDia(addDias(s,-1)).find(t=>t.dataFim===s);
+  const dispFolga=S.eventos.find(e=>e.tipo==='dispensa'&&e.data===s);if(dispFolga)return{k:ehAtestado(dispFolga)?'k-atestado':'k-canc',txt:ehAtestado(dispFolga)?'ATM':'DISP'};const saiu=ativosDoDia(addDias(s,-1)).find(t=>t.dataFim===s);if(saiu)return{k:'k-folga',txt:'SAI '+fmtH(saiu.horas)};
   if(saiu)return{k:'k-folga',txt:'sai '+saiu.fim.slice(0,2)+'h'};
-  return{k:'k-folga',txt:'FOLGA'};
+  return{k:'k-folga',txt:operacaoDoDia(s)?'OP·FOLGA':'FOLGA'};
 }
 function stripHTML(de,n){
   const h=hojeISO();let out='<div class="strip">';
@@ -804,17 +804,17 @@ function viewHoje(){
   return hero+folga+fdsTxt+
   '<h2 class="sec">Próximos 14 dias</h2>'+stripHTML(h,7)+'<div style="height:6px"></div>'+stripHTML(addDias(h,7),7)+
   '<h2 class="sec">Próximos serviços</h2><p class="dica">Toque em um serviço para ver as opções do dia, editar ou excluir seus lançamentos.</p><div class="lista">'+lst.map(t=>'<button class="lin k-'+klass(t)+'" style="text-align:left" data-act="dia" data-arg="'+t.data+'"><span class="d">'+esc(rotuloDia(t.data,h))+'</span><span class="tag">'+tagTxt(t)+'</span><span class="h">'+t.ini+'–'+t.fim+'</span></button>').join('')+'</div>'+
-  '<h2 class="sec">Lançar agora</h2><div class="acoes" style="margin-top:0"><button class="btn sec" data-act="lancar-em" data-arg="extra|'+h+'">DRSO</button><button class="btn sec" data-act="lancar-em" data-arg="assumi|'+h+'">Permuta</button><button class="btn sec" data-act="lancar-em" data-arg="dispensa|'+h+'">Dispensa</button></div>';
+  '<h2 class="sec">Lançar agora</h2><div class="acoes" style="margin-top:0;flex-wrap:nowrap;font-size:14px"><button class="btn sec" data-act="lancar-em" data-arg="extra|'+h+'">DRSO</button><button class="btn sec" data-act="lancar-em" data-arg="assumi|'+h+'">Permuta</button><button class="btn sec" data-act="lancar-em" data-arg="dispensa|'+h+'">Dispensa / atestado</button></div>';
 }
 function pillHTML(t){
   const letra=t.origem==='escala'?(t.tipo==='dia'?'D':'N'):(t.origem==='extra'?'E':'P');
-  if(t.cancelado)return'<i class="p x '+(ehAtestado(t.cancelado)?'k-atestado':'k-canc')+'">'+letra+'</i>';
+  if(t.cancelado)return ehLTS(t.cancelado)?'<i class="p x k-lts">LTS</i>':'<i class="p x '+(ehAtestado(t.cancelado)?'k-atestado':'k-canc')+'">'+letra+'</i>';
   return'<i class="p k-'+klass(t)+'">'+letra+'</i>';
 }
 function resumoTexto(ano,mes){
   const r=resumo(ano,mes);
   return 'Resumo de '+MESES[mes-1]+'/'+ano+'\n'+
-  'Serviços: '+r.total+' (dia '+r.dia+' · noite '+r.noite+') · '+fmtH(r.horas)+'\n'+
+  'Serviços: '+r.total+' (escala de dia '+r.dia+' · escala da noite '+r.noite+') · '+fmtH(r.horas)+'\n'+
   'DRSO: '+r.extras+' ('+fmtH(r.extrasHoras)+')'+(r.valorExtras?' · '+brl(r.valorExtras):'')+'\n'+
   'Permutas: assumi '+r.assumidos+' · cedi '+r.cedidos+'\n'+
   'Dispensas: '+r.dispensas+' · férias/licença: '+r.licenca+' serviços\n'+
@@ -868,7 +868,7 @@ function historico(de,ate){
     const r=resumo(a,m),rl=relatorioMes(a,m);
     const atest=r.canc.filter(t=>ehAtestado(t.cancelado)).length;
     return{a:a,m:m,servicos:r.total,horas:r.horas,drso:r.extras,drsoHoras:r.extrasHoras,drsoValor:rl.drsoTotal,drsoPago:rl.drsoRecebido,
-      atestados:atest,dispensas:r.canc.filter(t=>t.cancelado.tipo==='dispensa'&&!ehAtestado(t.cancelado)).length,licenca:r.licenca,
+      atestados:atest+r.dispFolga.filter(e=>ehAtestado(e)).length,dispensas:r.canc.filter(t=>t.cancelado.tipo==='dispensa'&&!ehAtestado(t.cancelado)).length+r.dispFolga.filter(e=>!ehAtestado(e)).length,licenca:r.licenca,
       assumi:r.assumidos,cedi:r.cedidos,fds:r.fds,resultado:rl.resultado};
   });
   const tot={};
@@ -952,20 +952,20 @@ function viewMes(){
   const r=resumo(ano,mes);
   return '<div class="mes-nav"><button class="btn sec mini" data-act="mes-prev" aria-label="Mês anterior">‹</button><h1>'+MESES[mes-1]+' '+ano+'</h1><button class="btn sec mini" data-act="mes-next" aria-label="Próximo mês">›</button></div>'+
   '<div class="sem">'+DABR.map(d=>'<span>'+d+'</span>').join('')+'</div><div class="grade">'+cells+'</div>'+
-  '<div class="leg"><span class="k-dia"><i></i>Dia</span><span class="k-noite"><i></i>Noite</span><span class="k-extra"><i></i>DRSO</span><span class="k-perm"><i></i>Permuta</span><span class="k-atestado"><i></i>Atestado</span><span class="k-canc"><i></i>Dispensa/licença</span></div>'+
+  '<div class="leg"><span class="k-dia"><i></i>EXP — Expediente</span><span class="k-dia"><i></i>DIA — Serviço de dia</span><span class="k-noite"><i></i>NOITE — Serviço à noite</span><span class="k-extra"><i></i>DRSO — Serviço extra (DRSO)</span><span class="k-perm"><i></i>PERMUTA — Permuta assumida</span><span class="k-feriasvendidas"><i></i>FV — Férias vendidas (serviço)</span><span class="k-operacao"><i></i>OP — Operação</span><span class="k-canc"><i></i>CEDI — Permuta cedida</span><span class="k-atestado"><i></i>ATM — Atestado médico</span><span class="k-lts"><i></i>LTS — Licença para Tratamento de Saúde</span><span class="k-canc"><i></i>DISP — Dispensa</span><span class="k-canc"><i></i>FÉR/LIC — Férias ou licença</span><span class="k-folga"><i></i>FOLGA — Dia sem serviço</span><span class="k-folga"><i></i>SAI 9h — Saída do serviço anterior</span><span class="k-canc"><i></i>● Feriado</span></div>'+
   '<h2 class="sec">Resumo do mês</h2><div class="resumo">'+
-  '<div class="num"><b>'+r.total+'</b><span>serviços ('+r.dia+' dia · '+r.noite+' noite)</span></div>'+
-  '<div class="num"><b>'+fmtH(r.horas)+'</b><span>horas trabalhadas</span></div>'+
-  '<div class="num"><b>'+r.extras+'</b><span>DRSO'+(r.valorExtras?' · '+brl(r.valorExtras):'')+'</span></div>'+
-  '<div class="num"><b>'+r.assumidos+' / '+r.cedidos+'</b><span>permutas (assumi / cedi)</span></div>'+
-  '<div class="num"><b>'+r.folgas+'</b><span>dias sem serviço</span></div>'+
-  '<div class="num"><b>'+r.fds+'</b><span>fins de semana livres</span></div></div>'+
+  '<div class="num"><b>'+r.total+'</b><span>serviços no mês — escala/operação + DRSO + permutas assumidas ('+r.dia+' da escala de dia · '+r.noite+' da escala da noite)</span></div>'+
+  '<div class="num"><b>'+fmtH(r.horas)+'</b><span>horas de serviço no mês (soma dos serviços acima)</span></div>'+
+  '<div class="num"><b>'+r.extras+'</b><span>serviços DRSO no mês — extra'+(r.valorExtras?' · '+brl(r.valorExtras):'')+'</span></div>'+
+  '<div class="num"><b>'+r.assumidos+' / '+r.cedidos+'</b><span>permutas no mês — assumi / cedi (de colegas que assumi / meus que cedi)</span></div>'+(r.operacao?'<div class="num"><b>'+r.operacao+'</b><span>serviços de operação no mês ('+fmtH(r.operacaoHoras)+', sem DRSO)</span></div>':'')+
+  (r.feriasVendidas?'<div class="num"><b>'+r.feriasVendidas+'</b><span>serviços de férias vendidas no mês · '+fmtH(r.feriasVendidasHoras)+'</span></div>':'')+(r.feriasVendidasValor?'<div class="num"><b>'+brl(r.feriasVendidasValor)+'</b><span>valor da conversão de férias vendidas, separado do total de DRSO</span></div>':'')+'<div class="num"><b>'+r.folgas+'</b><span>dias sem serviço no mês (folga, dispensa ou licença)</span></div>'+
+  '<div class="num"><b>'+r.fds+'</b><span>fins de semana livres (sábado e domingo sem serviço)</span></div>'+'<div class="num"><b>'+r.dispensas+' / '+r.licenca+'</b><span>dispensas e atestados / férias ou licença no mês</span></div>'+(r.lts?'<div class="num"><b>'+r.lts+'</b><span>dia(s) de LTS no mês</span></div>':'')+'</div>'+
   '<details class="aj-grupo mes-rel"><summary>Relatório do mês</summary><div class="aj-corpo">'+relHTML(ano,mes)+'</div></details>'+
   '<div class="acoes par"><button class="btn sec" data-act="copiar-resumo">Copiar relatório</button><button class="btn sec" data-act="csv">Baixar CSV</button><button class="btn inteiro" data-act="hist-abrir">Histórico por período</button></div>';
 }
 
 // [tipo, rótulo curto do seletor, cor, nome completo]
-const TIPOS_FORM=[['extra','DRSO','extra','DRSO'],['permuta','Permuta','perm','Permuta'],['dispensa','Folga','canc','Dispensa / folga'],['licenca','Férias','canc','Férias / licença'],['banco','Banco','banco','Banco de horas']];
+const TIPOS_FORM=[['extra','DRSO','extra','DRSO'],['permuta','Permuta','perm','Permuta'],['dispensa','Dispensa/<wbr>atestado','canc','Dispensa / atestado'],['licenca','Férias','lts','Férias / licença / LTS'],['ferias_vendidas','Férias vendidas','feriasvendidas','Férias vendidas'],['operacao','Operação','operacao','Operação'],['banco','Banco','banco','Banco de horas']];
 function estHTML(dt,ini,dur,fer){
   const tt=mkTurno(dt,'custom','extra',{ini:ini,fim:fimDe(ini,dur),fer:fer||''});
   const cc=calcDRSO(tt);
@@ -1001,24 +1001,24 @@ function campos(){
       '<div class="duo">'+fld('Início',inp('ini','time','07:00','data-est="1"'))+fld('Duração',selDur)+'</div>'+
       '<p class="dica" id="est" style="margin-top:10px">'+estHTML(dt0,ini0,dur0,fer0)+'</p>'+
       fld('Se a DRSO pegar feriado, o adicional de 30%',selFer)+
-      fld('Valor (R$), deixe vazio para calcular',inp('valor','text','','inputmode="decimal" placeholder="'+(S.valorHora?String(cc.valor).replace('.',','):'0,00')+'"'))+
-      fld('Destino',sel('destino',[['pagamento','Receber em dinheiro'],['banco','Vai para o banco de horas']]))+obs;
+      ((Number(S.valorHora)>0)?'':fld('Valor da hora (R$) · depende da graduação',inp('vhForm','text','','inputmode="decimal" placeholder="Ex.: 45,00"')))+fld('Valor (R$), deixe vazio para calcular',inp('valor','text','','inputmode="decimal" placeholder="'+(S.valorHora?String(cc.valor).replace('.',','):'0,00')+'"'))+
+      obs;
   }
   if(t==='permuta'){
     const nomes=Array.from(new Set(S.eventos.filter(e=>e.pessoa).map(e=>e.pessoa.trim())));
     const dl='<datalist id="nomes">'+nomes.map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist>';
     const chips='<div class="seg sub" style="margin-top:14px" role="group" aria-label="Quem assumiu">'+[['assumi','Eu assumi'],['cedi','Colega assumiu']].map(x=>'<button type="button" class="k-perm" data-act="sub" data-arg="'+x[0]+'" aria-pressed="'+(f.sub===x[0])+'"'+(ui.editId&&f.sub!==x[0]?' disabled':'')+'>'+x[1]+'</button>').join('')+'</div>';
     const outraEscala=f.sub==='assumi'&&v('turno','dia')==='custom';
-    const horarioOutra=outraEscala?'<div class="duo">'+fld('Início do turno',inp('ini','time','07:00'))+fld('Duração',inp('dur','number','10','min="1" max="24" step="0.5" inputmode="decimal"'))+'</div><p class="dica">Use esta opção quando o serviço do colega tiver horário ou duração diferente da sua escala.</p>':'';
-    return chips+fld(f.sub==='assumi'?'Data do serviço que assumi':'Data do meu serviço cedido',inp('data','date',h))+
+    const horarioOutra=outraEscala?'<div class="duo">'+fld('Início do turno *',inp('ini','time','07:00'))+fld('Duração *',inp('dur','number','10','min="1" max="24" step="0.5" inputmode="decimal"'))+'</div><p class="dica">Use esta opção quando o serviço do colega tiver horário ou duração diferente da sua escala.</p>':'';
+    return chips+'<p class="dica">* obrigatório</p>'+fld(f.sub==='assumi'?'Data do serviço que assumi *':'Data do meu serviço cedido *',inp('data','date',h))+
       (f.sub==='assumi'?fld('Turno',sel('turno',turnosOp,true))+horarioOutra:'')+
-      fld('Colega',inp('pessoa','text','','list="nomes" autocomplete="off" placeholder="Nome ou graduação"')+dl)+
+      fld('Colega *',inp('pessoa','text','','list="nomes" autocomplete="off" placeholder="Nome ou graduação"')+dl)+
       fld('Como será o acerto',sel('pg',f.sub==='assumi'?[['dinheiro','Ele me paga em dinheiro'],['servico','Ele me devolve um serviço']]:[['dinheiro','Eu pago em dinheiro'],['servico','Eu devolvo um serviço']]))+
       fld('Valor (R$), se for em dinheiro',inp('valorpg','text','','inputmode="decimal" placeholder="0,00"'))+obs;
   }
-  if(t==='dispensa')return fld('Data do serviço',inp('data','date',h))+fld('Motivo',sel('motivo',[['Dispensa','Dispensa'],['Atestado médico','Atestado médico'],['Folga do banco','Folga do banco de horas'],['Outro','Outro']]))+'<p class="dica">Folga do banco desconta automaticamente as horas do seu serviço, desde que exista saldo suficiente.</p>'+obs;
-  if(t==='licenca')return '<div class="duo">'+fld('Início',inp('data','date',h))+fld('Fim',inp('fim','date',h))+'</div>'+fld('Motivo',sel('motivo',[['Férias','Férias'],['Licença','Licença'],['Curso','Curso'],['Outro','Outro']]))+obs;
-  const minutos=[[0,'00 min'],[5,'05 min'],[10,'10 min'],[15,'15 min'],[20,'20 min'],[25,'25 min'],[30,'30 min'],[35,'35 min'],[40,'40 min'],[45,'45 min'],[50,'50 min'],[55,'55 min']];
+  if(t==='dispensa'){const mot=v('motivo','Dispensa'),mostraDias=!ui.editId&&mot!=='Folga do banco',ndPrev=Number(v('dias','1')),iniPrev=v('data',h);const prev=(iniPrev&&Number.isInteger(ndPrev)&&ndPrev>=1&&ndPrev<=365)?textoPrevDias_(iniPrev,ndPrev):'Informe de 1 a 365 dias.';return (mostraDias?'<div class="duo">'+fld('Data do serviço',inp('data','date',h))+fld('Quantos dias',inp('dias','number','1','min="1" max="365" step="1" inputmode="numeric"'))+'</div><p class="dica" id="prevDias">'+prev+'</p>':fld('Data do serviço',inp('data','date',h)))+fld('Motivo',sel('motivo',[['Dispensa','Dispensa'],['Atestado médico','Atestado médico'],['Folga do banco','Folga do banco de horas'],['Outro','Outro']],true))+'<p class="dica">Folga do banco desconta automaticamente as horas do seu serviço, desde que exista saldo suficiente.'+(!ui.editId?' Por isso, folga do banco é lançada um dia por vez.':'')+'</p>'+obs;}
+  if(t==='ferias_vendidas'){const iniFV=v('data',h);return '<div class="duo">'+fld('Início dos 10 dias vendidos',inp('data','date',h,'data-prevfv="1"'))+fld('Início do serviço diário (8h)',inp('ini','time','07:00','data-prevfv="1"'))+'</div><p class="dica" id="prev-fv">'+textoPrevFV_(iniFV,v('ini','07:00'))+'</p>'+fld('Valor recebido pela conversão (R$, opcional)',inp('valor','text','','inputmode="decimal" placeholder="0,00"'))+obs;}if(t==='licenca'){const iniL=v('data',h);if(!f.v.fim)f.v.fim=iniL;return '<div class="duo">'+fld('Início',inp('data','date',h))+fld('Fim',inp('fim','date',iniL))+'</div><p class="dica" id="prev-lic">'+textoPrevLic_(iniL,f.v.fim,v('motivo','Férias'))+'</p>'+fld('Motivo',sel('motivo',[['Férias','Férias'],['Licença','Licença'],['LTS — Licença para Tratamento de Saúde','LTS — Licença para Tratamento de Saúde'],['Curso','Curso'],['Outro','Outro']]))+obs;}
+  if(t==='operacao'){const iniL=v('data',h);if(!f.v.fim)f.v.fim=iniL;const pad=v('padrao','todos');const evPrev={data:iniL,fim:f.v.fim,padrao:pad,serv:v('servDias','2'),folga:v('folgaDias','1')};return fld('Nome da operação *',inp('nomeOp','text','','placeholder="Ex.: Reforço" autocomplete="off"'))+fld('Cidade (opcional)',inp('cidade','text','','placeholder="Ex.: Sobral" autocomplete="off"'))+'<div class="duo">'+fld('Início',inp('data','date',h))+fld('Fim',inp('fim','date',iniL))+'</div><div class="duo">'+fld('Início do serviço diário',inp('ini','time','07:00'))+fld('Duração do dia (horas)',inp('dur','number','8','min="1" max="24" step="0.5" inputmode="decimal" list="durs-op"'))+'</div><datalist id="durs-op"><option value="6"></option><option value="8"></option><option value="10"></option><option value="12"></option></datalist>'+fld('Padrão interno',sel('padrao',[['todos','Todos os dias'],['1x1','1x1 — 1 dia de serviço, 1 de folga'],['2x2','2x2 — 2 de serviço, 2 de folga'],['2x1','2x1 — 2 de serviço, 1 de folga'],['expediente','Expediente — segunda a sexta'],['personalizado','Personalizado — X de serviço por Y de folga']],true))+(pad==='personalizado'?'<div class="duo">'+fld('Dias de serviço (X)',inp('servDias','number','2','min="1" max="365" step="1" inputmode="numeric"'))+fld('Dias de folga (Y)',inp('folgaDias','number','1','min="0" max="365" step="1" inputmode="numeric"'))+'</div>':'')+'<p class="dica" id="prev-op">'+textoPrevOp(evPrev)+'</p><p class="dica">Durante a operação, a escala normal fica suspensa e volta exatamente como estava ao final. Dia de operação é serviço normal, sem DRSO.</p>'+obs;} const minutos=[[0,'00 min'],[5,'05 min'],[10,'10 min'],[15,'15 min'],[20,'20 min'],[25,'25 min'],[30,'30 min'],[35,'35 min'],[40,'40 min'],[45,'45 min'],[50,'50 min'],[55,'55 min']];
   const saldo=banco();
   const saldoHTML='<div class="banco-saldo"><span>Saldo disponível</span><b>'+(saldo>0?'+':'')+fmtH(saldo)+'</b><small>'+((saldo>0)?'Você pode usar até esse total.':'Adicione horas para começar a usar o banco.')+'</small></div>';
   return saldoHTML+fld('Data',inp('data','date',h))+fld('Movimento',sel('operacao',[['adicionar','Adicionar ao banco'],['usar','Usar do banco']]))+'<div class="duo">'+fld('Horas',inp('horas','number','','min="0" max="99" step="1" inputmode="numeric" placeholder="0"'))+fld('Minutos',sel('minutos',minutos))+'</div><p class="dica">Usar do banco retira esse tempo do saldo. O app não permite usar mais horas do que você tem.</p>'+obs;
@@ -1035,12 +1035,12 @@ function feriadosHTML(){
 }
 function descEv(e){
   if(e.tipo==='extra'){const t=mkTurno(e.data,e.turno,'extra',e);
-    return{k:'extra',tag:'DRSO',tit:fmtBR(e.data)+' · '+t.ini+'–'+t.fim,corpo:fmtH(t.horas)+(e.maj?' ('+fmtH(e.maj)+' com +30%)':'')+' · '+(e.destino==='banco'?'vai para o banco de horas':(e.valor?brl(e.valor):'valor não informado')+(drsoPaga(e)?' · paga em ':' · cai em ')+previsaoPagamento(e.data))};}
-  if(e.tipo==='permuta_assumi'){const turno=e.turno==='custom'?(e.ini+'–'+e.fim):(e.turno==='dia'?'dia':'noite');return{k:'perm',tag:'Permuta',tit:fmtBR(e.data),corpo:'Assumi o serviço de '+esc(e.pessoa)+' ('+turno+') · '+(e.pg==='dinheiro'?(e.valor?brl(e.valor):'valor a definir')+(e.quitada?' · recebido':' · a receber'):(e.quitada?'quitada':'ele me deve um serviço'))};}
-  if(e.tipo==='permuta_cedi')return{k:'perm',tag:'Permuta',tit:fmtBR(e.data),corpo:esc(e.pessoa)+' assumiu o meu serviço · '+(e.pg==='dinheiro'?(e.valor?brl(e.valor):'valor a definir')+(e.quitada?' · pago':' · a pagar'):(e.quitada?'quitada':'eu devo um serviço'))};
-  if(e.tipo==='dispensa')return{k:'canc',tag:'Dispensa',tit:fmtBR(e.data),corpo:esc(e.motivo)};
-  if(e.tipo==='licenca')return{k:'canc',tag:e.motivo,tit:fmtBR(e.data)+' a '+fmtBR(e.fim),corpo:'Serviços da escala suspensos no período'};
-  return{k:'banco',tag:'Banco',tit:fmtBR(e.data),corpo:(e.horas>0?'+':'')+fmtH(e.horas)};
+    return{k:'extra',tag:'DRSO',tit:fmtBRAno(e.data)+' · '+t.ini+'–'+t.fim,corpo:fmtH(t.horas)+(e.maj?' ('+fmtH(e.maj)+' com +30%)':'')+' · '+(e.destino==='banco'?'vai para o banco de horas':(e.valor?brl(e.valor):'valor não informado')+(drsoPaga(e)?' · paga em ':' · cai em ')+previsaoPagamento(e.data))};}
+  if(e.tipo==='permuta_assumi'){const turno=e.turno==='custom'?(e.ini+'–'+e.fim):(e.turno==='dia'?'dia':'noite');return{k:'perm',tag:'Permuta',tit:fmtBRAno(e.data),corpo:'Assumi o serviço de '+esc(e.pessoa)+' ('+turno+') · '+(e.pg==='dinheiro'?(e.valor?brl(e.valor):'valor a definir')+(e.quitada?' · recebido':' · a receber'):(e.quitada?'quitada':'ele me deve um serviço'))};}
+  if(e.tipo==='permuta_cedi')return{k:'perm',tag:'Permuta',tit:fmtBRAno(e.data),corpo:esc(e.pessoa)+' assumiu o meu serviço · '+(e.pg==='dinheiro'?(e.valor?brl(e.valor):'valor a definir')+(e.quitada?' · pago':' · a pagar'):(e.quitada?'quitada':'eu devo um serviço'))};
+  if(e.tipo==='dispensa')return{k:'canc',tag:'Dispensa',tit:fmtBRAno(e.data),corpo:esc(e.motivo)};
+  if(e.tipo==='licenca')return{k:ehLTS(e)?'lts':'canc',tag:e.motivo,tit:fmtBRAno(e.data)+' a '+fmtBR(e.fim),corpo:ehLTS(e)?'Afastado em LTS; serviços suspensos no período e dias na agenda Plantão':'Serviços da escala suspensos no período'};
+  if(e.tipo==='ferias_vendidas')return{k:'feriasvendidas',tag:'Férias vendidas',tit:fmtBR(e.inicio)+' a '+fmtBR(e.fim),corpo:'Conversão de 10 dias em pecúnia · 8 serviços de 8h às '+(e.ini||'07:00')+' (3 serviço · 1 descanso · 3 serviço · 1 descanso · 2 serviço)'+(Number(e.valor)?' · valor da conversão '+brl(Number(e.valor)):'')};if(e.tipo==='operacao'){const c=contagemOperacao(e);const rot={'todos':'todos os dias','1x1':'1x1','2x2':'2x2','2x1':'2x1','expediente':'expediente seg–sex','personalizado':(e.serv||2)+'x'+(e.folga==null?1:e.folga)}[e.padrao||'todos']||e.padrao;return{k:'operacao',tag:'Operação',tit:fmtBRAno(e.data)+' a '+fmtBRAno(e.fim||e.data),corpo:esc(e.nome||'')+(e.cidade?' · '+esc(e.cidade):'')+' · '+(e.ini||'')+' · '+fmtH(Number(e.dur)||8)+' por dia · '+rot+' · '+c.serv+' serviço(s), '+c.folga+' folga(s)'};}return{k:'banco',tag:'Banco',tit:fmtBRAno(e.data),corpo:(e.horas>0?'+':'')+fmtH(e.horas)};
 }
 function itemEv(e){
   const d=descEv(e);
@@ -1057,7 +1057,7 @@ function itemEv(e){
 function viewLancar(){
   const f=ui.form;
   const lista=S.eventos.slice().sort((a,b)=>a.data<b.data?1:a.data>b.data?-1:b.criadoEm-a.criadoEm);
-  return '<h1 class="tit">Lançar</h1><p class="muted">DRSO, permutas, dispensas, férias e ajustes do banco. O que mexe na escala vai sozinho para o Google Agenda.</p>'+
+  return '<h1 class="tit">Lançar</h1><p class="muted">DRSO, permutas, dispensas, férias, operações e ajustes do banco. O que mexe na escala vai sozinho para o Google Agenda.</p>'+
   '<div style="margin-top:14px">'+'<div class="seg" role="group" aria-label="Tipo de lançamento">'+TIPOS_FORM.map(x=>'<button type="button" class="k-'+x[2]+'" data-act="tipo" data-arg="'+x[0]+'" aria-pressed="'+(f.tipo===x[0])+'" aria-label="'+x[3]+'" title="'+x[3]+'"'+(ui.editId&&f.tipo!==x[0]?' disabled':'')+'>'+x[1]+'</button>').join('')+'</div>'+'</div>'+
   '<div class="card" id="form" style="margin-top:10px">'+(ui.editId?'<p class="edit-aviso"><b>Editando lançamento.</b> Mude o que precisar e salve. Os acertos já marcados (recebido/pago/quitada) continuam como estão.</p>':'')+
   campos()+'<p class="erro" id="f-erro" role="alert" hidden></p><button type="button" class="btn" data-act="salvar">'+(ui.editId?'Salvar alterações':'Salvar lançamento')+'</button>'+(ui.editId?'<button type="button" class="btn sec" style="margin-top:8px;width:100%" data-act="cancelar-edicao">Cancelar edição</button>':'')+'</div>'+
@@ -1068,9 +1068,9 @@ function cardAgenda(){
   if(s.estado==='rodando')linha='Sincronizando…'+(s.pendente>0?' faltam '+s.pendente+' alterações (o Google limita o ritmo, então vai por etapas).':' na primeira vez pode levar alguns minutos.');
   else if(s.estado==='erro'||s.erro)linha='<span class="erro" style="margin:0">Não consegui sincronizar: '+esc(s.msg||s.erro||'erro desconhecido')+'.</span>';
   else if(s.pendente>0)linha='Sincronização parcial: faltam <b>'+s.pendente+'</b> alterações. Toque em Sincronizar agora para continuar; de madrugada o app também continua sozinho.';
-  else if(s.ate)linha='Sincronizada até <b class="mono">'+fmtBR(s.ate)+'</b>'+(s.quando?' · última vez em '+esc(s.quando):'')+'.'+(typeof s.criados==='number'?'<br>Última sincronização: '+s.criados+' criados · '+s.atualizados+' atualizados · '+s.removidos+' removidos · '+s.pendente+' pendentes':'');
+  else if(s.ate)linha='Sincronizada até '+fmtBRAno(s.ate)+''+(s.quando?' · última vez em '+esc(s.quando):'')+'.'+(typeof s.criados==='number'?'<br>Última sincronização: '+s.criados+' criados · '+s.atualizados+' atualizados · '+s.removidos+' removidos · '+s.pendente+' pendentes':'');
   else linha='Ainda não sincronizada.';
-  return '<div class="card"><p>'+linha+'</p><p class="dica">Os serviços ficam na agenda <b>Plantão</b> do seu Google Agenda, 60 dias à frente, com avisos. Tudo o que você lança aqui é aplicado lá automaticamente. Eventos dessa agenda que você editar à mão voltam ao normal na próxima sincronização.</p><div class="acoes"><button class="btn" style="width:100%" data-act="sync-agora"'+(s.estado==='rodando'?' disabled':'')+'>Sincronizar agora</button></div></div>';
+  return '<div class="card"><p>'+linha+'</p><p class="dica">Os serviços ficam na agenda Plantão do seu Google Agenda, 60 dias à frente, com avisos. Tudo o que você lança aqui é aplicado lá automaticamente. Eventos dessa agenda que você editar à mão voltam ao normal na próxima sincronização.</p><div class="acoes"><button class="btn" style="width:100%" data-act="sync-agora"'+(s.estado==='rodando'?' disabled':'')+'>Sincronizar agora</button></div></div>';
 }
 function bancoPainelHTML(saldo){
   const mov=S.eventos.filter(e=>e.tipo==='banco'||(e.tipo==='extra'&&e.destino==='banco')||(e.tipo==='dispensa'&&e.motivo==='Folga do banco')).sort((a,b)=>b.data.localeCompare(a.data)||b.criadoEm-a.criadoEm).slice(0,3);
@@ -1079,7 +1079,7 @@ function bancoPainelHTML(saldo){
     if(e.tipo==='banco'){horas=e.horas;rot=e.obs||'Movimento manual';}
     else if(e.tipo==='extra'){horas=mkTurno(e.data,e.turno,'extra',e).horas;rot='DRSO enviada ao banco';}
     else{const t=turnosDoDia(e.data).find(x=>x.cancelado&&x.cancelado.id===e.id);horas=-(t?t.horas:0);rot='Folga do banco';}
-    return '<div class="lin"><span class="d">'+fmtBR(e.data)+'</span><span class="muted" style="min-width:0;flex:1">'+esc(rot)+'</span><b class="mono">'+(horas>0?'+':'')+fmtH(horas)+'</b></div>';
+    return '<div class="lin"><span class="d">'+fmtBRAno(e.data)+'</span><span class="muted" style="min-width:0;flex:1">'+esc(rot)+'</span><b class="mono">'+(horas>0?'+':'')+fmtH(horas)+'</b></div>';
   }).join('');
   return '<div class="card"><p class="mono" style="font-size:26px;font-weight:500">'+(saldo>0?'+':'')+fmtH(saldo)+'</p><p class="muted">Saldo disponível para folgas ou ajustes.</p><button class="btn atalho-banco" data-act="ir-banco">Movimentar banco</button>'+(linha?'<div class="banco-historico"><p class="rot">Últimos movimentos</p><div class="lista">'+linha+'</div></div>':'')+'</div>';
 }
@@ -1090,17 +1090,17 @@ function viewSaldos(){
   const b=banco();
   const pd=permutasDinheiro();
   const resumoFinanceiro='<div class="resumo financeiro"><div class="num"><b>'+brl(totalRec+pd.totalReceber)+'</b><span>a receber</span></div><div class="num"><b>'+brl(pd.totalPagar)+'</b><span>a pagar</span></div><div class="num"><b>'+(b>0?'+':'')+fmtH(b)+'</b><span>banco de horas</span></div></div>';
-  const linPd=(l,rotBtn)=>'<div class="lista">'+l.map(e=>'<div class="lin"><span class="d">'+fmtBR(e.data)+'</span><span class="mono muted" style="font-size:13px">'+esc(e.pessoa)+'</span><span class="h">'+(e.valor?brl(e.valor):'sem valor')+'</span><button class="btn mini sec" data-act="toggle" data-arg="'+e.id+'">'+rotBtn+'</button></div>').join('')+'</div>';
+  const linPd=(l,rotBtn)=>'<div class="lista">'+l.map(e=>'<div class="lin"><span class="d">'+fmtBRAno(e.data)+'</span><span class="mono muted" style="font-size:13px">'+esc(e.pessoa)+'</span><span class="h">'+(e.valor?brl(e.valor):'sem valor')+'</span><button class="btn mini sec" data-act="toggle" data-arg="'+e.id+'">'+rotBtn+'</button></div>').join('')+'</div>';
   const pdHTML=(pd.receber.length||pd.pagar.length)?'<h2 class="sec">Permutas em dinheiro</h2>'+
     (pd.receber.length?'<div class="card"><p class="muted">A receber</p><p class="mono" style="font-size:26px;font-weight:500">'+brl(pd.totalReceber)+'</p></div><div style="height:8px"></div>'+linPd(pd.receber,'Recebido'):'')+
     (pd.pagar.length?'<div style="height:8px"></div><div class="card"><p class="muted">A pagar</p><p class="mono" style="font-size:26px;font-weight:500">'+brl(pd.totalPagar)+'</p></div><div style="height:8px"></div>'+linPd(pd.pagar,'Pago'):''):'';
   const pessoasHTML=lg.length?lg.map(p=>{
     const net=p.assumi.length-p.cedi.length;
     const frase=net>0?esc(p.nome)+' te deve '+net+(net===1?' serviço':' serviços'):net<0?'Você deve '+(-net)+(net===-1?' serviço':' serviços')+' a '+esc(p.nome):esc(p.nome)+': empatados';
-    const ls=p.assumi.map(e=>'<li>Assumi em '+fmtBR(e.data)+' <button class="btn mini sec" data-act="toggle" data-arg="'+e.id+'">Quitar</button></li>').concat(p.cedi.map(e=>'<li>Cedi em '+fmtBR(e.data)+' <button class="btn mini sec" data-act="toggle" data-arg="'+e.id+'">Quitar</button></li>')).join('');
+    const ls=p.assumi.map(e=>'<li>Assumi em '+fmtBRAno(e.data)+' <button class="btn mini sec" data-act="toggle" data-arg="'+e.id+'">Quitar</button></li>').concat(p.cedi.map(e=>'<li>Cedi em '+fmtBRAno(e.data)+' <button class="btn mini sec" data-act="toggle" data-arg="'+e.id+'">Quitar</button></li>')).join('');
     return '<div class="pessoa"><b>'+frase+'</b><ul class="pend-l">'+ls+'</ul></div>';
-  }).join(''):'<p class="muted">Nenhuma permuta em aberto.</p>';
-  const recHTML=rec.length?'<div class="lista">'+rec.map(e=>{const t=mkTurno(e.data,e.turno,'extra',e);return '<div class="lin"><span class="d">'+fmtBR(e.data)+'</span><span class="mono muted" style="font-size:13px">'+t.ini+'–'+t.fim+'</span><span class="h">'+(e.valor?brl(e.valor):'sem valor')+'</span></div>';}).join('')+'</div>':'<p class="muted">Nenhuma DRSO a receber.</p>';
+  }).join(''):'<p class="muted">Nenhuma permuta em aberto.</p><div class="acoes"><button class="btn sec" data-act="lancar-em" data-arg="assumi">Lançar permuta</button></div>';
+  const recHTML=rec.length?'<div class="lista">'+rec.slice().sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:(mkTurno(a.data,a.turno,'extra',a).ini<mkTurno(b.data,b.turno,'extra',b).ini?-1:mkTurno(a.data,a.turno,'extra',a).ini>mkTurno(b.data,b.turno,'extra',b).ini?1:0)).map(e=>{const t=mkTurno(e.data,e.turno,'extra',e);return '<div class="lin"><span class="d">'+fmtBRAno(e.data)+'</span><span class="mono muted" style="font-size:13px">'+t.ini+'–'+t.fim+'</span><span class="h">'+(e.valor?brl(e.valor):'sem valor')+'</span></div>';}).join('')+'</div>':'<p class="muted">Nenhuma DRSO a receber.</p>';
   const porMes={};rec.slice().sort((a,b)=>a.data<b.data?-1:1).forEach(e=>{const k=previsaoPagamento(e.data);(porMes[k]=porMes[k]||{n:0,v:0});porMes[k].n++;porMes[k].v+=e.valor||0;});
   const mesesHTML=Object.keys(porMes).map(k=>'<div class="rel-l"><span>Cai em '+k+' ('+porMes[k].n+')</span><b class="mono">'+brl(porMes[k].v)+'</b></div>').join('');
   return '<h1 class="tit">Saldos</h1>'+resumoFinanceiro+
@@ -1130,29 +1130,29 @@ function viewAjustes(){
   const modNova=ui.modalidadeNova||S.modalidade||'12x24-12x48',plantaoNovo=modNova!=='expediente';
   const tinp=(k,i)=>'<input type="time" data-h="'+k+'|'+i+'" value="'+hd[k][i]+'">';
   const alin=(k,i)=>{const m=(S.alertas&&S.alertas[k]&&S.alertas[k][i])||0;return '<input type="number" min="0" max="72" step="0.5" inputmode="decimal" data-al="'+k+'|'+i+'" value="'+(m?String(m/60):'')+'" placeholder="desligado">';};
-  const mudarHTML='<h2 class="sec">Modalidade da escala</h2><div class="card"><p class="muted">Use quando for transferido para outra escala: ela vale da data informada em diante e preserva a escala anterior. Se a escala anterior foi criada errada, use “Reiniciar escala” mais abaixo.</p><div style="height:6px"></div><label class="fld" style="margin-top:0"><span>Nova modalidade</span><select id="m-modalidade" data-m-modalidade="1">'+mods.map(x=>'<option value="'+x[0]+'"'+(modNova===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></label>'+(modNova==='12x24-12x48'?'<label class="fld"><span>Seu próximo serviço é de</span><select id="m-tipo"><option value="dia">Dia</option><option value="noite">Noite</option></select></label>':'')+'<label class="fld"><span>'+((plantaoNovo?'Data do próximo serviço':'Data de referência'))+'</span><input type="date" id="m-data" value="'+hojeISO()+'"></label>'+(plantaoNovo?'<label class="fld"><span>Horário de início do turno</span><input type="time" id="m-ini" value="'+hd.dia[0]+'"></label>':'')+'<button class="btn" style="margin-top:12px;width:100%" data-act="mudar-modalidade">Aplicar nova modalidade</button></div>';
+  const mudarHTML='<h2 class="sec">Modalidade da escala</h2><div class="card"><p class="muted">Use quando for transferido para outra escala: ela vale da data informada em diante e preserva a escala anterior. Se a escala anterior foi criada errada, use “Reiniciar minha escala”, na Zona de perigo no fim desta tela.</p><div style="height:6px"></div><label class="fld" style="margin-top:0"><span>Nova modalidade</span><select id="m-modalidade" data-m-modalidade="1">'+mods.map(x=>'<option value="'+x[0]+'"'+(modNova===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></label>'+(modNova==='12x24-12x48'?'<label class="fld"><span>Seu próximo serviço é de</span><select id="m-tipo"><option value="dia">Dia</option><option value="noite">Noite</option></select></label>':'')+'<label class="fld"><span>'+((plantaoNovo?'Data do próximo serviço':'Data de referência'))+'</span><input type="date" id="m-data" value="'+hojeISO()+'"></label>'+(plantaoNovo?'<label class="fld"><span>Horário de início do turno</span><input type="time" id="m-ini" value="'+hd.dia[0]+'"></label>':'')+'<button class="btn" style="margin-top:12px;width:100%" data-act="mudar-modalidade">Aplicar nova modalidade</button></div>';
   const doisDiasMesmoHorario=S.modalidade==='2x2-8'||S.modalidade==='2x2-10';
   const horariosHTML=expediente?'<h2 class="sec">Jornada</h2><div class="card"><p><b>Expediente · 08:00–16:30</b></p><p class="dica">O horário do expediente é fixo.</p></div>':doisDiasMesmoHorario?'<h2 class="sec">Turno de trabalho</h2><div class="card"><div class="duo"><label class="fld" style="margin-top:0"><span>Início</span>'+tinp('dia',0)+'</label><label class="fld" style="margin-top:0"><span>Fim</span>'+tinp('dia',1)+'</label></div><p class="dica">Nos dois dias seguidos do 2×2, você entra e sai neste mesmo horário.</p></div>':'<h2 class="sec">Horários dos turnos</h2><div class="card"><div class="duo"><label class="fld" style="margin-top:0"><span>Dia · início</span>'+tinp('dia',0)+'</label><label class="fld" style="margin-top:0"><span>Dia · fim</span>'+tinp('dia',1)+'</label></div><div class="duo"><label class="fld"><span>Noite · início</span>'+tinp('noite',0)+'</label><label class="fld"><span>Noite · fim</span>'+tinp('noite',1)+'</label></div><p class="dica">Fim menor que o início significa que o serviço termina no dia seguinte.</p></div>';
-  const cicloHTML=expediente?'<h2 class="sec">Dias de trabalho</h2><div class="card"><p>O expediente é de segunda a sexta. Sábados, domingos e feriados são folga.</p></div>':'<h2 class="sec">Ciclo da escala</h2><div class="card"><p>Toque em cada posição para alternar entre dia, noite e folga. Cada posição é um dia do calendário.</p><div class="seq">'+ui.draft.seq.map(seqChip).join('')+'</div><div class="acoes par"><button class="btn mini sec" data-act="seq+">+ posição</button><button class="btn mini sec" data-act="seq-">− posição</button></div><label class="fld"><span>A posição 1 cai em</span><input type="date" id="c-desde" value="'+esc(ui.draft.desde)+'"></label><div id="previa" style="margin-top:12px">'+previaCiclo(ui.draft.seq,ui.draft.desde)+'</div><p class="dica">Valem a partir da data escolhida. O passado continua como estava.</p><button class="btn" style="margin-top:12px;width:100%" data-act="salvar-ciclo">Salvar novo ciclo</button></div><h2 class="sec">Ciclos registrados</h2><div class="lista">'+S.ciclos.slice().sort((a,b)=>a.desde<b.desde?-1:a.desde>b.desde?1:0).map(c=>'<div class="lin"><span class="d" style="min-width:0">'+fmtBR(c.desde)+'</span><span class="mono muted" style="font-size:12px">'+c.seq.join(', ')+'</span>'+(S.ciclos.length>1?'<button class="btn mini sec" style="margin-left:auto" data-act="del-ciclo" data-arg="'+c.desde+'">Remover</button>':'')+'</div>').join('')+'</div>';
-  return '<h1 class="tit">Ajustes</h1>'+
+  const cicloHTML=expediente?'<h2 class="sec">Dias de trabalho</h2><div class="card"><p>O expediente é de segunda a sexta. Sábados, domingos e feriados são folga.</p></div>':'<h2 class="sec">Ciclo da escala</h2><div class="card"><p>Toque em cada posição para alternar entre dia, noite e folga. Cada posição é um dia do calendário.</p><div class="seq">'+ui.draft.seq.map(seqChip).join('')+'</div><div class="acoes par"><button class="btn mini sec" data-act="seq+">+ posição</button><button class="btn mini sec" data-act="seq-">− posição</button></div><label class="fld"><span>A posição 1 cai em</span><input type="date" id="c-desde" value="'+esc(ui.draft.desde)+'"></label><div id="previa" style="margin-top:12px">'+previaCiclo(ui.draft.seq,ui.draft.desde)+'</div><p class="dica">Valem a partir da data escolhida. O passado continua como estava.</p><button class="btn" style="margin-top:12px;width:100%" data-act="salvar-ciclo">Salvar novo ciclo</button></div><h2 class="sec">Ciclos registrados</h2><div class="lista">'+S.ciclos.slice().sort((a,b)=>a.desde<b.desde?-1:a.desde>b.desde?1:0).map(c=>'<div class="lin"><span class="d" style="min-width:0">'+fmtBRAno(c.desde)+'</span><span class="mono muted" style="font-size:12px">'+c.seq.join(', ')+'</span>'+(S.ciclos.length>1?'<button class="btn mini sec" style="margin-left:auto" data-act="del-ciclo" data-arg="'+c.desde+'">Remover</button>':'')+'</div>').join('')+'</div>';
+  const zonaHTML='<details class="aj-grupo"'+((ui.confirmReset||ui.confirmApagar)?' open':'')+'><summary>Zona de perigo</summary><div class="aj-corpo"><div class="card zona-perigo"><p class="erro"><b>Atenção:</b> estas ações apagam ou reiniciam dados. Confira antes de confirmar.</p><p><b>Vai começar uma escala nova?</b></p><p class="dica">Você poderá informar novamente a modalidade, a data e o primeiro turno.</p>'+(ui.confirmReset?'<p class="erro">Isso apaga os ciclos da escala antiga, dispensas, férias/licenças (LTS), permutas cedidas, operações e férias vendidas. DRSOs, permutas assumidas, banco de horas, feriados e valor da hora serão preservados.</p><div class="acoes par"><button class="btn perigo" data-act="resetar-escala">Sim, reiniciar escala</button><button class="btn sec" data-act="resetar-cancelar">Cancelar</button></div>':'<button class="btn sec" style="margin-top:12px;width:100%" data-act="resetar-escala">Reiniciar minha escala</button>')+'<p style="margin-top:18px"><b>Apagar todos os dados</b></p>'+(ui.confirmApagar?'<p class="dica" style="margin:0 0 10px">Apaga a escala, todos os lançamentos e a agenda <b>Plantão</b> do Google Agenda. Não dá para desfazer, a não ser importando uma cópia.</p><div class="acoes par" style="margin-top:0"><button class="btn perigo" data-act="apagar-tudo">Apagar tudo</button><button class="btn sec" data-act="apagar-cancelar">Cancelar</button></div>':'<button class="btn sec perigo-txt" data-act="apagar-tudo">Apagar todos os dados</button>')+'</div></div></details>';return '<h1 class="tit">Ajustes</h1>'+
   '<details class="aj-grupo" open><summary>Minha escala</summary><div class="aj-corpo">'+mudarHTML+horariosHTML+'</div></details>'+
   '<details class="aj-grupo"><summary>Avisos no Google Agenda</summary><div class="aj-corpo"><div class="card"><p class="muted">Quantas horas antes do serviço o celular avisa. Deixe vazio para desligar.</p><div class="duo"><label class="fld"><span>Dia · aviso 1 (horas)</span>'+alin('dia',0)+'</label><label class="fld"><span>Dia · aviso 2 (horas)</span>'+alin('dia',1)+'</label></div>'+(expediente?'':'<div class="duo"><label class="fld"><span>Noite · aviso 1 (horas)</span>'+alin('noite',0)+'</label><label class="fld"><span>Noite · aviso 2 (horas)</span>'+alin('noite',1)+'</label></div>')+'</div></div></details>'+
   '<details class="aj-grupo"><summary>Valor da hora de DRSO</summary><div class="aj-corpo"><div class="card"><label class="fld" style="margin-top:0"><span>Seu valor por hora (R$)</span><input type="text" inputmode="decimal" data-vh="1" value="'+(S.valorHora?String(S.valorHora).replace('.',','):'')+'" placeholder="valor da sua graduação"></label><p class="dica">Cada graduação tem um valor. O app calcula a DRSO hora a hora e acrescenta 30% nas horas de sábado, domingo, feriado e madrugada (00h às 05h). Os adicionais não se somam. O valor de cada DRSO fica gravado na hora do lançamento.</p></div></div></details>'+
   '<details class="aj-grupo"><summary>Feriados</summary><div class="aj-corpo"><div class="card"><p class="muted">Cada feriado pode contar ou não com o adicional de 30%. Escolha em cada um. Confira e ajuste.</p>'+feriadosHTML()+'<div class="duo" style="margin-top:12px"><label class="fld" style="margin-top:0"><span>Novo feriado</span><input type="date" id="fer-novo"></label><button class="btn sec" style="align-self:end" data-act="fer-add">Adicionar</button></div></div></div></details>'+
   '<details class="aj-grupo"><summary>Ciclo da escala</summary><div class="aj-corpo">'+cicloHTML+'</div></details>'+
-  '<details class="aj-grupo"'+(ui.confirmReset?' open':'')+'><summary>Reiniciar escala</summary><div class="aj-corpo"><div class="card"><p><b>Vai começar uma escala nova?</b></p><p class="dica">Você poderá informar novamente a modalidade, a data e o primeiro turno.</p>'+(ui.confirmReset?'<p class="erro">Isso apaga os ciclos da escala antiga, dispensas, férias/licenças e permutas cedidas. DRSOs, permutas assumidas, banco de horas, feriados e valor da hora serão preservados.</p><div class="acoes par"><button class="btn perigo" data-act="resetar-escala">Sim, reiniciar escala</button><button class="btn sec" data-act="resetar-cancelar">Cancelar</button></div>':'<button class="btn sec" style="margin-top:12px;width:100%" data-act="resetar-escala">Reiniciar minha escala</button>')+'</div></div></details>'+
+  ''+
   '<details class="aj-grupo"><summary>Conta</summary><div class="aj-corpo"><div class="card"><p class="muted" style="margin:0">Conectado como</p><p style="margin:4px 0 0"><b>'+esc(ui.email||'sua conta Google')+'</b></p><p class="dica">Trocar de conta abre a escolha de contas do Google. Sair do Google encerra a sessão em todos os apps deste navegador: use em aparelho compartilhado. Seus dados continuam guardados na conta.</p><div class="acoes par"><a class="btn sec" href="'+esc(urlTrocarConta())+'" target="_top" rel="noopener">Trocar de conta</a><a class="btn sec" href="https://accounts.google.com/Logout" target="_top" rel="noopener">Sair do Google</a></div></div></div></details>'+
   '<details class="aj-grupo"><summary>Dados e privacidade</summary><div class="aj-corpo"><h2 class="sec">Privacidade</h2><div class="card priv">'+
   '<p><b>Onde ficam seus dados.</b> A escala, os lançamentos e os ajustes ficam guardados na sua conta Google, no espaço deste app. O app não envia seus lançamentos para ninguém.</p>'+
   '<p><b>Google Agenda.</b> O app cria a agenda <b>Plantão</b> e só tem acesso a ela. Suas outras agendas ele não vê nem altera.</p>'+
   '<p><b>O que o autor do app vê.</b> Seu e-mail (para liberar o acesso), a data do último acesso, quantas vezes você abriu o app, quantos lançamentos tem e se a escala já está configurada. Nunca o conteúdo: datas, valores e nomes ficam só com você.</p>'+
   '<p><b>Atualização de madrugada.</b> Às 3h o app atualiza a agenda Plantão com os próximos 60 dias, mesmo com o celular desligado. É para isso a permissão de executar quando você não está presente.</p>'+
-  '<p><b>Para sair.</b> "Apagar tudo", logo abaixo, remove seus dados e a agenda Plantão. Depois, em <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>, você tira o acesso do app.</p>'+
+  '<p><b>Para sair.</b> "Apagar tudo", na Zona de perigo no fim desta tela, remove seus dados e a agenda Plantão. Depois, em <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>, você tira o acesso do app.</p>'+
   '<p class="muted">O código do app é aberto: <a href="https://github.com/edu-estudos-dev/escala-plantao" target="_blank" rel="noopener">github.com/edu-estudos-dev/escala-plantao</a>.</p></div>'+
   '<h2 class="sec">Seus dados</h2><div class="card"><p class="muted">Salvos na sua conta Google, dentro deste aplicativo. Só você tem acesso aos seus lançamentos. Exporte uma cópia de vez em quando: o arquivo restaura tudo se algo der errado ou se você trocar de conta.</p>'+resumoBackup()+
   '<div class="acoes par"><button class="btn sec" data-act="exportar">Exportar cópia</button><label class="btn sec" style="cursor:pointer">Importar cópia<input type="file" id="imp" accept=".json,application/json" hidden></label></div>'+
   (ui.imp?'<p class="dica">O arquivo tem '+ui.imp.ciclos.length+' ciclo(s) e '+ui.imp.eventos.length+' lançamento(s). Importar <b>substitui tudo</b> o que está no app.</p><div class="acoes par"><button class="btn perigo" data-act="imp-ok">Substituir tudo</button><button class="btn sec" data-act="imp-cancelar">Cancelar</button></div>':'')+
-  '<div class="zona-perigo">'+(ui.confirmApagar?'<p class="dica" style="margin:0 0 10px">Apaga a escala, todos os lançamentos e a agenda <b>Plantão</b> do Google Agenda. Não dá para desfazer, a não ser importando uma cópia.</p><div class="acoes par" style="margin-top:0"><button class="btn perigo" data-act="apagar-tudo">Apagar tudo</button><button class="btn sec" data-act="apagar-cancelar">Cancelar</button></div>':'<button class="btn sec perigo-txt" data-act="apagar-tudo">Apagar todos os dados</button>')+'</div></div></div></details>';
+  '</div></div></details>'+zonaHTML;
 }
 function viewAdmin(){
   if(ui.adminCarregando)return'<h1 class="tit">Painel administrativo</h1><p class="muted">Carregando usuários…</p>';
@@ -1184,8 +1184,8 @@ function abrirSheet(s,manter){
   ui.dia=s;const h=hojeISO();
   const ts=turnosDoDia(s);
   const saiu=ativosDoDia(addDias(s,-1)).find(t=>t.dataFim===s);
-  const evs=S.eventos.filter(e=>e.data===s||(e.tipo==='licenca'&&e.data<=s&&s<=e.fim));
-  const temEscala=ts.some(t=>t.origem==='escala'&&!t.cancelado);
+  const evs=S.eventos.filter(e=>e.data===s||((e.tipo==='licenca'||e.tipo==='operacao')&&e.data<=s&&s<=e.fim));
+  const temEscala=ts.some(t=>t.origem==='escala'&&!t.cancelado);const emOp=!!operacaoDoDia(s);const temOp=ts.some(t=>t.origem==='operacao'&&!t.cancelado);
   let corpo=ts.length?ts.map(t=>{
     const k=t.cancelado?(ehAtestado(t.cancelado)?'k-atestado':'k-canc'):'k-'+klass(t);
     const mot=t.cancelado?' · '+esc(descEv(t.cancelado).tag.toLowerCase()):'';
@@ -1193,9 +1193,9 @@ function abrirSheet(s,manter){
   }).join(''):'<div class="lin"><span class="tag k-folga" style="background:var(--surface2);color:var(--muted)">Folga</span><span class="muted">Sem serviço neste dia</span></div>';
   if(saiu)corpo+='<p class="dica">O serviço da noite anterior termina às '+saiu.fim+' deste dia.</p>';
   if(evs.length)corpo+='<h2 class="sec" style="margin-top:16px">Lançamentos</h2><div class="lista">'+evs.map(e=>{const d=descEv(e);const cd=ui.confirmDel===e.id;return '<div class="lin ev-lin"><span class="tag k-'+d.k+'">'+esc(d.tag)+'</span><span style="min-width:0;flex:1">'+d.corpo+'</span><span class="ev-acoes"><button class="btn mini sec" data-act="editar" data-arg="'+e.id+'">Editar</button><button class="btn mini '+(cd?'perigo':'sec')+'" data-act="del" data-arg="'+e.id+'">'+(cd?'Confirmar':'Excluir')+'</button></span></div>';}).join('')+'</div>';
-  if(temEscala)corpo+='<p class="dica">Este serviço é calculado pelo ciclo. Para removê-lo só neste dia, use “Excluir este dia”; para refazer a escala inteira, use “Ajustar escala”.</p>';
-  const b1=temEscala?'<button class="btn sec mini" data-act="lancar-em" data-arg="assumi|'+s+'">Permuta</button><button class="btn sec mini" data-act="lancar-em" data-arg="dispensa|'+s+'">Excluir este dia</button><button class="btn sec mini" data-act="lancar-em" data-arg="cedi|'+s+'">Colega assume</button><button class="btn sec mini" data-act="ajustar-escala">Ajustar escala</button>':'<button class="btn sec mini" data-act="lancar-em" data-arg="extra|'+s+'">DRSO</button><button class="btn sec mini" data-act="lancar-em" data-arg="assumi|'+s+'">Assumir de colega</button>';
-  $('#painel').innerHTML='<h3 id="sheet-t">'+esc(DSEM[dow(s)]+', '+parse(s).d+' de '+MESES[parse(s).m-1])+(s===h?' · hoje':'')+'</h3>'+corpo+'<div class="acoes par">'+b1+'<button class="btn mini inteiro" data-act="fechar">Voltar</button></div>';
+  if(temEscala)corpo+='<p class="dica">Este serviço é calculado pelo ciclo. Para removê-lo só neste dia, use “Dispensa / atestado”; para refazer a escala inteira, use “Ajustar escala”.</p>';
+  let b1=temEscala?'<button class="btn sec mini" data-act="lancar-em" data-arg="assumi|'+s+'">Permuta</button><button class="btn sec mini" data-act="lancar-em" data-arg="dispensa|'+s+'">Dispensa / atestado</button><button class="btn sec mini" data-act="lancar-em" data-arg="licenca|'+s+'">Férias / licença</button><button class="btn sec mini" data-act="lancar-em" data-arg="cedi|'+s+'">Colega assume</button><button class="btn sec mini" data-act="ajustar-escala">Ajustar escala</button>':'<button class="btn sec mini" data-act="lancar-em" data-arg="extra|'+s+'">DRSO</button><button class="btn sec mini" data-act="lancar-em" data-arg="dispensa|'+s+'">Dispensa / atestado</button><button class="btn sec mini" data-act="lancar-em" data-arg="assumi|'+s+'">Assumir de colega</button><button class="btn sec mini" data-act="lancar-em" data-arg="licenca|'+s+'">Férias / licença</button>';
+  if(emOp){b1=(temOp?'<button class="btn sec mini" data-act="lancar-em" data-arg="dispensa|'+s+'">Dispensa / atestado</button><button class="btn sec mini" data-act="lancar-em" data-arg="cedi|'+s+'">Colega assume</button>':'<button class="btn sec mini" data-act="lancar-em" data-arg="dispensa|'+s+'">Atestado / dispensa</button>')+'<button class="btn sec mini" data-act="lancar-em" data-arg="extra|'+s+'">DRSO</button><button class="btn sec mini" data-act="lancar-em" data-arg="assumi|'+s+'">Assumir de colega</button>';corpo+='<p class="dica">Dia dentro de uma operação: a escala normal está suspensa neste período.</p>';}$('#painel').innerHTML='<h3 id="sheet-t">'+esc(DSEM[dow(s)]+', '+parse(s).d+' de '+MESES[parse(s).m-1])+(s===h?' · hoje':'')+'</h3>'+corpo+'<div class="acoes par">'+b1+'<button class="btn mini inteiro" data-act="fechar">Voltar</button></div>';
   $('#sheet').hidden=false;
   if(!manter)gravarNav(false);
   if(!manter){const f=$('#painel .btn.mini:last-child');if(f)f.focus();}
@@ -1206,12 +1206,12 @@ function fecharSheet(){$('#sheet').hidden=true;ui.dia=null;}
 function lerForm(){
   document.querySelectorAll('#form [data-f]').forEach(el=>{ui.form.v[el.dataset.f]=el.value;});
 }
-function numBR(x){
+function guardarDataForm(){if(ui.editId)return;const t=ui.form.tipo,m=ui.datasForm[t]=ui.datasForm[t]||{};m.data=ui.form.v.data||'';if(t==='licenca')m.fim=ui.form.v.fim||'';}function aplicarDataForm(t){const m=ui.datasForm[t]||{};ui.form.v.data=m.data||hojeISO();if(t==='licenca')ui.form.v.fim=m.fim||ui.form.v.data;else delete ui.form.v.fim;}function numBR(x){
   x=String(x||'').trim();if(!x)return null;
   if(x.indexOf(',')>=0)x=x.replace(/\./g,'').replace(',','.');
   const n=parseFloat(x);return isFinite(n)?n:null;
 }
-function erroForm(msg){const el=$('#f-erro');el.textContent=msg;el.hidden=false;el.scrollIntoView({block:'nearest'});return false;}
+function erroForm(msg){toast(msg);clearTimeout(toast.t);toast.t=setTimeout(function(){const t=$('#toast');if(t)t.classList.remove('show');},12000);const el=$('#f-erro');if(!el)return false;el.textContent=msg;el.hidden=false;el.scrollIntoView({block:'center'});return false;}
 function salvarForm(){
   const antes=chavesChoque();
   const velho=ui.editId?S.eventos.find(x=>x.id===ui.editId):null;
@@ -1224,7 +1224,7 @@ function salvarForm(){
 function formDoEvento(e){
   const v={data:e.data,obs:e.obs||''};let tipo=e.tipo,sub;
   if(e.tipo==='extra'){
-    v.ini=e.ini;v.dur=String(e.dur||8);v.fer=e.fer||'';v.destino=e.destino||'pagamento';
+    v.ini=e.ini;v.dur=String(e.dur||8);v.fer=e.fer||'';v.destino='pagamento';
     const auto=S.valorHora?calcDRSO(mkTurno(e.data,'custom','extra',{ini:e.ini,fim:e.fim,fer:e.fer||''})).valor:null;
     v.valor=(e.valor!==null&&e.valor!==undefined&&e.valor!==auto)?String(e.valor).replace('.',','):'';
   }else if(e.tipo==='permuta_assumi'||e.tipo==='permuta_cedi'){
@@ -1232,7 +1232,7 @@ function formDoEvento(e){
     v.pessoa=e.pessoa;v.pg=e.pg||'servico';v.valorpg=e.valor?String(e.valor).replace('.',','):'';if(e.turno)v.turno=e.turno;if(e.turno==='custom'){v.ini=e.ini;v.dur=String(e.dur||10);}
   }else if(e.tipo==='dispensa'){v.motivo=e.motivo;}
   else if(e.tipo==='licenca'){v.fim=e.fim;v.motivo=e.motivo;}
-  else if(e.tipo==='banco'){
+  else if(e.tipo==='ferias_vendidas'){v.data=e.inicio;v.ini=e.ini||'07:00';v.valor=e.valor==null?'':String(e.valor).replace('.',',');}else if(e.tipo==='operacao'){v.nomeOp=e.nome||'';v.cidade=e.cidade||'';v.fim=e.fim;v.ini=e.ini||'07:00';v.dur=String(e.dur||8);v.padrao=e.padrao||'todos';v.servDias=String(e.serv||2);v.folgaDias=String(e.folga==null?1:e.folga);}else if(e.tipo==='banco'){
     const total=Math.round(Math.abs(e.horas)*60);
     v.horas=String(Math.floor(total/60));v.minutos=String(total%60);v.operacao=e.horas<0?'usar':'adicionar';
   }
@@ -1243,22 +1243,22 @@ function salvarForm_(velho,antes){
   const f=ui.form,v=f.v,t=f.tipo,h=hojeISO();
   const data=v.data||h;
   const base={id:velho?velho.id:uid(),criadoEm:velho?velho.criadoEm:Date.now(),obs:(v.obs||'').trim()};
-  let ev=null;
+  let ev=null,diasExtraDisp=[],diasIgnoradosDisp=[],primeiroDiaDisp=null;
   if(!data)return erroForm('Informe a data.');
   if(t==='extra'||(t==='permuta'&&f.sub==='assumi')){
     let turno=v.turno||'dia';
     if(t==='extra'){
       turno='custom';
-      const ini=v.ini||'07:00',dur=Math.min(12,Math.max(6,Number(v.dur||8)));
+      if(velho&&velho.tipo==='extra'&&velho.destino==='banco'&&!confirm('Este lançamento antigo estava como banco de horas. Ao salvar, ele passa a ser DRSO em dinheiro e as horas saem do banco. Continuar?'))return erroForm('Nada foi alterado: o lançamento continua como banco de horas.');const ini=v.ini||'07:00',dur=Math.min(12,Math.max(6,Number(v.dur||8)));
       const pm=ini.split(':').map(Number),tot=(pm[0]*60+pm[1]+Math.round(dur*60))%1440;
       const fimH=pad(Math.floor(tot/60))+':'+pad(tot%60);
       const fer=v.fer||'';
-      const cc=calcDRSO(mkTurno(data,'custom','extra',{ini,fim:fimH,fer}));
+      let valorDigitado=numBR(v.valor);if(valorDigitado!=null&&valorDigitado<0)return erroForm('O valor não pode ser negativo.');let vhAtual=Number(S.valorHora)||0,vhPendente=null;if(!(vhAtual>0)){const vhNovo=numBR(v.vhForm);if(vhNovo==null||!(vhNovo>0))return erroForm('Informe o valor da hora (depende da sua graduação) para lançar a DRSO em dinheiro. Ele fica salvo para as próximas.');if(vhNovo!=null&&vhNovo>0){vhPendente=vhNovo;vhAtual=vhNovo;S.valorHora=vhNovo;}}const cc=calcDRSO(mkTurno(data,'custom','extra',{ini,fim:fimH,fer}));
       let valor=numBR(v.valor);
-      if(valor===null&&S.valorHora)valor=cc.valor;
+      if(valor!=null&&String(v.valor||'').trim()&&vhAtual>0&&Math.abs(valor-vhAtual)<=0.01&&(cc.horas>1||Math.abs(cc.valor-valor)>0.01)&&!confirm('O valor total informado ('+brl(valor)+') é igual ao valor de 1 hora. Se a ideia era o app calcular pelo total de horas, apague o campo VALOR e salve de novo. Salvar assim mesmo?')){if(vhPendente!=null)S.valorHora=null;return erroForm('Confira o campo VALOR: apague para o app calcular pelo total de horas, ou salve de novo e confirme para manter.');}if(valor===null&&S.valorHora)valor=cc.valor;
       // o valor da hora depende da graduação: sem ele (e sem valor digitado) não há como calcular a DRSO paga
-      if(valor===null&&(v.destino||'pagamento')!=='banco')return erroForm('Coloque o valor da sua hora em Ajustes (depende da sua graduação) ou digite o valor desta DRSO.');
-      ev={...base,tipo:'extra',data,turno,ini,fim:fimH,dur,destino:v.destino||'pagamento',pago:false,valor,maj:cc.maj,fer,vh:S.valorHora||null};
+      if(valor===null)return erroForm('Informe o valor da hora (depende da sua graduação) para lançar a DRSO em dinheiro.');
+      ev={...base,tipo:'extra',data,turno,ini,fim:fimH,dur,destino:'pagamento',pago:false,valor,maj:cc.maj,fer,vh:S.valorHora||null};
       if(ev.valor!==null&&ev.valor<0)return erroForm('O valor não pode ser negativo.');
     }else{
       const pessoa=(v.pessoa||'').trim();
@@ -1273,45 +1273,45 @@ function salvarForm_(velho,antes){
       }
       ev={...base,tipo:'permuta_assumi',data,turno,ini,fim,dur,pessoa,pg,valor:vpg,quitada:false};
     }
-    const novo=mkTurno(data,turno,t==='extra'?'extra':'permuta',ev);
+    if(t==='extra'&&feriasVendidasDoDia(data))return erroForm('Dentro da venda de férias não pode tirar DRSO.');const novo=mkTurno(data,turno,t==='extra'?'extra':'permuta',ev);
     const c=conflito(novo);
     if(c)return erroForm('Esse horário bate com outro serviço seu ('+fmtBR(c.data)+', '+c.ini+'–'+c.fim+').');
   }else if(t==='permuta'){
     const pessoa=(v.pessoa||'').trim();
     if(!pessoa)return erroForm('Informe o nome do colega.');
-    const sv=turnosDoDia(data).find(x=>x.origem==='escala'&&!x.cancelado);
-    if(!sv)return erroForm('Você não tem serviço da escala em '+fmtBR(data)+'.');
+    const sv=turnosDoDia(data).find(x=>(x.origem==='escala'||x.origem==='operacao'||x.origem==='ferias_vendidas')&&!x.cancelado);
+    if(!sv)return erroForm('Você não tem serviço da escala nem da operação em '+fmtBR(data)+'.');
     const pg=v.pg==='dinheiro'?'dinheiro':'servico',vpg=pg==='dinheiro'?numBR(v.valorpg):null;
     if(vpg!==null&&vpg<0)return erroForm('O valor não pode ser negativo.');
     ev={...base,tipo:'permuta_cedi',data,pessoa,pg,valor:vpg,quitada:false};
   }else if(t==='dispensa'){
-    const sv=turnosDoDia(data).find(x=>x.origem==='escala'&&!x.cancelado);
-    if(!sv)return erroForm('Você não tem serviço da escala em '+fmtBR(data)+'.');
+    const motDisp=v.motivo||'Dispensa';const ndDisp=velho?1:Number((v.dias===undefined||v.dias==='')?1:v.dias);if(!Number.isInteger(ndDisp)||ndDisp<1||ndDisp>365)return erroForm('Informe quantos dias: um número inteiro de 1 a 365.');if(motDisp==='Folga do banco'&&ndDisp>1)return erroForm('Folga do banco de horas é lançada um dia por vez, para descontar o saldo de cada serviço.');let sv=null;const diasDisp=[];for(let i=0;i<ndDisp;i++){const diaDisp=addDias(data,i),svDia=turnosDoDia(diaDisp).find(x=>(x.origem==='escala'||x.origem==='operacao'||x.origem==='ferias_vendidas')&&!x.cancelado);if(motDisp==='Folga do banco'){if(svDia){diasDisp.push(diaDisp);sv=svDia;}continue;}const jaDisp=S.eventos.some(e=>e.tipo==='dispensa'&&e.data===diaDisp&&(!velho||e.id!==velho.id)),emLic=S.eventos.some(e=>e.tipo==='licenca'&&e.data<=diaDisp&&diaDisp<=e.fim)&&!(feriasVendidasDoDia(diaDisp)&&feriasVendidasDoDia(diaDisp).servico),cedi=S.eventos.some(e=>e.tipo==='permuta_cedi'&&e.data===diaDisp);if(jaDisp||emLic||cedi){diasIgnoradosDisp.push(diaDisp);continue;}diasDisp.push(diaDisp);if(svDia&&!sv)sv=svDia;}primeiroDiaDisp=diasDisp[0]||null;diasExtraDisp=diasDisp.slice(1);
+    if(motDisp==='Folga do banco'&&!sv)return erroForm('Folga do banco de horas só dispensa dia de serviço da escala ou da operação: em '+fmtBR(data)+' você não tem serviço para dispensar. Para atestado ou dispensa em dia de folga, escolha outro motivo.');if(!diasDisp.length)return erroForm(ndDisp>1?'Nenhum dia pôde ser lançado: todos os dias do período já têm dispensa/atestado ou estão em férias/licença.':'Nenhum dia pôde ser lançado: em '+fmtBR(data)+' já há dispensa/atestado ou o dia está em férias/licença.');
     if((v.motivo||'Dispensa')==='Folga do banco'&&!podeUsarBanco(sv.horas))return erroForm('Saldo insuficiente no banco. Você tem '+fmtH(banco())+' e essa folga usa '+fmtH(sv.horas)+'.');
-    ev={...base,tipo:'dispensa',data,motivo:v.motivo||'Dispensa'};
+    ev={...base,tipo:'dispensa',data:primeiroDiaDisp||data,motivo:motDisp};
     if(ev.motivo==='Folga do banco')ev.bancoHoras=sv.horas;
   }else if(t==='licenca'){
     const fim=v.fim||data;
     if(fim<data)return erroForm('O fim precisa ser igual ou depois do início.');
-    const dentro=S.eventos.find(e=>(e.tipo==='dispensa'||e.tipo==='permuta_cedi')&&e.data>=data&&e.data<=fim&&(!velho||e.id!==velho.id));
+    const dentro=S.eventos.find(e=>(e.tipo==='dispensa'||e.tipo==='permuta_cedi')&&e.data>=data&&e.data<=fim&&(!velho||e.id!==velho.id)&&!(feriasVendidasDoDia(e.data)&&feriasVendidasDoDia(e.data).servico));
     if(dentro)return erroForm('Já há '+(e=>e.tipo==='permuta_cedi'?'uma permuta cedida':ehAtestado(e)?'um atestado':'uma dispensa')(dentro)+' em '+fmtBR(dentro.data)+', dentro desse período. Exclua esse lançamento antes de lançar as férias/licença.');
-    ev={...base,tipo:'licenca',data,fim,motivo:v.motivo||'Férias'};
+    const fvLic=v.motivo!=='Férias'?S.eventos.find(e=>e.tipo==='ferias_vendidas'&&e.inicio<=fim&&data<=e.fim):null;if(fvLic)return erroForm('Este período sobrepõe a venda de férias ('+fmtBR(fvLic.inicio)+' a '+fmtBR(fvLic.fim)+'). Licença/LTS não pode sobrepor a venda de férias.');const outraLic=S.eventos.find(e=>e.tipo==='licenca'&&e.data<=fim&&(e.fim||e.data)>=data&&e.id!==velho?.id&&(ehLTS({tipo:'licenca',motivo:v.motivo})||ehLTS(e)));if(outraLic)return erroForm('Já há '+String(outraLic.motivo||'férias/licença')+' de '+fmtBR(outraLic.data)+' a '+fmtBR(outraLic.fim||outraLic.data)+' sobrepondo esse período. Exclua ou edite esse lançamento antes de lançar a LTS.');const opLic=S.eventos.find(e=>e.tipo==='operacao'&&e.data<=fim&&(e.fim||e.data)>=data);if(opLic)return erroForm('Este período sobrepõe a operação '+(opLic.nome||'')+' ('+fmtBR(opLic.data)+' a '+fmtBR(opLic.fim||opLic.data)+'). Férias, licença ou LTS não podem sobrepor uma operação.');ev={...base,tipo:'licenca',data,fim,motivo:v.motivo||'Férias'};
   }else{
-    const horas=horasMinutosBanco(v.horas,v.minutos);
+    if(t==='ferias_vendidas'){const iniFV=v.data,fimFV=addDias(iniFV,9),horaFV=v.ini||'07:00';if(!iniFV)return erroForm('Informe o início dos 10 dias vendidos.');if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(horaFV))return erroForm('Informe o horário de início do serviço diário.');const valorTxt=String(v.valor||'').trim();let valorFV=null;if(valorTxt){valorFV=Number(valorTxt.replace(/\./g,'').replace(',','.'));if(!isFinite(valorFV)||valorFV<0)return erroForm('Informe um valor válido para a conversão, ou deixe em branco.');}const outraFV=S.eventos.find(e=>e.tipo==='ferias_vendidas'&&e.id!==velho?.id&&e.inicio<=fimFV&&iniFV<=e.fim);if(outraFV)return erroForm('Este período sobrepõe outra venda de férias ('+fmtBR(outraFV.inicio)+' a '+fmtBR(outraFV.fim)+'). Vendas de férias não podem se sobrepor.');const opFV=S.eventos.find(e=>e.tipo==='operacao'&&e.data<=fimFV&&iniFV<=e.fim);if(opFV)return erroForm('Este período sobrepõe a operação '+(opFV.nome||'')+' ('+fmtBR(opFV.data)+' a '+fmtBR(opFV.fim)+'). Exclua ou edite a operação antes de lançar a venda de férias.');const licFV=S.eventos.find(e=>e.tipo==='licenca'&&e.motivo!=='Férias'&&e.data<=fimFV&&iniFV<=e.fim);if(licFV)return erroForm('Este período sobrepõe '+(licFV.motivo||'licença/LTS')+' ('+fmtBR(licFV.data)+' a '+fmtBR(licFV.fim)+'). A venda de férias só se encaixa em férias; exclua ou edite esse lançamento antes.');const drsoFV=S.eventos.find(e=>e.tipo==='extra'&&e.data>=iniFV&&e.data<=fimFV);if(drsoFV)return erroForm('Dentro da venda de férias não pode tirar DRSO. Já há DRSO em '+fmtBR(drsoFV.data)+'; exclua a DRSO antes de lançar a venda de férias.');ev={...base,tipo:'ferias_vendidas',data:iniFV,inicio:iniFV,fim:fimFV,ini:horaFV,dur:8,valor:valorFV};}else if(t==='operacao'){const nomeOp=(v.nomeOp||'').trim();if(!nomeOp)return erroForm('Informe o nome da operação (ex.: Reforço).');const cidade=(v.cidade||'').trim();const fim=v.fim||data;if(fim<data)return erroForm('O FIM da operação não pode ser antes do INÍCIO. Confira o período.');const ini=v.ini||'';if(!/^\d\d:\d\d$/.test(ini))return erroForm('Informe o horário de início do serviço diário da operação.');const dur=Number(String(v.dur||'').replace(',','.'));if(!Number.isFinite(dur)||dur<=0||dur>24)return erroForm('A duração do dia de operação deve ser maior que 0 e no máximo 24h (ex.: 6, 8, 10 ou 12).');const padrao=v.padrao||'todos';if(['todos','1x1','2x2','2x1','expediente','personalizado'].indexOf(padrao)<0)return erroForm('Escolha o padrão interno da operação.');const serv=parseInt(v.servDias,10),folga=parseInt(v.folgaDias,10);if(padrao==='personalizado'&&(!(serv>=1)||!(folga>=0)))return erroForm('No padrão personalizado, informe dias de serviço (1 ou mais) e de folga (0 ou mais).');const outraOp=S.eventos.find(e=>e.tipo==='operacao'&&e.data<=fim&&(e.fim||e.data)>=data&&(!velho||e.id!==velho.id));if(outraOp)return erroForm('Este período sobrepõe a operação '+(outraOp.nome||'')+' ('+fmtBR(outraOp.data)+' a '+fmtBR(outraOp.fim||outraOp.data)+'). Operações não podem se sobrepor.');const fvOp=S.eventos.find(e=>e.tipo==='ferias_vendidas'&&e.inicio<=fim&&data<=e.fim);if(fvOp)return erroForm('Este período sobrepõe a venda de férias ('+fmtBR(fvOp.inicio)+' a '+fmtBR(fvOp.fim)+'). Operação não pode sobrepor a venda de férias.');const licOp=S.eventos.find(e=>e.tipo==='licenca'&&e.data<=fim&&(e.fim||e.data)>=data);if(licOp)return erroForm('Este período sobrepõe '+(licOp.motivo||'férias/licença')+' ('+fmtBR(licOp.data)+' a '+fmtBR(licOp.fim||licOp.data)+'). Operação não pode sobrepor férias, licença ou LTS.');ev={...base,tipo:'operacao',data,fim,nome:nomeOp,cidade:cidade,ini:ini,dur:dur,padrao:padrao,serv:serv>=1?serv:2,folga:folga>=0?folga:1};}else{const horas=horasMinutosBanco(v.horas,v.minutos);
     if(horas===null)return erroForm('Informe pelo menos 1 minuto para o banco.');
     const usando=v.operacao==='usar';
     if(usando&&!podeUsarBanco(horas))return erroForm('Saldo insuficiente no banco. Você tem '+fmtH(banco())+'.');
-    ev={...base,tipo:'banco',data,horas:usando?-horas:horas};
+    ev={...base,tipo:'banco',data,horas:usando?-horas:horas};}
   }
   if(velho){if(ev.tipo==='extra')ev.pago=!!velho.pago;else if('quitada' in ev)ev.quitada=!!velho.quitada;}
-  S.eventos.push(ev);
+  S.eventos.push(ev);diasExtraDisp.forEach(dia=>S.eventos.push({...base,id:uid(),tipo:'dispensa',data:dia,motivo:ev.motivo}));
   const nc=novosChoques(antes);
   const bloqueio=nc.find(c=>!c.desc);
-  if(bloqueio){S.eventos.pop();return erroForm(msgChoque(bloqueio));}
+  if(bloqueio){S.eventos.splice(S.eventos.length-1-diasExtraDisp.length,1+diasExtraDisp.length);const mChoque=msgChoque(bloqueio);toast(mChoque);return erroForm(mChoque);}
   const aviso=nc.find(c=>c.desc);
   ui.form.v={};
   salvar(ev.tipo!=='banco');render();
-  toast(aviso?'Lançamento salvo. Atenção: '+msgChoque(aviso):(velho?'Lançamento atualizado. Atualizando a Agenda…':(ev.tipo!=='banco'?'Lançamento salvo. Atualizando a Agenda…':'Lançamento salvo.')));
+  toast(aviso?'Lançamento salvo. Atenção: '+msgChoque(aviso):((diasExtraDisp.length||diasIgnoradosDisp.length)?(diasExtraDisp.length+1)+' lançamento(s) salvo(s).'+(diasIgnoradosDisp.length?' Dias já dispensados ou em férias/licença ignorados: '+diasIgnoradosDisp.map(fmtBR).join(', ')+'.':'')+' Atualizando a Agenda...':velho?'Lançamento atualizado. Atualizando a Agenda…':(ev.tipo!=='banco'?'Lançamento salvo. Atualizando a Agenda…':'Lançamento salvo.')));
   return true;
 }
 /* ---------- salvar no servidor e sincronizar a Agenda ---------- */
@@ -1414,8 +1414,8 @@ function csvMes(ano,mes){
   const q=x=>'"'+csvSeguro(x).replace(/"/g,'""')+'"';
   const lin=[['Data','Dia da semana','Turno','Início','Fim','Horas','Origem','Detalhe'].map(q).join(';')];
   for(const t of r.rows.slice().sort((a,b)=>a.a-b.a)){
-    const det=t.ev?(t.ev.pessoa?'Colega: '+t.ev.pessoa:(t.ev.valor?brl(t.ev.valor):''))+(t.ev.obs?' '+t.ev.obs:''):'';
-    lin.push([t.data.split('-').reverse().join('/'),DSEM[dow(t.data)],nomeTurno(t),t.ini,t.fim,String(t.horas).replace('.',','),t.origem==='escala'?'Escala':t.origem==='extra'?'DRSO':'Permuta',det.trim()].map(q).join(';'));
+    const det=t.ev?(t.origem==='operacao'?((t.ev.nome||'')+(t.ev.cidade?' — '+t.ev.cidade:'')):(t.ev.pessoa?'Colega: '+t.ev.pessoa:(t.ev.valor?brl(t.ev.valor):'')))+(t.ev.obs?' '+t.ev.obs:''):'';
+    lin.push([t.data.split('-').reverse().join('/'),DSEM[dow(t.data)],nomeTurno(t),t.ini,t.fim,String(t.horas).replace('.',','),t.origem==='operacao'?'Operação':t.origem==='escala'?'Escala':t.origem==='extra'?'DRSO':'Permuta',det.trim()].map(q).join(';'));
   }
   lin.push('');
   lin.push([q('Total de serviços'),q(r.total)].join(';'));
@@ -1456,7 +1456,7 @@ function resumoBackup(){
   if(backupVencido(ultimo))return '<div class="aviso"><span>Faça uma cópia agora. O arquivo fica só com você e restaura a escala se trocar de conta ou apagar algo sem querer.</span></div>';
   return '<p class="dica">Última cópia neste navegador: '+new Date(ultimo).toLocaleDateString('pt-BR')+'.</p>';
 }
-const TIPOS_EV=['extra','permuta_assumi','permuta_cedi','dispensa','licenca','banco'];
+const TIPOS_EV=['extra','permuta_assumi','permuta_cedi','dispensa','licenca','operacao','ferias_vendidas','banco'];
 /** Aceita a cópia exportada pelo app ({app, dados}) ou o estado puro. Devolve o estado ou null se o arquivo não for válido. */
 function lerCopia(txt){
   let j;try{j=JSON.parse(txt);}catch(e){return null;}
@@ -1465,7 +1465,7 @@ function lerCopia(txt){
   const ehData=s=>{if(!/^\d{4}-\d\d-\d\d$/.test(String(s||'')))return false;const p=s.split('-').map(Number),dt=new Date(p[0],p[1]-1,p[2]);return dt.getFullYear()===p[0]&&dt.getMonth()===p[1]-1&&dt.getDate()===p[2];};
   if(!d.ciclos.every(c=>c&&ehData(c.desde)&&Array.isArray(c.seq)&&c.seq.length&&c.seq.every(x=>['dia','noite','folga'].indexOf(x)>=0)))return null;
   const ids=new Set();
-  if(!d.eventos.every(e=>{if(!e||typeof e.id!=='string'||!e.id||ids.has(e.id)||TIPOS_EV.indexOf(e.tipo)<0||!ehData(e.data))return false;ids.add(e.id);return !(e.tipo==='licenca'&&(!ehData(e.fim)||e.fim<e.data));}))return null;
+  if(!d.eventos.every(e=>{if(!e||typeof e.id!=='string'||!e.id||ids.has(e.id)||TIPOS_EV.indexOf(e.tipo)<0||!ehData(e.data))return false;ids.add(e.id);if(e.tipo==='ferias_vendidas')return ehData(e.inicio)&&e.inicio===e.data&&e.fim===addDias(e.inicio,9)&&/^\d{2}:\d{2}$/.test(String(e.ini||''))&&Number(e.dur)===8&&(e.valor==null||Number.isFinite(Number(e.valor)));return !(e.tipo==='licenca'&&(!ehData(e.fim)||e.fim<e.data));}))return null;
   return d;
 }
 function exportar(){
@@ -1504,13 +1504,13 @@ document.addEventListener('click',e=>{
     case'ajustar-escala':ui.aba='ajustes';ui.draft=null;fecharSheet();render();gravarNav(false);window.scrollTo(0,0);toast('Ajuste o ciclo ou a modalidade da sua escala.');break;
     case'mes-prev':ui.mes--;if(ui.mes<1){ui.mes=12;ui.ano--;}render();gravarNav(false);break;
     case'mes-next':ui.mes++;if(ui.mes>12){ui.mes=1;ui.ano++;}render();gravarNav(false);break;
-    case'tipo':if(ui.editId)break;lerForm();ui.form.tipo=arg;render();break;
+    case'tipo':if(ui.editId)break;lerForm();guardarDataForm();ui.form.tipo=arg;aplicarDataForm(arg);render();break;
     case'sub':if(ui.editId)break;lerForm();ui.form.sub=arg;render();break;
     case'salvar':salvarForm();break;
-    case'ir-banco':ui.aba='lancar';ui.editId=null;ui.form={tipo:'banco',sub:'assumi',v:{}};fecharSheet();render();gravarNav(false);window.scrollTo(0,0);break;
+    case'ir-banco':guardarDataForm();ui.aba='lancar';ui.editId=null;ui.form={tipo:'banco',sub:'assumi',v:{}};aplicarDataForm('banco');fecharSheet();render();gravarNav(false);window.scrollTo(0,0);break;
     case'lancar-em':{
-      const p=arg.split('|');ui.editId=null;ui.form.v={data:p[1]};
-      if(p[0]==='assumi'||p[0]==='cedi'){ui.form.tipo='permuta';ui.form.sub=p[0];}else ui.form.tipo=p[0];
+      const p=arg.split('|');guardarDataForm();ui.editId=null;ui.form.v={data:p[1]};
+      if(p[0]==='assumi'||p[0]==='cedi'){ui.form.tipo='permuta';ui.form.sub=p[0];}else ui.form.tipo=p[0];if(p[1]){ui.datasForm[ui.form.tipo]={data:p[1]};if(ui.form.tipo==='licenca')ui.datasForm[ui.form.tipo].fim=p[1];}else aplicarDataForm(ui.form.tipo);
       fecharSheet();ui.aba='lancar';render();gravarNav(false);window.scrollTo(0,0);break;
     }
     case'editar':{
@@ -1630,8 +1630,8 @@ document.addEventListener('click',e=>{
       break;
   }
 });
-document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.est)atualizarEst();});
-document.addEventListener('change',e=>{
+function textoPrevFV_(ini,hora){if(!ini||!/^\d{4}-\d{2}-\d{2}$/.test(ini))return 'Informe o início dos 10 dias vendidos.';const dias=[0,1,2,4,5,6,8,9].map(i=>fmtBR(addDias(ini,i)));return 'Prévia: '+fmtBR(ini)+' a '+fmtBR(addDias(ini,9))+' (10 dias). Sequência: 3 serviço · 1 descanso · 3 serviço · 1 descanso · 2 serviço. Serviços de 8h às '+(hora||'07:00')+' em '+dias.join(', ')+'. Descanso em '+fmtBR(addDias(ini,3))+' e '+fmtBR(addDias(ini,7))+'.';}function atualizarPrevFV(){const el=document.getElementById('prev-fv');if(!el)return;const ini=document.querySelector('#form [data-f="data"]'),hora=document.querySelector('#form [data-f="ini"]');el.textContent=textoPrevFV_(ini?ini.value:'',hora?hora.value:'07:00');}function textoPrevOp(ev){if(!ev||!ev.data||!ev.fim||ev.fim<ev.data)return 'Confira o período: o FIM precisa ser igual ou depois do INÍCIO.';const c=contagemOperacao(ev);return 'Prévia: '+c.serv+' dia(s) de serviço e '+c.folga+' de folga no período ('+c.total+' dia(s)). '+(ev.padrao==='expediente'?'Expediente: segunda a sexta é serviço; sábado e domingo, folga.':'O primeiro dia do período é de serviço.');} function atualizarPrevOp(){const el=document.getElementById('prev-op');if(!el)return;const g=k=>{const x=document.querySelector('#form [data-f="'+k+'"]');return x?x.value:'';};el.textContent=textoPrevOp({data:g('data'),fim:g('fim'),padrao:g('padrao'),serv:g('servDias'),folga:g('folgaDias')});} function textoPrevLic_(ini,fim,mot){const nd=dnum(fim)-dnum(ini)+1;if(!(nd>=1))return'O fim precisa ser igual ou depois do início.';return'Período de '+nd+' dia(s), início e fim inclusos.'+(/^LTS\b/i.test(String(mot||''))&&nd<4?' A LTS pela junta médica costuma ser acima de 3 dias; confira as datas.':'');} function atualizarPrevLic(){const el=document.getElementById('prev-lic');if(!el)return;const ini=document.querySelector('#form [data-f="data"]'),fim=document.querySelector('#form [data-f="fim"]'),mot=document.querySelector('#form [data-f="motivo"]');if(ini&&fim)el.textContent=textoPrevLic_(ini.value,fim.value,mot?mot.value:'');} function textoPrevDias_(ini,nd){let cs=0;for(let i=0;i<nd;i++){const b=baseDoDia(addDias(ini,i));if(b&&(b.tipo==='dia'||b.tipo==='noite'))cs++;}return 'Termina em '+fmtBR(addDias(ini,nd-1))+'. São '+nd+' dia(s): '+cs+' com serviço e '+(nd-cs)+' de folga — todos entram no atestado/dispensa.'+(nd>3?' Na PMCE, acima de 3 dias é LTS pela junta médica: confira se o lançamento certo é LTS (em Férias / licença / LTS).':'');}function atualizarPrevDias(){const el=document.getElementById('prevDias');if(!el)return;const ini=document.querySelector('#form [data-f="data"]'),q=document.querySelector('#form [data-f="dias"]');if(!ini||!q)return;const nd=Number(q.value);el.textContent=(ini.value&&Number.isInteger(nd)&&nd>=1&&nd<=365)?textoPrevDias_(ini.value,nd):'Informe de 1 a 365 dias.';} document.addEventListener('input',e=>{atualizarPrevLic();atualizarPrevDias();atualizarPrevFV();if(e.target.dataset&&e.target.dataset.est)atualizarEst();atualizarPrevOp();if(e.target.dataset&&(e.target.dataset.f==='dias'||e.target.dataset.f==='data'))atualizarPrevDias();if(e.target.dataset&&e.target.dataset.f==='data'&&(ui.form.tipo==='licenca'||ui.form.tipo==='operacao')&&e.target.value){const fimEl=document.querySelector('#form [data-f="fim"]');if(fimEl&&(!fimEl.value||fimEl.value<e.target.value))fimEl.value=e.target.value;}});
+document.addEventListener('change',e=>{atualizarPrevLic();atualizarPrevOp();atualizarPrevFV();
   const t=e.target;
   if(t.dataset&&t.dataset.hist){
     if(/^\d{4}-\d{2}$/.test(t.value)){if(t.dataset.hist==='de')ui.hDe=t.value;else ui.hAte=t.value;if(ui.hDe>ui.hAte){const x=ui.hDe;ui.hDe=ui.hAte;ui.hAte=x;}}

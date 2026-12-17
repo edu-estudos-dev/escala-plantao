@@ -1,5 +1,7 @@
-/**
- * Escala de Plantão — servidor (Google Apps Script)
+      
+                  /**
+ * Esc
+ * ala de Plantão — servidor (Google Apps Script)
  * Cada pessoa usa o app com a própria conta Google ("executar como o usuário que acessa").
  * Os dados ficam em PropertiesService (propriedades do usuário) e os serviços viram
  * eventos na agenda "Plantão" do próprio usuário.
@@ -124,7 +126,7 @@ function atualizarHorariosDoCicloAtivo(estado,referencia){
   ciclo.horarios=novo;return true;
 }
 
-function baseDoDia(s){
+/* Operação: período que suspende a escala normal (parêntese); fora dele o ciclo segue como estava. */ function operacaoDoDia(s){return (S.eventos||[]).find(e=>e&&e.tipo==='operacao'&&e.data<=s&&s<=(e.fim||e.data))||null;} function padraoOperacao(ev){const p=ev&&ev.padrao;if(p==='1x1')return[1,1];if(p==='2x2')return[2,2];if(p==='2x1')return[2,1];if(p==='personalizado')return[Math.max(1,parseInt(ev.serv,10)||1),Math.max(0,parseInt(ev.folga,10)||0)];return[1,0];} function operacaoServico(ev,s){if(!ev||s<ev.data||s>(ev.fim||ev.data))return false;if(ev.padrao==='expediente'){const d=dow(s);return d>=1&&d<=5;}const pf=padraoOperacao(ev);if(!pf[1])return true;return (dnum(s)-dnum(ev.data))%(pf[0]+pf[1])<pf[0];} function contagemOperacao(ev){let serv=0,folga=0;if(ev&&ev.data&&ev.fim&&ev.fim>=ev.data){for(let s=ev.data;s<=ev.fim;s=addDias(s,1)){if(operacaoServico(ev,s))serv++;else folga++;}}return{serv:serv,folga:folga,total:serv+folga};} function baseOperacao(ev,s){const ini=(ev&&ev.ini)||'07:00';const dur=Number(ev&&ev.dur)>0?Number(ev.dur):8;const fim=fimDe(ini,dur);const horarios={dia:[ini,fim],noite:[ini,fim]};if(!operacaoServico(ev,s))return{tipo:'folga',modalidade:'operacao',horarios:horarios,op:ev,pos:0,n:0};const p=ini.split(':').map(Number);const iniMin=(p[0]||0)*60+(p[1]||0);return{tipo:(iniMin>=1080||iniMin<360)?'noite':'dia',modalidade:'operacao',horarios:horarios,op:ev,pos:0,n:0};} const parseHM=s=>{const p=String(s||'07:00').split(':').map(Number);return (p[0]||0)*60+(p[1]||0);};const fmtHM=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);const diffDias=(a,b)=>crum(b)-crum(a);function feriasVendidasDoDia(s){const ev=S.eventos.find(e=>e.tipo==='ferias_vendidas'&&e.inicio<=s&&s<=e.fim);if(!ev)return null;const idx=diffDias(ev.inicio,s);return {ev,idx,servico:idx!==3&&idx!==7};}function baseFeriasVendidas(fv,s){if(!fv.servico)return {tipo:'folga',pos:fv.idx,n:10,modalidade:'ferias_vendidas',fv:fv.ev,horarios:null};const ini=fv.ev.ini||'07:00';const iniMin=parseHM(ini);const fimMin=iniMin+8*60;const tipo=iniMin>=18*60?'noite':'dia';return {tipo,pos:fv.idx,n:10,modalidade:'ferias_vendidas',fv:fv.ev,horarios:{dia:[ini,fmtHM(fimMin)],noite:[ini,fmtHM(fimMin)]}};}function baseDoDia(s){const fv=feriasVendidasDoDia(s);if(fv)return baseFeriasVendidas(fv,s);const opEv=operacaoDoDia(s);if(opEv)return baseOperacao(opEv,s);
   const cs=S.ciclos.slice().sort((a,b)=>a.desde<b.desde?-1:a.desde>b.desde?1:0);
   if(!cs.length){if(S.modalidade==='expediente')return{tipo:(dow(s)===0||dow(s)===6||(S.feriados||[]).indexOf(s)>=0)?'folga':'dia',pos:0,n:1,modalidade:'expediente',horarios:S.horarios};return null;}
   let c=null;
@@ -168,10 +170,10 @@ function calcDRSO(t){
   const vh=Number(S.valorHora)||0;
   return{pegaFer,horas:total/60,maj:maj/60,norm:(total-maj)/60,valor:Math.round(vh*((total-maj)/60+(maj/60)*1.3)*100)/100};
 }
-function removidoNoDia(s){
+function removidoNoDia(s,ignorarLicenca){
   for(const e of S.eventos){
     if((e.tipo==='dispensa'||e.tipo==='permuta_cedi')&&e.data===s)return e;
-    if(e.tipo==='licenca'&&e.data<=s&&s<=e.fim)return e;
+    if(!ignorarLicenca&&e.tipo==='licenca'&&e.data<=s&&s<=e.fim)return e;
   }
   return null;
 }
@@ -179,8 +181,8 @@ function turnosDoDia(s){
   const out=[];
   const b=baseDoDia(s);
   if(b&&(b.tipo==='dia'||b.tipo==='noite')){
-    const t=mkTurno(s,b.tipo,'escala',null);
-    t.cancelado=removidoNoDia(s);
+    const t=mkTurno(s,b.tipo,b.modalidade==='ferias_vendidas'?'ferias_vendidas':b.modalidade==='operacao'?'operacao':'escala',b.fv||b.op||null);
+    t.cancelado=removidoNoDia(s,b.modalidade==='ferias_vendidas');
     out.push(t);
   }
   for(const e of S.eventos){
@@ -210,11 +212,11 @@ function choques(){
     if(e.tipo!=='extra'&&e.tipo!=='permuta_assumi')continue;
     const t=mkTurno(e.data,e.turno,e.tipo==='extra'?'extra':'permuta',e);
     const lic=S.eventos.find(l=>l.tipo==='licenca'&&l.data<=e.data&&e.data<=l.fim);
-    if(lic)out.set('l|'+lic.id+'|'+e.id,{a:t,lic:lic});
+    if(e.tipo==='extra'&&feriasVendidasDoDia(e.data)){out.set('fv|'+e.id,{a:e,b:e,lic:lic,fv:true});continue;}if(lic)out.set('l|'+lic.id+'|'+e.id,{a:t,lic:lic});
     for(let k=-1;k<=1;k++){
       for(const x of ativosDoDia(addDias(e.data,k))){
         if(x.ev===e)continue;
-        const ia=x.ev?x.ev.id:'esc:'+x.data+x.tipo;
+        const ia=x.origem==='operacao'?'op:'+x.data:(x.ev?x.ev.id:'esc:'+x.data+x.tipo);
         if(t.a<x.b&&x.a<t.b){
           out.set([e.id,ia].sort().join('|'),{a:t,b:x});
         }else if(e.tipo==='extra'&&t.a-DESC_MS<x.b&&x.a<t.b-0+DESC_MS){
@@ -230,10 +232,10 @@ function novosChoques(antes){const o=[];for(const p of choques()){if(!antes.has(
 const novosBloqueios=antes=>novosChoques(antes).filter(c=>!c.desc);
 function msgChoque(c){
   const f=s=>{const p=parse(s);return pad(p.d)+'/'+pad(p.m);};
-  const nm=t=>t.origem==='escala'?'serviço da escala':t.origem==='extra'?'DRSO':'permuta';
-  if(c.lic)return 'A '+nm(c.a)+' de '+f(c.a.data)+' cai em '+String(c.lic.motivo||'férias/licença').toLowerCase()+' ('+f(c.lic.data)+' a '+f(c.lic.fim)+').';
-  if(c.desc)return 'A DRSO de '+f(c.a.data)+' ('+c.a.ini+'–'+c.a.fim+') fica a menos de '+DESCANSO_H+'h de descanso do '+(c.b.origem==='escala'?'serviço da escala':c.b.origem==='extra'?'outra DRSO':'permuta')+' de '+f(c.b.data)+' ('+c.b.ini+'–'+c.b.fim+'). O mínimo é '+DESCANSO_H+'h.';
-  return 'A '+nm(c.a)+' de '+f(c.a.data)+' ('+c.a.ini+'–'+c.a.fim+') bate com '+(c.b.origem==='escala'?'o serviço da escala':c.b.origem==='extra'?'uma DRSO':'uma permuta')+' de '+f(c.b.data)+' ('+c.b.ini+'–'+c.b.fim+').';
+  const nm=t=>t.origem==='escala'?'serviço da escala':t.origem==='operacao'?'serviço da operação':t.origem==='ferias_vendidas'?'serviço das férias vendidas':t.origem==='extra'?'DRSO':'permuta';
+  if(c.fv)return 'Dentro da venda de férias não pode tirar DRSO. Exclua o DRSO de '+f(c.a.data)+' antes de lançar a venda de férias.';if(c.lic)return 'A '+nm(c.a)+' de '+f(c.a.data)+' cai em '+String(c.lic.motivo||'férias/licença').toLowerCase()+' ('+f(c.lic.data)+' a '+f(c.lic.fim)+').';
+  if(c.desc)return 'A DRSO de '+f(c.a.data)+' ('+c.a.ini+'–'+c.a.fim+') fica a menos de '+DESCANSO_H+'h de descanso do '+(c.b.origem==='escala'?'serviço da escala':c.b.origem==='operacao'?'serviço da operação':c.b.origem==='extra'?'outra DRSO':'permuta')+' de '+f(c.b.data)+' ('+c.b.ini+'–'+c.b.fim+'). O mínimo é '+DESCANSO_H+'h.';
+  return 'A '+nm(c.a)+' de '+f(c.a.data)+' ('+c.a.ini+'–'+c.a.fim+') bate com '+(c.b.origem==='escala'?'o serviço da escala':c.b.origem==='operacao'?'o serviço da operação':c.b.origem==='extra'?'uma DRSO':'uma permuta')+' de '+f(c.b.data)+' ('+c.b.ini+'–'+c.b.fim+').';
 }
 /** Faz uma mudança e a desfaz sozinha se ela criar um choque de horário novo. Devolve a mensagem do choque, ou null. */
 function tentarMudar(mut,desfaz){
@@ -243,9 +245,10 @@ function tentarMudar(mut,desfaz){
   if(nc.length){desfaz();return msgChoque(nc[0]);}
   return null;
 }
-function klass(t){if(t.origem==='escala')return t.tipo;if(t.origem==='extra')return 'extra';return 'perm';}
+function klass(t){if(t.origem==='operacao')return 'operacao';if(t.origem==='ferias_vendidas')return 'ferias_vendidas';if(t.origem==='escala')return t.tipo;if(t.origem==='extra')return 'extra';return 'perm';}
 /** Também reconhece lançamentos antigos, que podiam ter outra grafia ou anotação. */
 function ehAtestado(ev){return /atestado/i.test(String((ev&&ev.motivo)||'')+' '+String((ev&&ev.obs)||''));}
+function ehLTS(ev){return !!ev&&ev.tipo==='licenca'&&/^LTS\b/i.test(String(ev.motivo||''));}
 function fimDeSemanaLivre(sab){return ativosDoDia(sab).length===0&&ativosDoDia(addDias(sab,1)).length===0;}
 function proximoFds(h){
   let s=h;
@@ -263,15 +266,15 @@ function resumo(ano,mes){
   for(let d=1;d<=nd;d++){const s=iso(ano,mes,d);if(dow(s)===6&&fimDeSemanaLivre(s))fds++;}
   const ex=rows.filter(t=>t.origem==='extra');
   const pref=ano+'-'+pad(mes);
-  const valorExtras=S.eventos.filter(e=>e.tipo==='extra'&&e.destino!=='banco'&&e.data.slice(0,7)===pref&&e.valor).reduce((a,e)=>a+e.valor,0);
-  return{rows,canc,total:rows.length,horas:rows.reduce((a,t)=>a+t.horas,0),
+  const valorExtras=S.eventos.filter(e=>e.tipo==='extra'&&e.destino!=='banco'&&e.data.slice(0,7)===pref&&e.valor&&!S.eventos.some(c=>(c.tipo==='dispensa'&&c.data===e.data)||(c.tipo==='licenca'&&c.data<=e.data&&e.data<=c.fim))).reduce((a,e)=>a+e.valor,0);
+  const dispFolga=S.eventos.filter(e=>e.tipo==='dispensa'&&e.data.slice(0,7)===pref&&!canc.some(t=>t.cancelado.id===e.id));let lts=0;for(let d=1;d<=nd;d++){const s=iso(ano,mes,d);if(S.eventos.some(e=>ehLTS(e)&&e.data<=s&&s<=(e.fim||e.data)))lts++;}return{lts,rows,canc,total:rows.length,horas:rows.reduce((a,t)=>a+t.horas,0),
     dia:rows.filter(t=>t.tipo==='dia').length,noite:rows.filter(t=>t.tipo==='noite').length,
     extras:ex.length,extrasHoras:ex.reduce((a,t)=>a+t.horas,0),
     assumidos:rows.filter(t=>t.origem==='permuta').length,
     cedidos:canc.filter(t=>t.cancelado.tipo==='permuta_cedi').length,
-    dispensas:canc.filter(t=>t.cancelado.tipo==='dispensa').length,
+    dispensas:canc.filter(t=>t.cancelado.tipo==='dispensa').length+dispFolga.length,
     licenca:canc.filter(t=>t.cancelado.tipo==='licenca').length,
-    folgas:nd-dias.size,fds,valorExtras};
+    folgas:nd-dias.size,fds,valorExtras,operacao:rows.filter(t=>t.origem==='operacao').length,operacaoHoras:rows.filter(t=>t.origem==='operacao').reduce((a,t)=>a+t.horas,0),feriasVendidas:rows.filter(t=>t.origem==='ferias_vendidas').length,feriasVendidasHoras:rows.filter(t=>t.origem==='ferias_vendidas').reduce((a,t)=>a+t.horas,0),feriasVendidasValor:S.eventos.filter(e=>e.tipo==='ferias_vendidas'&&e.inicio.slice(0,7)===pref).reduce((a,e)=>a+(Number(e.valor)||0),0)};
 }
 /** Relatório do mês: DRSO, permutas e fechamento financeiro (por data do serviço). */
 function relatorioMes(ano,mes){
@@ -295,7 +298,7 @@ function relatorioMes(ano,mes){
     permRecTotal:permRecTotal,permRecebido:permRecebido,permPagTotal:permPagTotal,permPago:permPago,
     permServicoAssumi:sv.filter(e=>e.tipo==='permuta_assumi').length,permServicoCedi:sv.filter(e=>e.tipo==='permuta_cedi').length,
     permDinAssumi:rec.length,permDinCedi:pag.length,
-    resultado:drsoTotal+permRecTotal-permPagTotal,
+    resultado:drsoTotal+permRecTotal-permPagTotal+S.eventos.filter(e=>e.tipo==='ferias_vendidas'&&e.inicio.slice(0,7)===pref).reduce((a,e)=>a+(Number(e.valor)||0),0),feriasVendidasValor:S.eventos.filter(e=>e.tipo==='ferias_vendidas'&&e.inicio.slice(0,7)===pref).reduce((a,e)=>a+(Number(e.valor)||0),0),feriasVendidas:S.eventos.filter(e=>e.tipo==='ferias_vendidas'&&e.inicio.slice(0,7)===pref).length,
     aReceber:(drsoTotal-drsoRecebido)+(permRecTotal-permRecebido),aPagar:permPagTotal-permPago};
 }
 function banco(){
@@ -408,7 +411,7 @@ function srvAcesso_() {
     const acessos = lista('acessos'); // relida dentro da trava: dois colegas abrindo juntos não pegam a mesma vaga
     if (acessos.indexOf(email) >= 0) return true;
     
-    acessos.push(email);
+    acessos.push(email); if (acessos.length > 200) acessos.splice(0, acessos.length - 200);
     sp.setProperty('acessos', acessos.join(', '));
     return true;
   } finally {
@@ -509,12 +512,12 @@ function srvValidarEstado_(estado) {
   for (const c of estado.ciclos) {
     if (!c || !srvDataISOValida_(c.desde) || !Array.isArray(c.seq) || !c.seq.length || !c.seq.every(function (x) { return x === 'dia' || x === 'noite' || x === 'folga'; })) return 'Há um ciclo de escala inválido.';
   }
-  const tipos = ['extra', 'permuta_assumi', 'permuta_cedi', 'dispensa', 'licenca', 'banco'], ids = {};
+  const tipos = ['extra', 'permuta_assumi', 'permuta_cedi', 'dispensa', 'licenca', 'ferias_vendidas', 'operacao', 'banco'], ids = {};
   for (const e of estado.eventos) {
     if (!e || typeof e.id !== 'string' || !e.id || ids[e.id] || tipos.indexOf(e.tipo) < 0 || !srvDataISOValida_(e.data)) return 'Há um lançamento com identificador, tipo ou data inválidos.';
     ids[e.id] = true;
-    if (e.tipo === 'licenca' && (!srvDataISOValida_(e.fim) || e.fim < e.data)) return 'Há uma férias ou licença com período inválido.';
-    if (e.tipo === 'banco' && (!Number.isFinite(Number(e.horas)) || !Number(e.horas))) return 'Há um movimento de banco de horas inválido.';
+    if (e.tipo === 'licenca' && (!srvDataISOValida_(e.fim) || e.fim < e.data)) return 'Há uma férias ou licença com período inválido.'; if (e.tipo === 'operacao') { if (!e.nome || !String(e.nome).trim()) return 'Informe o nome da operação.'; if (!srvDataISOValida_(e.fim) || e.fim < e.data) return 'O FIM da operação não pode ser antes do INÍCIO. Confira o período da operação.'; if (!srvHoraValida_(e.ini)) return 'Informe um horário de início válido para a operação.'; if (!(Number(e.dur) > 0) || Number(e.dur) > 24) return 'A duração do dia de operação deve ser maior que 0 e no máximo 24h.'; if (['todos','1x1','2x2','2x1','expediente','personalizado'].indexOf(e.padrao) < 0) return 'Padrão de serviço/folga da operação inválido.'; if (e.padrao === 'personalizado' && (!(parseInt(e.serv,10) >= 1) || !(parseInt(e.folga,10) >= 0))) return 'No padrão personalizado da operação, informe dias de serviço (1 ou mais) e de folga (0 ou mais).'; }
+    if (e.tipo === 'ferias_vendidas' && (!srvDataISOValida_(e.inicio) || e.data !== e.inicio || e.fim !== addDias(e.inicio, 9) || !srvHoraValida_(e.ini) || Number(e.dur) !== 8 || !(e.valor == null || (Number.isFinite(Number(e.valor)) && Number(e.valor) >= 0)))) return 'Há uma venda de férias inválida: confira o início dos 10 dias, o horário do serviço de 8h e o valor da conversão.'; if (e.tipo === 'banco' && (!Number.isFinite(Number(e.horas)) || !Number(e.horas))) return 'Há um movimento de banco de horas inválido.';
     if (e.tipo === 'extra') {
       if (e.turno !== 'custom' || !srvHoraValida_(e.ini) || !srvHoraValida_(e.fim)) return 'Há uma DRSO com turno ou horário inválido.';
       if (srvDuracao_(e.ini, e.fim) < 6 || srvDuracao_(e.ini, e.fim) > 12) return 'A DRSO precisa ter duração entre 6 e 12 horas.';
@@ -546,7 +549,7 @@ function srvSaldoBanco_(estado) {
   }
 }
 
-/** Problemas de cancelamentos (permuta cedida, dispensa) por id: só existem sobre serviço da escala, fora de férias, um por dia. */
+/** Problemas de cancelamentos (permuta cedida, dispensa) por id: permuta cedida e folga do banco só sobre serviço da escala; atestado/dispensa também em dia de folga; fora de férias, um por dia. */
 function srvProblemasCancelamentos_(estado) {
   const bak = S;
   try {
@@ -555,25 +558,26 @@ function srvProblemasCancelamentos_(estado) {
     for (const e of S.eventos) {
       if (e.tipo !== 'permuta_cedi' && e.tipo !== 'dispensa') continue;
       const d = fmtBR(e.data), base = baseDoDia(e.data);
-      if (!base || (base.tipo !== 'dia' && base.tipo !== 'noite')) problemas[e.id] = 'Não há serviço da escala para cancelar em ' + d + '.';
-      else if (S.eventos.some(function (l) { return l.tipo === 'licenca' && l.data <= e.data && e.data <= l.fim; })) problemas[e.id] = 'Já há um lançamento em ' + d + ', dentro das férias/licença. Exclua esse lançamento antes.';
+      if ((!base || (base.tipo !== 'dia' && base.tipo !== 'noite')) && (e.tipo === 'permuta_cedi' || e.motivo === 'Folga do banco')) problemas[e.id] = e.tipo === 'dispensa' ? ('Folga do banco de horas só dispensa dia de serviço da escala ou da operação: não há serviço em ' + d + '.') : ('Não há serviço da escala nem da operação para cancelar em ' + d + '.');
+      else if (!(feriasVendidasDoDia(e.data) && feriasVendidasDoDia(e.data).servico) && S.eventos.some(function (l) { return l.tipo === 'licenca' && l.data <= e.data && e.data <= l.fim; })) problemas[e.id] = 'Já há um lançamento em ' + d + ', dentro das férias/licença. Exclua esse lançamento antes.';
       else if (cancelados[e.data]) problemas[e.id] = 'Já há outro cancelamento para o serviço de ' + d + '.';
       cancelados[e.data] = true;
     }
-    return problemas;
+    const lics=S.eventos.filter(function(e){return e.tipo==='licenca';});for(let i=0;i<lics.length;i++)for(let j=i+1;j<lics.length;j++){const a=lics[i],b=lics[j];if((ehLTS(a)||ehLTS(b))&&a.data<=(b.fim||b.data)&&b.data<=(a.fim||a.data))problemas[b.id]='Já há '+String(a.motivo||'férias/licença')+' de '+fmtBR(a.data)+' a '+fmtBR(a.fim||a.data)+' sobrepondo esse período. Exclua ou edite esse lançamento antes de lançar a LTS.';} const ops=S.eventos.filter(function(e){return e.tipo==='operacao';}); for(let i=0;i<ops.length;i++){for(let j=i+1;j<ops.length;j++){const a=ops[i],b=ops[j];if(a.data<=(b.fim||b.data)&&b.data<=(a.fim||a.data))problemas[b.id]='A operação '+(b.nome||'')+' ('+fmtBR(b.data)+' a '+fmtBR(b.fim||b.data)+') sobrepõe a operação '+(a.nome||'')+' ('+fmtBR(a.data)+' a '+fmtBR(a.fim||a.data)+'). Operações não podem se sobrepor.';}for(const l of lics){const a=ops[i];if(a.data<=(l.fim||l.data)&&l.data<=(a.fim||a.data))problemas[a.id]='A operação '+(a.nome||'')+' ('+fmtBR(a.data)+' a '+fmtBR(a.fim||a.data)+') sobrepõe '+(l.motivo||'férias/licença')+' ('+fmtBR(l.data)+' a '+fmtBR(l.fim||l.data)+'). Exclua ou edite um dos períodos.';}}
+    const fvs = S.eventos.filter(function (e) { return e.tipo === 'ferias_vendidas'; }); for (let i = 0; i < fvs.length; i++) { for (let j = i + 1; j < fvs.length; j++) { if (fvs[i].inicio <= fvs[j].fim && fvs[j].inicio <= fvs[i].fim) problemas[fvs[j].id] = 'Esta venda de férias sobrepõe outra venda de férias (' + fmtBR(fvs[i].inicio) + ' a ' + fmtBR(fvs[i].fim) + '). Vendas de férias não podem se sobrepor.'; } for (const op of ops) { if (fvs[i].inicio <= op.fim && op.data <= fvs[i].fim) problemas[fvs[i].id] = 'Esta venda de férias sobrepõe a operação ' + (op.nome || '') + ' (' + fmtBR(op.data) + ' a ' + fmtBR(op.fim) + '). Exclua ou edite um dos períodos.'; } for (const l of lics) { if (l.motivo !== 'Férias' && fvs[i].inicio <= l.fim && l.data <= fvs[i].fim) problemas[fvs[i].id] = 'Esta venda de férias sobrepõe ' + (l.motivo || 'licença/LTS') + ' (' + fmtBR(l.data) + ' a ' + fmtBR(l.fim) + '). A venda de férias só se encaixa em férias; exclua ou edite um dos períodos.'; } } for (const e of S.eventos) { if (e.tipo === 'extra' && feriasVendidasDoDia(e.data)) problemas[e.id] = 'Dentro da venda de férias não pode tirar DRSO. Exclua a DRSO de ' + fmtBR(e.data) + ' antes de lançar a venda de férias.'; } return problemas;
   } finally {
     S = bak;
   }
 }
 
 /** Confere destino e valor da DRSO; preenche duração, adicional e valor só quando faltam (valor gravado nunca é recalculado). */
-function srvValidarDRSOs_(estado) {
+function srvValidarDRSOs_(estado, atual) { const antigos = {}; ((atual && atual.eventos) || []).forEach(function (x) { if (x && x.id) antigos[x.id] = x; });
   const bak = S;
   try {
     S = normalizar(estado);
     for (const e of S.eventos) {
-      if (e.tipo !== 'extra') continue;
-      if (e.destino !== 'banco' && e.destino !== 'pagamento') return 'O destino da DRSO não é válido.';
+      const ant = e.id ? antigos[e.id] : null; const limites = { obs: 1000, colega: 120, nome: 120, cidade: 120 }; for (const campo in limites) { if (e[campo] != null && String(e[campo]).length > limites[campo] && !(ant && ant[campo] === e[campo])) return 'O campo ' + campo + ' está longo demais (máximo ' + limites[campo] + ' caracteres).'; } if (e.valor != null && e.valor !== '' && Number.isFinite(Number(e.valor)) && Number(e.valor) > 100000 && !(ant && Number(ant.valor) === Number(e.valor))) return 'Valor acima do teto de R$ 100.000.'; if (e.tipo !== 'extra') continue;
+      const bancoAntigo = e.destino === 'banco' && ant && ant.destino === 'banco' && ant.data === e.data && ant.turno === e.turno && String(ant.ini || '') === String(e.ini || '') && Number(ant.valor || 0) === Number(e.valor || 0); if (e.destino === 'banco' && !bancoAntigo) return 'DRSO novo ou editado é só em dinheiro; destino banco ficou só para lançamento antigo sem alteração.'; if (e.destino !== 'banco' && e.destino !== 'pagamento') return 'O destino da DRSO não é válido.';
       const t = mkTurno(e.data, e.turno, 'extra', e), calc = calcDRSO(t);
       e.dur = calc.horas;
       if (!Number.isFinite(Number(e.maj))) e.maj = calc.maj;
@@ -680,7 +684,7 @@ function api_salvar(estado, revBase) { try { return api_salvarImpl_(estado, revB
     const invalido = srvValidarEstado_(estado);
     if (invalido) return { invalido: true, msg: invalido, estado: atual };
     const novo = normalizar(estado);
-    const drsoInvalida = srvValidarDRSOs_(novo);
+    const drsoInvalida = srvValidarDRSOs_(novo, atual);
     if (drsoInvalida) return { invalido: true, msg: drsoInvalida, estado: atual };
     const saldoNovo = srvSaldoBanco_(novo), saldoAntes = atual ? srvSaldoBanco_(atual) : 0;
     if (saldoNovo < -1e-9 && saldoNovo < saldoAntes - 1e-9) return { invalido: true, msg: 'Saldo insuficiente no banco de horas.', estado: atual };
@@ -728,7 +732,7 @@ function api_apagarTudo() { try { return api_apagarTudoImpl_(); } catch (e) { Lo
  */
 
 /** Cor de evento (colorId da API do Google Agenda) por tipo de serviço. */
-const COR_EVENTO = { dia: '5', noite: '2', extra: '4', permuta: '9' };
+const COR_EVENTO = { dia: '5', noite: '2', extra: '4', permuta: '9', operacao: '10', ferias_vendidas: '7', dispensa: '11', lts: '3' };
 
 function srvNaoAchou_(e) { return /not ?found|404/i.test(String((e && e.message) || e)); }
 
@@ -755,7 +759,7 @@ function srvEspec_(t, tz) {
     titulo = t.modalidade === 'expediente' ? 'Expediente' : 'Plantão — ' + nomeT;
     cor = t.tipo === 'dia' ? COR_EVENTO.dia : COR_EVENTO.noite;
     desc = (t.modalidade === 'expediente' ? 'Expediente' : 'Serviço da escala') + ', das ' + t.ini + ' às ' + t.fim + '.';
-  } else if (t.origem === 'extra') {
+  } else if (t.origem === 'operacao') { titulo = 'Operação ' + ((t.ev && t.ev.nome) || ''); cor = COR_EVENTO.operacao; desc = 'Serviço da operação' + ((t.ev && t.ev.nome) ? ' ' + t.ev.nome : '') + ((t.ev && t.ev.cidade) ? ' em ' + t.ev.cidade : '') + ', das ' + t.ini + ' às ' + t.fim + '.'; } else if (t.origem === 'ferias_vendidas') { titulo = 'Férias vendidas — serviço'; cor = COR_EVENTO.ferias_vendidas; desc = 'Serviço das férias vendidas, das ' + t.ini + ' às ' + t.fim + '.'; } else if (t.origem === 'extra') {
     titulo = 'DRSO — ' + String(t.horas).replace('.', ',') + 'h';
     cor = COR_EVENTO.extra;
     desc = 'DRSO, das ' + t.ini + ' às ' + t.fim + '.' + (t.ev && t.ev.obs ? ' ' + t.ev.obs : '');
@@ -766,7 +770,7 @@ function srvEspec_(t, tz) {
   }
   const alertas = t.tipo === 'custom' ? [120] : ((S.alertas && S.alertas[t.tipo]) || []).filter(function (m) { return m > 0; });
   const inicio = t.data + 'T' + t.ini + ':00', fim = t.dataFim + 'T' + t.fim + ':00';
-  const key = t.data + '|' + t.ini + '|' + t.fim + '|' + t.origem;
+  const legado = t.data + '|' + t.ini + '|' + t.fim + '|' + t.origem; const key = (t.ev && t.ev.id) ? legado + '|' + t.ev.id : legado;
   const sig = JSON.stringify([titulo, inicio, fim, desc, alertas, cor]);
   // a marca (k, sig) vai junto na mesma chamada: não sobra evento do app sem marca se algo falhar
   const recurso = {
@@ -775,10 +779,40 @@ function srvEspec_(t, tz) {
     reminders: { useDefault: false, overrides: alertas.map(function (m) { return { method: 'popup', minutes: m }; }) },
     extendedProperties: { private: { k: key, sig: sig } }
   };
-  return { key: key, sig: sig, recurso: recurso };
+  if (t.origem === 'operacao' && t.ev && t.ev.cidade) recurso.location = t.ev.cidade; return { key: key, legado: legado, sig: sig, recurso: recurso };
 }
 
-function srvLimite_(e) {
+// Atestado/dispensa vira evento de dia inteiro na agenda Plantão, em dia de serviço
+// ou de folga; 'Folga do banco' é folga comum e não entra. A chave leva o id do
+// lançamento: editar data/motivo atualiza o mesmo evento, excluir o lançamento
+// remove o evento e repetir a sincronização não duplica.
+function srvEspecLTS_(ev, data) {
+  const titulo = 'LTS — Licença para Tratamento de Saúde';
+  const desc = titulo + ' (' + fmtBR(ev.data) + ' a ' + fmtBR(ev.fim || ev.data) + ').' + (ev.obs ? ' ' + ev.obs : '');
+  const key = 'lts|' + ev.id + '|' + data;
+  const sig = JSON.stringify([titulo, data, desc]);
+  const recurso = {
+    summary: titulo, description: desc, colorId: COR_EVENTO.lts,
+    start: { date: data }, end: { date: addDias(data, 1) },
+    reminders: { useDefault: false },
+    extendedProperties: { private: { k: key, sig: sig } }
+  };
+  return { key: key, sig: sig, recurso: recurso };}
+  function srvEspecDispensa_(ev) {
+  const motivo = String(ev.motivo || '');
+  const titulo = motivo === 'Atestado médico' ? 'Atestado médico' : 'Dispensa';
+  const desc = motivo && motivo !== titulo ? titulo + ' (' + motivo + ').' : titulo + '.';
+  const key = 'dispensa|' + ev.id;
+  const sig = JSON.stringify([titulo, ev.data, desc]);
+  const recurso = {
+    summary: titulo, description: desc, colorId: COR_EVENTO.dispensa,
+    start: { date: ev.data }, end: { date: addDias(ev.data, 1) },
+    reminders: { useDefault: false },
+    extendedProperties: { private: { k: key, sig: sig } }
+  };
+  return { key: key, sig: sig, recurso: recurso };}
+  
+  function srvLimite_(e) {
   return /muitas agendas|muitos eventos|too many calendars|too many events|rate ?limit|usage limits|quota/i.test(String((e && e.message) || e));
 }
 
@@ -815,9 +849,18 @@ function srvSincronizar_() {
       if (!desej[sp.key]) desej[sp.key] = sp;
     });
   }
+  // Atestado/dispensa dentro da janela entra no conjunto desejado, inclusive os já
+  // lançados antes desta versão (backfill na próxima sincronização, sem duplicar).
+  S.eventos.forEach(function (ev) {
+    if (ev.tipo !== 'dispensa' || ev.motivo === 'Folga do banco') return;
+    if (ev.data < hojeStr || ev.data > ateStr) return;
+    const sp = srvEspecDispensa_(ev);
+    if (!desej[sp.key]) desej[sp.key] = sp;
+  });
+  S.eventos.forEach(function(ev){ if(!ehLTS(ev))return; for(let d=ev.data;d<=(ev.fim||ev.data);d=addDias(d,1)){ if(d<hojeStr||d>ateStr)continue; const sp=srvEspecLTS_(ev,d); if(!desej[sp.key])desej[sp.key]=sp; } });
   const ini = Utilities.parseDate(hojeStr + ' 00:00', tz, 'yyyy-MM-dd HH:mm');
   const fimJanela = Utilities.parseDate(addDias(ateStr, 1) + ' 00:00', tz, 'yyyy-MM-dd HH:mm');
-  let criados = 0, removidos = 0, atualizados = 0, ops = 0, pendente = 0, limite = false;
+  let criados = 0, removidos = 0, atualizados = 0, ops = 0, pendente = 0, limite = false; const desejLegado = {}; Object.keys(desej).forEach(function (k) { const sp = desej[k]; if (sp.legado && sp.legado !== sp.key && !desejLegado[sp.legado]) desejLegado[sp.legado] = sp; });
   const vistos = {};
   // executa uma operação na agenda respeitando o lote e o limite de ritmo do Google
   function tentar(fn) {
@@ -840,18 +883,18 @@ function srvSincronizar_() {
     pagina = r.nextPageToken;
   } while (pagina);
   existentes.forEach(function (ev) {
-    if (new Date(ev.start.dateTime || ev.start.date).getTime() < ini.getTime()) return;
+    if (ev.start.date ? ev.start.date < hojeStr : new Date(ev.start.dateTime).getTime() < ini.getTime()) return;
     // versões antigas (CalendarApp.setTag) gravavam a marca em "shared"; as novas, em "private"
     const ep = ev.extendedProperties || {};
     const marca = Object.assign({}, ep.shared, ep.private);
     if (!marca.k) return; // evento posto à mão na agenda Plantão: não é do app, fica
-    const sp = desej[marca.k];
-    if (!sp || vistos[marca.k]) {
+    const sp = desej[marca.k] || desejLegado[marca.k];
+    if (!sp || vistos[sp.key]) {
       if (tentar(function () { Calendar.Events.remove(calId, ev.id); })) removidos++;
       return;
     }
-    vistos[marca.k] = true;
-    if (marca.sig !== sp.sig) {
+    vistos[sp.key] = true;
+    if (marca.k !== sp.key || marca.sig !== sp.sig) {
       if (tentar(function () { Calendar.Events.update(sp.recurso, calId, ev.id); })) atualizados++;
     }
   });
