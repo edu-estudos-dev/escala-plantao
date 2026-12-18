@@ -713,6 +713,30 @@ assert.ok(cli.includes("e.tipo==='ferias_vendidas'&&e.inicio<=s&&s<=e.fim"), 'fo
 assert.ok(cli.includes("data-act=\"editar\" data-arg=\"'+esc(e.id)+'\""), 'folha diária precisa manter o atalho Editar seguro');
 assert.ok(cli.includes("data-act=\"del\" data-arg=\"'+esc(e.id)+'\""), 'folha diária precisa manter o atalho Excluir seguro');
 
+// 10a4. Exclusão usa uma caixa separada, com cancelar e confirmar distintos do botão Excluir original.
+{
+  const ctx = { Date, JSON, Math, Number, String, Object, Array, Set, Map, Error, Intl };
+  vm.createContext(ctx);
+  const ini = cli.indexOf('function descEv'), fim = cli.indexOf('function itemEv');
+  assert.ok(ini >= 0 && fim > ini, 'caixa de exclusão não encontrada');
+  vm.runInContext(bloco(cli) + cli.slice(ini, fim) + ';this.C={caixaExcluir};', ctx);
+  const html = ctx.C.caixaExcluir({ id: 'seguro_1', tipo: 'banco', data: '2030-06-01', horas: 2 });
+  assert.ok(html.includes('class="confirm-del"') && html.includes('Excluir este lançamento?'), 'caixa de confirmação precisa explicar a exclusão');
+  assert.ok(html.includes('data-act="del-cancelar"') && html.includes('>Cancelar</button>'), 'caixa precisa permitir cancelar');
+  assert.ok(html.includes('data-act="del"') && html.includes('>Confirmar exclusão</button>'), 'caixa precisa exigir confirmação separada');
+  assert.ok(!html.includes('>Excluir</button>'), 'caixa confirmada não pode reutilizar o botão Excluir original');
+}
+assert.ok(cli.includes("const del=ui.confirmDel===e.id?'':'<button class=\"btn mini sec\" data-act=\"del\""), 'histórico precisa esconder o Excluir original quando a caixa aparece');
+assert.ok(cli.includes("+(cd?' style=\"display:none\"':'')+'>Excluir</button>"), 'folha diária precisa esconder o Excluir original quando a caixa aparece');
+assert.ok(cli.includes("if(act!=='del'&&act!=='del-cancelar'&&ui.confirmDel)"), 'Cancelar não pode ser engolido pela limpeza automática da confirmação');
+assert.ok(cli.includes("case'del-cancelar':ui.confirmDel=null;render();break;"), 'Cancelar precisa restaurar o estado sem excluir');
+assert.ok(cli.includes("ui.ultimoDel={ev:removido,i:i}"), 'Desfazer após exclusão confirmada precisa permanecer disponível');
+
+// 10a5. Ajustes e Saldos explicam as funcionalidades novas em linguagem direta.
+assert.ok(cli.includes('<summary>Novidades</summary>'), 'Ajustes precisa ter a seção Novidades fechada por padrão');
+['Férias vendidas:', 'LTS:', 'Operação de reforço:', 'Atestado ou dispensa de vários dias:', 'DRSO:'].forEach(txt => assert.ok(cli.includes(txt), 'Novidades precisa citar ' + txt));
+assert.ok(cli.includes('Lançamentos para depois desses 60 dias continuam salvos aqui no app'), 'Saldos precisa explicar que lançamentos futuros continuam salvos');
+
 // 10b. Permuta aceita turno de colega em outra modalidade, sem forçar a duração da própria escala
 assert.ok(cli.includes("['custom','Outra escala (informe o horário)']"), 'Permuta precisa oferecer turno de outra escala');
 assert.ok(cli.includes("sel('turno',turnosOp,true)"), 'Escolher turno de outra escala precisa mostrar seus campos');
