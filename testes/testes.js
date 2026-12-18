@@ -93,6 +93,24 @@ assert.deepStrictEqual(E.PADRAO().feriados, ANTIGA);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(ctx.C.celulaTipo('2026-11-27'))), { k: 'k-canc', txt: 'FÉR' });
 }
 
+// 2b. Férias vendidas usam o intervalo completo de 10 dias e preservam o padrão 3-1-3-1-2.
+{
+  const ctx = { Date, JSON, Math, Number, String, Object, Array, Set, Map, Error };
+  vm.createContext(ctx);
+  vm.runInContext(bloco(cli) + ';this.C={PADRAO,feriasVendidasDoDia,turnosDoDia,setS:x=>{S=x}};', ctx);
+  const estado = ctx.C.PADRAO();
+  estado.eventos = [{ id: 'fv-teste', tipo: 'ferias_vendidas', data: '2030-06-01', inicio: '2030-06-01', fim: '2030-06-10', ini: '07:00', dur: 8 }];
+  ctx.C.setS(estado);
+  const servicos = new Set([0, 1, 2, 4, 5, 6, 8, 9]);
+  for (let i = 0; i < 10; i++) {
+    const data = '2030-06-' + pad2(i + 1), fv = ctx.C.feriasVendidasDoDia(data);
+    assert.ok(fv && fv.idx === i, 'dia ' + i + ' deve pertencer às férias vendidas');
+    assert.strictEqual(fv.servico, servicos.has(i), 'padrão incorreto no índice ' + i);
+    assert.strictEqual(ctx.C.turnosDoDia(data).some(t => t.origem === 'ferias_vendidas'), servicos.has(i), 'turno incorreto no índice ' + i);
+  }
+  assert.strictEqual(ctx.C.feriasVendidasDoDia('2030-06-11'), null, 'dia fora do período não pode entrar nas férias vendidas');
+}
+
 // usuário antigo (sem ferAnos) que removeu 20/11/2026 abre em 2028: ganha 2028–2029, não recupera o removido
 {
   const { E } = carregar(2028);
@@ -674,6 +692,26 @@ assert.ok(cli.includes('[hidden]{display:none!important}'), '[hidden] precisa es
 assert.ok(cli.includes("addEventListener('popstate'"), 'navegação precisa responder ao botão voltar do navegador');
 assert.ok(cli.includes('data-act="voltar-app"'), 'navegação precisa oferecer um botão Voltar visível');
 assert.ok(cli.includes('if(s<desde)'), 'prévia do ciclo deve respeitar a data inicial da escala');
+
+// 10a1. Navegação não pode deixar a tela antiga quando Mês falhar, nem recriar as abas sem necessidade.
+assert.ok(cli.includes("let html;try{html="), 'render precisa calcular a tela antes de substituir o conteúdo atual');
+assert.ok(cli.includes('Não consegui mostrar esta tela:'), 'erro ao abrir Mês precisa aparecer em cartão visível');
+assert.ok(cli.includes("const caixaAbas=$('#abas'),botoes=caixaAbas.querySelectorAll('button[data-act=\"aba\"]')"), 'render precisa reutilizar os botões de aba');
+assert.ok(cli.includes("else if(mesmaLista){abas.forEach"), 'troca de aba precisa atualizar aria-current sem reconstruir botões');
+assert.ok(cli.includes("const abas=ui.admin?ABAS.concat([ABA_ADMIN]):ABAS"), 'entrada ou saída de Admin precisa recalcular a lista de abas');
+
+// 10a2. Clique de aba e de mês tem proteção contra duplicação, sem bloquear outra ação.
+assert.ok(cli.includes("if(act==='aba'||act==='mes-prev'||act==='mes-next')"), 'proteção precisa cobrir abas e setas de mês');
+assert.ok(cli.includes("const chave=act+'|'+(arg||''),agora=Date.now()"), 'proteção precisa distinguir ações diferentes');
+assert.ok(cli.includes("agora-ultimoNav.t<300"), 'proteção contra clique duplicado precisa ter janela curta');
+assert.ok(cli.includes("case'mes-prev':ui.mes--;"), 'seta anterior precisa diminuir um mês');
+assert.ok(cli.includes("case'mes-next':ui.mes++;"), 'seta seguinte precisa aumentar um mês');
+
+// 10a3. Mês com férias vendidas e folha diária têm caminho seguro de renderização e atalhos de edição/exclusão.
+assert.ok(cli.includes("const fv=feriasVendidasDoDia(s);if(fv)"), 'grade mensal precisa consultar férias vendidas sem chamar função inexistente');
+assert.ok(cli.includes("e.tipo==='ferias_vendidas'&&e.inicio<=s&&s<=e.fim"), 'folha diária precisa listar férias vendidas do início ao fim');
+assert.ok(cli.includes("data-act=\"editar\" data-arg=\"'+esc(e.id)+'\""), 'folha diária precisa manter o atalho Editar seguro');
+assert.ok(cli.includes("data-act=\"del\" data-arg=\"'+esc(e.id)+'\""), 'folha diária precisa manter o atalho Excluir seguro');
 
 // 10b. Permuta aceita turno de colega em outra modalidade, sem forçar a duração da própria escala
 assert.ok(cli.includes("['custom','Outra escala (informe o horário)']"), 'Permuta precisa oferecer turno de outra escala');
