@@ -430,7 +430,7 @@ assert.deepStrictEqual(E.PADRAO().feriados, ANTIGA);
   assert.ok(/licença|férias/i.test(r.msg));
 }
 
-// 4f0c. Dispensa também precisa apontar para um serviço da escala ativo
+// 4f0c. Dispensa ou atestado pode registrar afastamento também em dia de folga
 {
   const { E } = carregar(2026);
   const estado = Object.assign(E.PADRAO(), {
@@ -438,8 +438,7 @@ assert.deepStrictEqual(E.PADRAO().feriados, ANTIGA);
     eventos: [{ id: 'dispensa-sem-servico', tipo: 'dispensa', data: '2026-06-02', motivo: 'Dispensa' }],
   });
   const r = E.api_salvar(estado, 0);
-  assert.ok(r.invalido, 'a API deve recusar dispensa sem serviço da escala');
-  assert.ok(/serviço/i.test(r.msg));
+  assert.ok(r.ok, 'a API deve aceitar dispensa em dia de folga');
 }
 
 // 4f0d. Dados antigos que já quebram uma regra não travam o app: só o que a mudança piora é recusado
@@ -626,7 +625,19 @@ assert.ok(!E.drsoPaga({ data: '2026-11-03' }, '2026-12-31'));
   assert.strictEqual(lerCopia(JSON.stringify({ ciclos: [], eventos: [] })), null);
   assert.strictEqual(lerCopia(JSON.stringify(Object.assign({}, dados, { eventos: [{ id: 'b', tipo: 'x', data: '2026-06-01' }] }))), null);
   assert.strictEqual(lerCopia(JSON.stringify(Object.assign({}, dados, { eventos: [{ id: 'b', tipo: 'banco', data: '01/06/2026' }] }))), null);
+  assert.strictEqual(lerCopia(JSON.stringify(Object.assign({}, dados, { eventos: [{ id: 'x\" onmouseover=\"alert(1)', tipo: 'banco', data: '2026-06-01', horas: 2 }] }))), null, 'backup com identificador perigoso deve ser recusado');
 }
+
+// 8aa. A API também recusa identificador perigoso, mesmo se o pedido não vier da tela.
+{
+  const { E } = carregar(2026);
+  const estado = Object.assign(E.PADRAO(), { ciclos: [{ desde: '2026-06-01', seq: ['dia'] }], eventos: [{ id: 'x\" onclick=\"alert(1)', tipo: 'banco', data: '2026-06-01', horas: 2 }] });
+  const r = E.api_salvar(estado, 0);
+  assert.ok(r.invalido && /identificador/i.test(r.msg), 'API deve recusar identificador perigoso');
+}
+
+// 8ab. Férias vendidas precisam constar no detalhe de cada dia do período.
+assert.ok(cli.includes("e.tipo==='ferias_vendidas'&&e.inicio<=s&&s<=e.fim"), 'folha diária deve listar férias vendidas durante os 10 dias');
 
 // 8a. CSV protege células que planilhas interpretariam como fórmula
 {
@@ -651,7 +662,7 @@ assert.ok(!E.drsoPaga({ data: '2026-11-03' }, '2026-12-31'));
 }
 
 // 9. DRSO paga sem valor da hora é bloqueada no formulário (o valor depende da graduação)
-assert.ok(cli.includes("if(valor===null&&(v.destino||'pagamento')!=='banco')return erroForm("), 'bloqueio de DRSO sem valor da hora sumiu do Index.html');
+assert.ok(cli.includes("if(valor===null)return erroForm('Informe o valor da hora"), 'bloqueio de DRSO sem valor da hora sumiu do Index.html');
 assert.ok(!cli.includes('ex.: 45,00'), 'Ajustes não deve sugerir um valor da hora');
 
 // 10. gravação que falha (sem conexão / trava ocupada pela sincronização) é repetida sozinha, e fechar o app avisa
@@ -671,7 +682,7 @@ assert.ok(cli.includes("sel('turno',turnosOp,true)"), 'Escolher turno de outra e
 // 10b1. O usuário encontra um reset confirmado e um atalho para ajustar o ciclo no detalhe do dia
 assert.ok(cli.includes('data-act="resetar-escala"'), 'Ajustes deve oferecer reinício da escala');
 assert.ok(cli.includes('data-act="ajustar-escala"'), 'Detalhe do dia deve levar ao ajuste da escala');
-assert.ok(cli.includes("ui.confirmReset?' open':''"), 'A confirmação de reset deve manter seu card aberto após renderizar');
+assert.ok(cli.includes("(ui.confirmReset||ui.confirmApagar)?' open':''"), 'A confirmação de reset deve manter seu card aberto após renderizar');
 
 // 10c. Administração é uma área própria na navegação e não fica dentro de Ajustes
 assert.ok(cli.includes("['admin','Admin'"), 'Admin precisa ter uma aba própria');

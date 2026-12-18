@@ -28,7 +28,7 @@ const addDias=(s,n)=>fromNum(dnum(s)+n);
 const dow=s=>new Date(dnum(s)*864e5).getUTCDay();
 const hojeISO=()=>{const n=new Date();return iso(n.getFullYear(),n.getMonth()+1,n.getDate());};
 const dtLocal=(s,hhmm)=>{const p=parse(s);const h=hhmm.split(':').map(Number);return new Date(p.y,p.m-1,p.d,h[0],h[1]);};
-const fmtBR=s=>{const p=parse(s);return pad(p.d)+'/'+pad(p.m);};
+const fmtBR=s=>{const p=parse(s);return pad(p.d)+'/'+pad(p.m);};const fmtBRAno=s=>{const p=parse(s);return pad(p.d)+'/'+pad(p.m)+'/'+p.y;};
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function previsaoPagamento(s){const p=parse(s),n=p.m+2;return MESES[(n-1)%12]+'/'+(p.y+Math.floor((n-1)/12));}
 function drsoPaga(e,referencia){const p=parse(e.data),r=parse(referencia||hojeISO()),n=p.m+2;return(r.y*12+r.m>=((p.y+Math.floor((n-1)/12))*12+((n-1)%12+1)));}
@@ -126,7 +126,7 @@ function atualizarHorariosDoCicloAtivo(estado,referencia){
   ciclo.horarios=novo;return true;
 }
 
-/* Operação: período que suspende a escala normal (parêntese); fora dele o ciclo segue como estava. */ function operacaoDoDia(s){return (S.eventos||[]).find(e=>e&&e.tipo==='operacao'&&e.data<=s&&s<=(e.fim||e.data))||null;} function padraoOperacao(ev){const p=ev&&ev.padrao;if(p==='1x1')return[1,1];if(p==='2x2')return[2,2];if(p==='2x1')return[2,1];if(p==='personalizado')return[Math.max(1,parseInt(ev.serv,10)||1),Math.max(0,parseInt(ev.folga,10)||0)];return[1,0];} function operacaoServico(ev,s){if(!ev||s<ev.data||s>(ev.fim||ev.data))return false;if(ev.padrao==='expediente'){const d=dow(s);return d>=1&&d<=5;}const pf=padraoOperacao(ev);if(!pf[1])return true;return (dnum(s)-dnum(ev.data))%(pf[0]+pf[1])<pf[0];} function contagemOperacao(ev){let serv=0,folga=0;if(ev&&ev.data&&ev.fim&&ev.fim>=ev.data){for(let s=ev.data;s<=ev.fim;s=addDias(s,1)){if(operacaoServico(ev,s))serv++;else folga++;}}return{serv:serv,folga:folga,total:serv+folga};} function baseOperacao(ev,s){const ini=(ev&&ev.ini)||'07:00';const dur=Number(ev&&ev.dur)>0?Number(ev.dur):8;const fim=fimDe(ini,dur);const horarios={dia:[ini,fim],noite:[ini,fim]};if(!operacaoServico(ev,s))return{tipo:'folga',modalidade:'operacao',horarios:horarios,op:ev,pos:0,n:0};const p=ini.split(':').map(Number);const iniMin=(p[0]||0)*60+(p[1]||0);return{tipo:(iniMin>=1080||iniMin<360)?'noite':'dia',modalidade:'operacao',horarios:horarios,op:ev,pos:0,n:0};} const parseHM=s=>{const p=String(s||'07:00').split(':').map(Number);return (p[0]||0)*60+(p[1]||0);};const fmtHM=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);const diffDias=(a,b)=>crum(b)-crum(a);function feriasVendidasDoDia(s){const ev=S.eventos.find(e=>e.tipo==='ferias_vendidas'&&e.inicio<=s&&s<=e.fim);if(!ev)return null;const idx=diffDias(ev.inicio,s);return {ev,idx,servico:idx!==3&&idx!==7};}function baseFeriasVendidas(fv,s){if(!fv.servico)return {tipo:'folga',pos:fv.idx,n:10,modalidade:'ferias_vendidas',fv:fv.ev,horarios:null};const ini=fv.ev.ini||'07:00';const iniMin=parseHM(ini);const fimMin=iniMin+8*60;const tipo=iniMin>=18*60?'noite':'dia';return {tipo,pos:fv.idx,n:10,modalidade:'ferias_vendidas',fv:fv.ev,horarios:{dia:[ini,fmtHM(fimMin)],noite:[ini,fmtHM(fimMin)]}};}function baseDoDia(s){const fv=feriasVendidasDoDia(s);if(fv)return baseFeriasVendidas(fv,s);const opEv=operacaoDoDia(s);if(opEv)return baseOperacao(opEv,s);
+/* Operação: período que suspende a escala normal (parêntese); fora dele o ciclo segue como estava. */ function operacaoDoDia(s){return (S.eventos||[]).find(e=>e&&e.tipo==='operacao'&&e.data<=s&&s<=(e.fim||e.data))||null;} function padraoOperacao(ev){const p=ev&&ev.padrao;if(p==='1x1')return[1,1];if(p==='2x2')return[2,2];if(p==='2x1')return[2,1];if(p==='personalizado')return[Math.max(1,parseInt(ev.serv,10)||1),Math.max(0,parseInt(ev.folga,10)||0)];return[1,0];} function operacaoServico(ev,s){if(!ev||s<ev.data||s>(ev.fim||ev.data))return false;if(ev.padrao==='expediente'){const d=dow(s);return d>=1&&d<=5;}const pf=padraoOperacao(ev);if(!pf[1])return true;return (dnum(s)-dnum(ev.data))%(pf[0]+pf[1])<pf[0];} function contagemOperacao(ev){let serv=0,folga=0;if(ev&&ev.data&&ev.fim&&ev.fim>=ev.data){for(let s=ev.data;s<=ev.fim;s=addDias(s,1)){if(operacaoServico(ev,s))serv++;else folga++;}}return{serv:serv,folga:folga,total:serv+folga};} function baseOperacao(ev,s){const ini=(ev&&ev.ini)||'07:00';const dur=Number(ev&&ev.dur)>0?Number(ev.dur):8;const fim=fimDe(ini,dur);const horarios={dia:[ini,fim],noite:[ini,fim]};if(!operacaoServico(ev,s))return{tipo:'folga',modalidade:'operacao',horarios:horarios,op:ev,pos:0,n:0};const p=ini.split(':').map(Number);const iniMin=(p[0]||0)*60+(p[1]||0);return{tipo:(iniMin>=1080||iniMin<360)?'noite':'dia',modalidade:'operacao',horarios:horarios,op:ev,pos:0,n:0};} const parseHM=s=>{const p=String(s||'07:00').split(':').map(Number);return (p[0]||0)*60+(p[1]||0);};const fmtHM=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);const diffDias=(a,b)=>crum(b)-crum(a);function feriasVendidasDoDia(s){const ev=(S.eventos||[]).find(e=>e.tipo==='ferias_vendidas'&&s>=e.inicio&&s<=e.fim);if(!ev)return null;const idx=diffDias(ev.inicio,s);return{ev:ev,idx:idx,servico:idx!==3&&idx!==7};}function baseFeriasVendidas(fv){if(!fv.servico)return{tipo:'folga',modalidade:'ferias_vendidas_descanso',horarios:null,fv:fv.ev,pos:fv.idx,n:10};const ini=fv.ev.ini||'07:00',iniMin=parseHM(ini),fim=fmtHM(iniMin+480);return{tipo:(iniMin>=1080||iniMin<360)?'noite':'dia',modalidade:'ferias_vendidas',horarios:{dia:[ini,fim],noite:[ini,fim]},fv:fv.ev,pos:fv.idx,n:10};}function baseDoDia(s){const fvEv=feriasVendidasDoDia(s);if(fvEv)return baseFeriasVendidas(fvEv);const opEv=operacaoDoDia(s);if(opEv)return baseOperacao(opEv,s);
   const cs=S.ciclos.slice().sort((a,b)=>a.desde<b.desde?-1:a.desde>b.desde?1:0);
   if(!cs.length){if(S.modalidade==='expediente')return{tipo:(dow(s)===0||dow(s)===6||(S.feriados||[]).indexOf(s)>=0)?'folga':'dia',pos:0,n:1,modalidade:'expediente',horarios:S.horarios};return null;}
   let c=null;
@@ -211,8 +211,8 @@ function choques(){
   for(const e of S.eventos){
     if(e.tipo!=='extra'&&e.tipo!=='permuta_assumi')continue;
     const t=mkTurno(e.data,e.turno,e.tipo==='extra'?'extra':'permuta',e);
-    const lic=S.eventos.find(l=>l.tipo==='licenca'&&l.data<=e.data&&e.data<=l.fim);
-    if(e.tipo==='extra'&&feriasVendidasDoDia(e.data)){out.set('fv|'+e.id,{a:e,b:e,lic:lic,fv:true});continue;}if(lic)out.set('l|'+lic.id+'|'+e.id,{a:t,lic:lic});
+    const lic=S.eventos.find(l=>l.tipo==='licenca'&&l.data<=e.data&&e.data<=l.fim);if(e.tipo==='extra'&&feriasVendidasDoDia(e.data)){out.set('fv:'+e.id,{a:e,b:e,lic:lic,fv:true});continue;}
+    if(lic)out.set('l|'+lic.id+'|'+e.id,{a:t,lic:lic});
     for(let k=-1;k<=1;k++){
       for(const x of ativosDoDia(addDias(e.data,k))){
         if(x.ev===e)continue;
@@ -232,7 +232,7 @@ function novosChoques(antes){const o=[];for(const p of choques()){if(!antes.has(
 const novosBloqueios=antes=>novosChoques(antes).filter(c=>!c.desc);
 function msgChoque(c){
   const f=s=>{const p=parse(s);return pad(p.d)+'/'+pad(p.m);};
-  const nm=t=>t.origem==='escala'?'serviço da escala':t.origem==='operacao'?'serviço da operação':t.origem==='ferias_vendidas'?'serviço das férias vendidas':t.origem==='extra'?'DRSO':'permuta';
+  const nm=t=>t.origem==='escala'?'serviço da escala':t.origem==='ferias_vendidas'?'serviço de férias vendidas':t.origem==='operacao'?'serviço da operação':t.origem==='extra'?'DRSO':'permuta';
   if(c.fv)return 'Dentro da venda de férias não pode tirar DRSO. Exclua o DRSO de '+f(c.a.data)+' antes de lançar a venda de férias.';if(c.lic)return 'A '+nm(c.a)+' de '+f(c.a.data)+' cai em '+String(c.lic.motivo||'férias/licença').toLowerCase()+' ('+f(c.lic.data)+' a '+f(c.lic.fim)+').';
   if(c.desc)return 'A DRSO de '+f(c.a.data)+' ('+c.a.ini+'–'+c.a.fim+') fica a menos de '+DESCANSO_H+'h de descanso do '+(c.b.origem==='escala'?'serviço da escala':c.b.origem==='operacao'?'serviço da operação':c.b.origem==='extra'?'outra DRSO':'permuta')+' de '+f(c.b.data)+' ('+c.b.ini+'–'+c.b.fim+'). O mínimo é '+DESCANSO_H+'h.';
   return 'A '+nm(c.a)+' de '+f(c.a.data)+' ('+c.a.ini+'–'+c.a.fim+') bate com '+(c.b.origem==='escala'?'o serviço da escala':c.b.origem==='operacao'?'o serviço da operação':c.b.origem==='extra'?'uma DRSO':'uma permuta')+' de '+f(c.b.data)+' ('+c.b.ini+'–'+c.b.fim+').';
@@ -245,10 +245,9 @@ function tentarMudar(mut,desfaz){
   if(nc.length){desfaz();return msgChoque(nc[0]);}
   return null;
 }
-function klass(t){if(t.origem==='operacao')return 'operacao';if(t.origem==='ferias_vendidas')return 'ferias_vendidas';if(t.origem==='escala')return t.tipo;if(t.origem==='extra')return 'extra';return 'perm';}
+function klass(t){if(t.origem==='ferias_vendidas')return 'feriasvendidas';if(t.origem==='operacao')return 'operacao';if(t.origem==='escala')return t.tipo;if(t.origem==='extra')return 'extra';return 'perm';}
 /** Também reconhece lançamentos antigos, que podiam ter outra grafia ou anotação. */
-function ehAtestado(ev){return /atestado/i.test(String((ev&&ev.motivo)||'')+' '+String((ev&&ev.obs)||''));}
-function ehLTS(ev){return !!ev&&ev.tipo==='licenca'&&/^LTS\b/i.test(String(ev.motivo||''));}
+function ehAtestado(ev){return /atestado/i.test(String((ev&&ev.motivo)||'')+' '+String((ev&&ev.obs)||''));} function ehLTS(ev){return !!ev&&ev.tipo==='licenca'&&/^LTS\b/i.test(String(ev.motivo||''));}
 function fimDeSemanaLivre(sab){return ativosDoDia(sab).length===0&&ativosDoDia(addDias(sab,1)).length===0;}
 function proximoFds(h){
   let s=h;
@@ -266,15 +265,15 @@ function resumo(ano,mes){
   for(let d=1;d<=nd;d++){const s=iso(ano,mes,d);if(dow(s)===6&&fimDeSemanaLivre(s))fds++;}
   const ex=rows.filter(t=>t.origem==='extra');
   const pref=ano+'-'+pad(mes);
-  const valorExtras=S.eventos.filter(e=>e.tipo==='extra'&&e.destino!=='banco'&&e.data.slice(0,7)===pref&&e.valor&&!S.eventos.some(c=>(c.tipo==='dispensa'&&c.data===e.data)||(c.tipo==='licenca'&&c.data<=e.data&&e.data<=c.fim))).reduce((a,e)=>a+e.valor,0);
-  const dispFolga=S.eventos.filter(e=>e.tipo==='dispensa'&&e.data.slice(0,7)===pref&&!canc.some(t=>t.cancelado.id===e.id));let lts=0;for(let d=1;d<=nd;d++){const s=iso(ano,mes,d);if(S.eventos.some(e=>ehLTS(e)&&e.data<=s&&s<=(e.fim||e.data)))lts++;}return{lts,rows,canc,total:rows.length,horas:rows.reduce((a,t)=>a+t.horas,0),
+  const valorExtras=S.eventos.filter(e=>e.tipo==='extra'&&e.destino!=='banco'&&e.data.slice(0,7)===pref&&e.valor&&!S.eventos.some(c=>(c.tipo==='dispensa'&&c.data===e.data)||(c.tipo==='licenca'&&c.data<=e.data&&e.data<=c.fim))).reduce((a,e)=>a+e.valor,0);const dispFolga=S.eventos.filter(e=>e.tipo==='dispensa'&&e.data.slice(0,7)===pref&&!canc.some(t=>t.cancelado.id===e.id));/* dispensa em folga não conta como dia trabalhado */
+  let lts=0;for(let d=1;d<=nd;d++){const s=iso(ano,mes,d);if(S.eventos.some(e=>ehLTS(e)&&e.data<=s&&s<=(e.fim||e.data)))lts++;}return{lts,rows,canc,total:rows.length,horas:rows.reduce((a,t)=>a+t.horas,0),
     dia:rows.filter(t=>t.tipo==='dia').length,noite:rows.filter(t=>t.tipo==='noite').length,
     extras:ex.length,extrasHoras:ex.reduce((a,t)=>a+t.horas,0),
     assumidos:rows.filter(t=>t.origem==='permuta').length,
     cedidos:canc.filter(t=>t.cancelado.tipo==='permuta_cedi').length,
-    dispensas:canc.filter(t=>t.cancelado.tipo==='dispensa').length+dispFolga.length,
+    dispensas:canc.filter(t=>t.cancelado.tipo==='dispensa').length+dispFolga.length,dispFolga,
     licenca:canc.filter(t=>t.cancelado.tipo==='licenca').length,
-    folgas:nd-dias.size,fds,valorExtras,operacao:rows.filter(t=>t.origem==='operacao').length,operacaoHoras:rows.filter(t=>t.origem==='operacao').reduce((a,t)=>a+t.horas,0),feriasVendidas:rows.filter(t=>t.origem==='ferias_vendidas').length,feriasVendidasHoras:rows.filter(t=>t.origem==='ferias_vendidas').reduce((a,t)=>a+t.horas,0),feriasVendidasValor:S.eventos.filter(e=>e.tipo==='ferias_vendidas'&&e.inicio.slice(0,7)===pref).reduce((a,e)=>a+(Number(e.valor)||0),0)};
+    folgas:nd-dias.size,fds,valorExtras,operacao:rows.filter(t=>t.origem==='operacao').length,operacaoHoras:rows.filter(t=>t.origem==='operacao').reduce((a,t)=>a+t.horas,0),feriasVendidas:rows.filter(t=>t.origem==='ferias_vendidas').length,feriasVendidasHoras:rows.filter(t=>t.origem==='ferias_vendidas').reduce((a,t)=>a+t.horas,0),feriasVendidasValor:S.eventos.filter(e=>e.tipo==='ferias_vendidas'&&e.inicio&&e.inicio.slice(0,7)===pref).reduce((a,e)=>a+(Number(e.valor)||0),0)};
 }
 /** Relatório do mês: DRSO, permutas e fechamento financeiro (por data do serviço). */
 function relatorioMes(ano,mes){
@@ -298,14 +297,14 @@ function relatorioMes(ano,mes){
     permRecTotal:permRecTotal,permRecebido:permRecebido,permPagTotal:permPagTotal,permPago:permPago,
     permServicoAssumi:sv.filter(e=>e.tipo==='permuta_assumi').length,permServicoCedi:sv.filter(e=>e.tipo==='permuta_cedi').length,
     permDinAssumi:rec.length,permDinCedi:pag.length,
-    resultado:drsoTotal+permRecTotal-permPagTotal+S.eventos.filter(e=>e.tipo==='ferias_vendidas'&&e.inicio.slice(0,7)===pref).reduce((a,e)=>a+(Number(e.valor)||0),0),feriasVendidasValor:S.eventos.filter(e=>e.tipo==='ferias_vendidas'&&e.inicio.slice(0,7)===pref).reduce((a,e)=>a+(Number(e.valor)||0),0),feriasVendidas:S.eventos.filter(e=>e.tipo==='ferias_vendidas'&&e.inicio.slice(0,7)===pref).length,
-    aReceber:(drsoTotal-drsoRecebido)+(permRecTotal-permRecebido),aPagar:permPagTotal-permPago};
+    resultado:drsoTotal+permRecTotal-permPagTotal,
+    aReceber:(drsoTotal-drsoRecebido)+(permRecTotal-permRecebido),aPagar:permPagTotal-permPago,feriasVendidasValor:S.eventos.filter(e=>e.tipo==='ferias_vendidas'&&e.inicio&&e.inicio.slice(0,7)===pref).reduce((a,e)=>a+(Number(e.valor)||0),0),feriasVendidas:S.eventos.filter(e=>e.tipo==='ferias_vendidas'&&e.inicio&&e.inicio.slice(0,7)===pref).length};
 }
 function banco(){
   let h=0;
   for(const e of S.eventos){
     if(e.tipo==='extra'&&e.destino==='banco'){h+=mkTurno(e.data,e.turno,'extra',e).horas;}
-    else if(e.tipo==='banco'){h+=e.horas;}
+     else if(e.tipo==='banco'){h+=e.horas;}
     else if(e.tipo==='dispensa'&&e.motivo==='Folga do banco'){
       const horasRegistradas=Number(e.bancoHoras);
       if(Number.isFinite(horasRegistradas)&&horasRegistradas>0)h-=horasRegistradas;
@@ -505,16 +504,21 @@ function srvDuracao_(ini, fim) {
   if (minutos <= 0) minutos += 1440;
   return minutos / 60;
 }
-function srvValidarEstado_(estado) {
+function srvIdSeguro_(id) { return typeof id === 'string' && /^[a-z0-9_-]{1,80}$/i.test(id); }
+
+/** Valida o estado novo; identificadores antigos fora do padrão só podem ser preservados sem alteração. */
+function srvValidarEstado_(estado, atual) {
   if (!estado || typeof estado !== 'object' || !Array.isArray(estado.eventos) || !Array.isArray(estado.ciclos)) return 'Os dados enviados não são válidos.';
   const horarios = estado.horarios;
   if (horarios && (!Array.isArray(horarios.dia) || !Array.isArray(horarios.noite) || !srvHoraValida_(horarios.dia[0]) || !srvHoraValida_(horarios.dia[1]) || !srvHoraValida_(horarios.noite[0]) || !srvHoraValida_(horarios.noite[1]))) return 'Os horários da escala não são válidos.';
   for (const c of estado.ciclos) {
     if (!c || !srvDataISOValida_(c.desde) || !Array.isArray(c.seq) || !c.seq.length || !c.seq.every(function (x) { return x === 'dia' || x === 'noite' || x === 'folga'; })) return 'Há um ciclo de escala inválido.';
   }
-  const tipos = ['extra', 'permuta_assumi', 'permuta_cedi', 'dispensa', 'licenca', 'ferias_vendidas', 'operacao', 'banco'], ids = {};
+  const tipos = ['extra', 'permuta_assumi', 'permuta_cedi', 'dispensa', 'licenca', 'ferias_vendidas', 'operacao', 'banco'], ids = {}, antigos = {};
+  ((atual && atual.eventos) || []).forEach(function (e) { if (e && typeof e.id === 'string') antigos[e.id] = e; });
   for (const e of estado.eventos) {
-    if (!e || typeof e.id !== 'string' || !e.id || ids[e.id] || tipos.indexOf(e.tipo) < 0 || !srvDataISOValida_(e.data)) return 'Há um lançamento com identificador, tipo ou data inválidos.';
+    const legadoIgual = antigos[e && e.id] && JSON.stringify(antigos[e.id]) === JSON.stringify(e);
+    if (!e || !srvIdSeguro_(e.id) && !legadoIgual || ids[e.id] || tipos.indexOf(e.tipo) < 0 || !srvDataISOValida_(e.data)) return 'Há um lançamento com identificador, tipo ou data inválidos.';
     ids[e.id] = true;
     if (e.tipo === 'licenca' && (!srvDataISOValida_(e.fim) || e.fim < e.data)) return 'Há uma férias ou licença com período inválido.'; if (e.tipo === 'operacao') { if (!e.nome || !String(e.nome).trim()) return 'Informe o nome da operação.'; if (!srvDataISOValida_(e.fim) || e.fim < e.data) return 'O FIM da operação não pode ser antes do INÍCIO. Confira o período da operação.'; if (!srvHoraValida_(e.ini)) return 'Informe um horário de início válido para a operação.'; if (!(Number(e.dur) > 0) || Number(e.dur) > 24) return 'A duração do dia de operação deve ser maior que 0 e no máximo 24h.'; if (['todos','1x1','2x2','2x1','expediente','personalizado'].indexOf(e.padrao) < 0) return 'Padrão de serviço/folga da operação inválido.'; if (e.padrao === 'personalizado' && (!(parseInt(e.serv,10) >= 1) || !(parseInt(e.folga,10) >= 0))) return 'No padrão personalizado da operação, informe dias de serviço (1 ou mais) e de folga (0 ou mais).'; }
     if (e.tipo === 'ferias_vendidas' && (!srvDataISOValida_(e.inicio) || e.data !== e.inicio || e.fim !== addDias(e.inicio, 9) || !srvHoraValida_(e.ini) || Number(e.dur) !== 8 || !(e.valor == null || (Number.isFinite(Number(e.valor)) && Number(e.valor) >= 0)))) return 'Há uma venda de férias inválida: confira o início dos 10 dias, o horário do serviço de 8h e o valor da conversão.'; if (e.tipo === 'banco' && (!Number.isFinite(Number(e.horas)) || !Number(e.horas))) return 'Há um movimento de banco de horas inválido.';
@@ -681,7 +685,7 @@ function api_salvar(estado, revBase) { try { return api_salvarImpl_(estado, revB
     const atual = srvLerEstado_();
     const revAtual = atual ? (atual.rev || 0) : 0;
     if ((revBase || 0) !== revAtual) return { conflito: true, estado: atual };
-    const invalido = srvValidarEstado_(estado);
+    const invalido = srvValidarEstado_(estado, atual);
     if (invalido) return { invalido: true, msg: invalido, estado: atual };
     const novo = normalizar(estado);
     const drsoInvalida = srvValidarDRSOs_(novo, atual);
