@@ -732,6 +732,11 @@ assert.ok(cli.includes("if(act!=='del'&&act!=='del-cancelar'&&ui.confirmDel)"), 
 assert.ok(cli.includes("case'del-cancelar':ui.confirmDel=null;render();break;"), 'Cancelar precisa restaurar o estado sem excluir');
 assert.ok(cli.includes("ui.ultimoDel={ev:removido,i:i}"), 'Desfazer após exclusão confirmada precisa permanecer disponível');
 
+// 10a4a. Na folha do dia, informações do lançamento usam toda a largura e ações ficam abaixo, sem espremer o texto.
+assert.ok(cli.includes('.sheet .ev-lin{display:grid;grid-template-columns:auto minmax(0,1fr);'), 'folha diária precisa separar etiqueta e conteúdo em uma grade');
+assert.ok(cli.includes('.sheet .ev-acoes{grid-column:1/-1;'), 'ações da folha diária precisam ocupar uma linha própria');
+assert.ok(cli.includes("class=\"ev-corpo\">'+d.corpo+'</span><span class=\"ev-acoes\""), 'conteúdo da folha diária precisa ter classe própria antes das ações');
+
 // 10a5. Ajustes e Saldos explicam as funcionalidades novas em linguagem direta.
 assert.ok(cli.includes('<summary>Novidades</summary>'), 'Ajustes precisa ter a seção Novidades fechada por padrão');
 ['Férias vendidas:', 'LTS:', 'Operação de reforço:', 'Atestado ou dispensa de vários dias:', 'DRSO:'].forEach(txt => assert.ok(cli.includes(txt), 'Novidades precisa citar ' + txt));
