@@ -210,6 +210,8 @@ assert.deepStrictEqual(E.PADRAO().feriados, ANTIGA);
   assert.ok(tela.includes('class="aj-grupo"'), 'Ajustes deve usar seções recolhíveis');
   assert.ok(tela.includes('statusResumo'), 'cabeçalho deve consolidar o estado de salvamento e agenda');
   assert.ok(tela.includes('data-act="admin-filtrar"'), 'Admin deve oferecer filtro de usuários');
+  assert.ok(tela.includes('.admin-filtros{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:10px;align-items:end;padding:12px;margin-bottom:16px;'), 'Filtro do Admin precisa ter área separada antes da lista');
+  assert.ok(tela.includes('.admin-filtros .btn{grid-column:1/-1;width:100%;margin-top:2px}'), 'Botão Filtrar precisa ficar em linha própria');
 }
 
 // 4a7. Dispensa oferece atestado médico como motivo comum
