@@ -244,13 +244,13 @@ textarea{font-family:var(--f-mono);font-size:14px;resize:vertical}
 .abas button[aria-current="page"]{color:var(--fg)}
 .abas button[aria-current="page"]::before{background:var(--ouro)}
 .abas svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.admin-usuarios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-usuarios{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px}
 .admin-user{padding:13px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 .admin-user-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.admin-user-email{min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.admin-user-uso{display:block;margin-top:4px;font-size:11px;line-height:1.35;white-space:normal}
 .admin-status{flex:0 0 auto;padding:4px 7px;border-radius:99px;font:700 10px var(--f-disp);letter-spacing:.05em;text-transform:uppercase}.admin-status.ativo{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}.admin-status.bloqueado{background:color-mix(in srgb,var(--danger) 15%,transparent);color:var(--danger)}.admin-status.vencido{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.admin-status.teste{background:var(--surface2);color:var(--muted)}
 .admin-user-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.admin-user-meta div{padding:8px;background:var(--surface2);border-radius:5px}.admin-user-meta span{display:block;font:700 9px var(--f-disp);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}.admin-user-meta b{display:block;margin-top:3px;font:700 12px var(--f-body)}
 .admin-user-action{width:100%;margin-top:10px}.admin-user-action.bloquear{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
-@media(max-width:760px){.admin-usuarios{grid-template-columns:1fr}.admin-user{padding:12px}.admin-user-email{font-size:13px}}
+@media(max-width:760px){.admin-user{padding:12px}.admin-user-email{font-size:13px}}
 
 /* folha de baixo (detalhe do dia) */
 .sheet{position:fixed;inset:0;z-index:30}

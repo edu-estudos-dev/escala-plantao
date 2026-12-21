@@ -762,7 +762,7 @@ assert.ok(srv.includes('function apiAdminSalvar(usuario)'), 'Alteração adminis
 assert.ok(cli.includes('class="admin-usuarios"'), 'Usuários precisam aparecer em cartões de gestão');
 assert.ok(cli.includes('class="admin-user"'), 'Cada usuário precisa ter um cartão próprio');
 assert.ok(cli.includes('admin-status'), 'Cartões precisam destacar a situação de acesso');
-assert.ok(cli.includes('@media(max-width:760px){.admin-usuarios{grid-template-columns:1fr}'), 'Cartões precisam usar uma coluna antes de ficarem apertados');
+assert.ok(cli.includes('.admin-usuarios{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px}'), 'Admin precisa adaptar a quantidade de colunas à largura real dos cartões');
 assert.ok(cli.includes('white-space:nowrap'), 'E-mail não deve quebrar linha no cartão');
 assert.ok(srv.includes('sincronizarHorarios: corrigiu'), 'Migração de horários precisa pedir sincronização automática');
 
